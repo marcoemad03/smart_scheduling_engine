@@ -349,8 +349,7 @@ class ConflictDetector {
   ) {
     final employee = _getEmployee(newAssignment.employeeId);
     if (employee != null &&
-        employee.preferredAreas.isNotEmpty &&
-        !employee.preferredAreas.contains(newAssignment.areaId)) {
+        !employee.isAllowedInArea(newAssignment.areaId)) {
       final area = _getArea(newAssignment.areaId);
       return [
         ScheduleConflict(

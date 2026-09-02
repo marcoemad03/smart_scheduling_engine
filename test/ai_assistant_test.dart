@@ -17,7 +17,7 @@ Employee _emp(String id, String first,
     phone: '',
     hireDate: DateTime(2020),
     maxWeeklyHours: maxHours,
-    preferredAreas: areas,
+    preferredAreaIds: areas,
     isActive: true,
   );
 }

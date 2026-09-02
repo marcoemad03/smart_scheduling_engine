@@ -16,10 +16,17 @@ import 'package:reception_workforce_scheduler/features/areas/data/repositories_i
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/repositories/area_repository.dart';
 import 'package:reception_workforce_scheduler/features/areas/presentation/viewmodels/area_viewmodel.dart';
+import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 
 // Firebase providers
-final firebaseAuthProvider = Provider<FirebaseAuth>((ref) => FirebaseAuth.instance);
-final firebaseFirestoreProvider = Provider<FirebaseFirestore>((ref) => FirebaseFirestore.instance);
+final firebaseAuthProvider = Provider<FirebaseAuth>((ref) {
+  if (!firebaseAvailable) throw UnsupportedError('Firebase is not available');
+  return FirebaseAuth.instance;
+});
+final firebaseFirestoreProvider = Provider<FirebaseFirestore>((ref) {
+  if (!firebaseAvailable) throw UnsupportedError('Firebase is not available');
+  return FirebaseFirestore.instance;
+});
 
 // Authentication providers
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {

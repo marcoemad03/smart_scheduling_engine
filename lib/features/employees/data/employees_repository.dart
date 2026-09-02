@@ -16,7 +16,7 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
         .collection('employees')
         .snapshots()
         .map((s) => s.docs
-            .map((d) => _fromDoc(d.id, d.data()))
+            .map((d) => Employee.fromMap(d.id, d.data()))
             .toList())
         .listen((list) {
       list.sort((a, b) => a.fullName.compareTo(b.fullName));
@@ -24,45 +24,10 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
     }, onError: (e) => state = AsyncValue.error(e, StackTrace.current));
   }
 
-  Employee _fromDoc(String id, Map<String, dynamic> d) {
-    return Employee(
-      id: d['employeeId'] as String? ?? id,
-      firstName: d['firstName'] as String? ?? '',
-      lastName: d['lastName'] as String? ?? '',
-      email: d['email'] as String? ?? '',
-      phone: d['phone'] as String? ?? '',
-      hireDate: d['hireDate'] != null
-          ? (d['hireDate'] as Timestamp).toDate()
-          : DateTime.now(),
-      maxWeeklyHours: (d['maxWeeklyHours'] as num?)?.toDouble() ?? 48,
-      preferredAreas: (d['preferredAreas'] as List?)?.cast<String>() ?? const [],
-      isActive: d['isActive'] as bool? ?? true,
-      employeeCode: d['employeeCode'] as String? ?? '',
-      notes: d['notes'] as String? ?? '',
-      authUid: d['authUid'] as String? ?? '',
-      createdAt: d['createdAt'] != null
-          ? (d['createdAt'] as Timestamp).toDate()
-          : DateTime.now(),
-      updatedAt: d['updatedAt'] != null
-          ? (d['updatedAt'] as Timestamp).toDate()
-          : DateTime.now(),
-    );
-  }
-
   Future<void> save(Employee e) async {
     await firestore.collection('employees').doc(e.id).set({
-      'employeeId': e.id,
-      'firstName': e.firstName,
-      'lastName': e.lastName,
-      'email': e.email,
-      'phone': e.phone,
+      ...e.toFirestoreMap(),
       'hireDate': Timestamp.fromDate(e.hireDate),
-      'maxWeeklyHours': e.maxWeeklyHours,
-      'preferredAreas': e.preferredAreas,
-      'isActive': e.isActive,
-      'employeeCode': e.employeeCode,
-      'notes': e.notes,
-      'authUid': e.authUid,
       'createdAt': Timestamp.fromDate(e.createdAt),
       'updatedAt': Timestamp.fromDate(DateTime.now()),
     }, SetOptions(merge: true));

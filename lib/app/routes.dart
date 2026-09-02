@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/dashboard/presentation/pages/admin_dashboard_page.dart';
@@ -37,29 +38,32 @@ class AppRoutes {
 
   static final router = GoRouter(
     initialLocation: '/login',
-    refreshListenable: _authNotifier,
+    refreshListenable: firebaseAvailable ? _authNotifier : null,
     redirect: (context, state) {
-      final loggedIn = FirebaseAuth.instance.currentUser != null;
-      final path = state.uri.path;
-      final role = _authNotifier.role;
+      if (!firebaseAvailable) return null;
 
-      if (!loggedIn) {
-        return path == '/login' ? null : '/login';
+      try {
+        final loggedIn = FirebaseAuth.instance.currentUser != null;
+        final path = state.uri.path;
+        final role = _authNotifier.role;
+
+        if (!loggedIn) {
+          return path == '/login' ? null : '/login';
+        }
+        if (path == '/login') {
+          return role == 'employee' ? '/employee' : '/admin';
+        }
+        if (role == 'employee' && path.startsWith('/admin')) {
+          return '/employee';
+        }
+        if (role == null && path.startsWith('/admin')) {
+          return _lastPath ?? '/login';
+        }
+        _lastPath = path;
+        return null;
+      } catch (_) {
+        return null;
       }
-      if (path == '/login') {
-        return role == 'employee' ? '/employee' : '/admin';
-      }
-      // Role-based access: employees can never enter /admin routes.
-      if (role == 'employee' && path.startsWith('/admin')) {
-        return '/employee';
-      }
-      // Until the role is loaded, keep the user where they are only if the
-      // route matches their eventual role; otherwise park them safely.
-      if (role == null && path.startsWith('/admin')) {
-        return _lastPath ?? '/login';
-      }
-      _lastPath = path;
-      return null;
     },
     routes: [
       GoRoute(
@@ -102,9 +106,6 @@ class AppRoutes {
   );
 }
 
-/// Tracks the signed-in user's role so the router can guard routes.
-/// The role is live-listened: when an admin changes a user's role the
-/// guards re-evaluate immediately without signing in again.
 class AuthRoleNotifier extends ChangeNotifier {
   String? role;
   bool _disposed = false;
@@ -112,38 +113,40 @@ class AuthRoleNotifier extends ChangeNotifier {
   StreamSubscription? _roleSub;
 
   AuthRoleNotifier() {
-    _authSub =
-        FirebaseAuth.instance.authStateChanges().listen((user) async {
-      if (_disposed) return;
-      await _roleSub?.cancel();
-      _roleSub = null;
-      role = null;
-      if (user != null) {
-        try {
-          // Live-listen so admin-side role changes apply instantly.
-          _roleSub = FirebaseFirestore.instance
-              .collection('users')
-              .doc(user.uid)
-              .snapshots()
-              .listen((doc) {
-            if (_disposed) return;
-            final newRole = doc.data()?['role'] as String?;
-            if (newRole != null && newRole != role) {
-              role = newRole;
-              notifyListeners();
-            }
-          });
-          final doc = await FirebaseFirestore.instance
-              .collection('users')
-              .doc(user.uid)
-              .get();
-          role = doc.data()?['role'] as String?;
-        } catch (_) {
-          role = 'employee'; // fail closed: least privilege
+    if (!firebaseAvailable) return;
+    try {
+      _authSub =
+          FirebaseAuth.instance.authStateChanges().listen((user) async {
+        if (_disposed) return;
+        await _roleSub?.cancel();
+        _roleSub = null;
+        role = null;
+        if (user != null) {
+          try {
+            _roleSub = FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .snapshots()
+                .listen((doc) {
+              if (_disposed) return;
+              final newRole = doc.data()?['role'] as String?;
+              if (newRole != null && newRole != role) {
+                role = newRole;
+                notifyListeners();
+              }
+            });
+            final doc = await FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .get();
+            role = doc.data()?['role'] as String?;
+          } catch (_) {
+            role = 'employee';
+          }
         }
-      }
-      notifyListeners();
-    });
+        notifyListeners();
+      });
+    } catch (_) {}
   }
 
   @override

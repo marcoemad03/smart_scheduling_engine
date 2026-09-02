@@ -18,7 +18,7 @@ Employee _emp(String id, {List<String> areas = const [], double maxHours = 48}) 
     phone: '',
     hireDate: DateTime(2020),
     maxWeeklyHours: maxHours,
-    preferredAreas: areas,
+    preferredAreaIds: areas,
     isActive: true,
   );
 }

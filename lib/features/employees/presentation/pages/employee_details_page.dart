@@ -11,6 +11,7 @@ import 'package:reception_workforce_scheduler/features/employees/domain/entities
 import 'package:reception_workforce_scheduler/features/employees/domain/services/employee_account_service.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
+import 'package:reception_workforce_scheduler/features/employees/presentation/widgets/preferred_areas_editor.dart';
 
 /// Admin screen showing one employee's profile, work permissions and
 /// schedule statistics.
@@ -144,7 +145,7 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
           const SizedBox(height: 12),
           if (areas.isEmpty)
             Text(l10n.noAreasYet, style: const TextStyle(color: Colors.grey))
-          else
+          else ...[
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -166,6 +167,17 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                 );
               }).toList(),
             ),
+            const SizedBox(height: 16),
+            PreferredAreasEditor(
+              areas: areas,
+              preferredAreaIds: e.preferredAreaIds,
+              onChanged: (ids) {
+                ref
+                    .read(employeesViewModelProvider.notifier)
+                    .save(e.copyWith(preferredAreaIds: ids));
+              },
+            ),
+          ],
         ]),
       ),
     );

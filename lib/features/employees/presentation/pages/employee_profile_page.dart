@@ -1,10 +1,10 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
+import 'package:reception_workforce_scheduler/features/employees/presentation/widgets/preferred_areas_editor.dart';
 
 /// Read-only profile for the signed-in employee. Employees cannot modify
 /// their own data or work permissions (admin-only, enforced by Firestore
@@ -26,22 +26,7 @@ class EmployeeProfilePage extends ConsumerWidget {
   }
 
   Employee _fromDoc(String id, Map<String, dynamic> d) {
-    return Employee(
-      id: d['employeeId'] as String? ?? id,
-      firstName: d['firstName'] as String? ?? '',
-      lastName: d['lastName'] as String? ?? '',
-      email: d['email'] as String? ?? '',
-      phone: d['phone'] as String? ?? '',
-      hireDate: d['hireDate'] != null
-          ? (d['hireDate'] as Timestamp).toDate()
-          : DateTime.now(),
-      maxWeeklyHours: (d['maxWeeklyHours'] as num?)?.toDouble() ?? 48,
-      preferredAreas: (d['preferredAreas'] as List?)?.cast<String>() ?? const [],
-      isActive: d['isActive'] as bool? ?? true,
-      employeeCode: d['employeeCode'] as String? ?? '',
-      notes: d['notes'] as String? ?? '',
-      authUid: d['authUid'] as String? ?? '',
-    );
+    return Employee.fromMap(id, d);
   }
 
   @override
@@ -173,6 +158,13 @@ class EmployeeProfilePage extends ConsumerWidget {
                               );
                             }).toList(),
                           ),
+                        const SizedBox(height: 16),
+                        PreferredAreasEditor(
+                          areas: areas,
+                          preferredAreaIds: employee.preferredAreaIds,
+                          enabled: false,
+                          onChanged: (_) {},
+                        ),
                       ]),
                 ),
               ),

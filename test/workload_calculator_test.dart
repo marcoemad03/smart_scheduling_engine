@@ -13,7 +13,7 @@ Employee _emp(String id, {double maxHours = 40, bool active = true}) =>
       phone: '',
       hireDate: DateTime(2020),
       maxWeeklyHours: maxHours,
-      preferredAreas: const [],
+      preferredAreaIds: const [],
       isActive: active,
     );
 

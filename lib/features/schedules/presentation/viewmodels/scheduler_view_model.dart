@@ -177,19 +177,9 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   }
 
   Employee _employeeFromDoc(Map<String, dynamic> data) {
-    return Employee(
-      id: data['employeeId'] as String? ?? data['id'] as String? ?? '',
-      firstName: data['firstName'] as String? ?? '',
-      lastName: data['lastName'] as String? ?? '',
-      email: data['email'] as String? ?? '',
-      phone: data['phone'] as String? ?? '',
-      hireDate: data['hireDate'] != null
-          ? (data['hireDate'] as Timestamp).toDate()
-          : DateTime.now(),
-      maxWeeklyHours:
-          (data['maxWeeklyHours'] as num?)?.toDouble() ?? 48.0,
-      preferredAreas: (data['preferredAreas'] as List?)?.cast<String>() ?? [],
-      isActive: data['isActive'] as bool? ?? true,
+    return Employee.fromMap(
+      data['employeeId'] as String? ?? data['id'] as String? ?? '',
+      data,
     );
   }
 
@@ -775,6 +765,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final templates = await _fetchShiftTemplates();
+      final employees = await _fetchEmployees();
       // Overridden (admin-locked) assignments are treated as fixed inputs;
       // the generator fills the remaining requirements around them.
       final fixed = state.schedule!.assignments
@@ -795,7 +786,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
               updatedAt: DateTime.now(),
               updatedBy: currentUserId,
             ),
-        employees: state.employees,
+        employees: employees,
         areas: state.areas,
         requirements: state.staffingRequirements,
         shiftTemplates: templates,
@@ -812,6 +803,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       );
       state = state.copyWith(
         isLoading: false,
+        employees: employees,
         schedule: draft,
         hasUnsavedChanges: true,
         selectedAssignment: null,

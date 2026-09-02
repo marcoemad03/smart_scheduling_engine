@@ -556,6 +556,10 @@
   "allowedInArea": "Allowed in area",
   "notAllowedInArea": "Not allowed in area",
   "availabilityStatus": "Availability",
-  "leaveStatus": "Leave status"
+  "leaveStatus": "Leave status",
+  "preferredAreas": "Preferred areas (priority order)",
+  "preferredAreasHint": "Drag to reorder. The scheduler assigns the highest listed area first when the employee is eligible and the slot would not leave another area understaffed.",
+  "preferredAreasEmpty": "No preference order yet — the scheduler treats all allowed areas equally.",
+  "addPreferredArea": "Add area to preference list"
 }
 

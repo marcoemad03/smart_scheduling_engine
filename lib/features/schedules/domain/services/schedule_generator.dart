@@ -23,13 +23,14 @@ import 'package:reception_workforce_scheduler/features/settings/domain/entities/
 /// - per-employee maximum weekly hours
 /// - maximum consecutive working days
 /// - availability blocks and approved leaves
-/// - area qualification (employee.preferredAreas, empty = unrestricted)
+/// - area qualification (employee.allowedAreaIds, empty = unrestricted)
 ///
 /// Soft objectives (greedy scoring):
 /// - fair distribution of total hours (highest weight)
 /// - fair distribution of night shifts
 /// - fair distribution of weekend shifts
 /// - slight preference for shorter shifts over long ones
+/// - preferred area priority (lower index = higher priority)
 class ScheduleGenerator {
   final SystemSettings settings;
   final List<Employee> employees;
@@ -64,51 +65,60 @@ class ScheduleGenerator {
 
     for (var d = 0; d < 7; d++) {
       final day = start.add(Duration(days: d));
-      final dayReqs = resolved
-          .where((r) => r.dayOfWeek == 0 || r.dayOfWeek == day.weekday)
-          .toList();
-
-      // Sort hardest-to-fill first: overnight windows, then scarcest areas.
-      final sorted = dayReqs.toList()
-        ..sort((a, b) {
-          final aOver = a.isOvernightWindow ? 0 : 1;
-          final bOver = b.isOvernightWindow ? 0 : 1;
-          if (aOver != bOver) return aOver - bOver;
-          return a.areaId.compareTo(b.areaId);
-        });
-
-      for (final req in sorted) {
-        var need = req.requiredCount -
+      final openings = <_Opening>[];
+      for (final req in resolved) {
+        if (req.dayOfWeek != 0 && req.dayOfWeek != day.weekday) continue;
+        final need = req.requiredCount -
             _coveredCount(req, day, fixedAssignments);
-        if (need <= 0) continue;
-
-        final slot = _slotFor(req, day);
-        while (need > 0) {
-          final pick = _pickBestEmployee(req.areaId, slot, working);
-          if (pick == null) {
-            unfilled.add(UnfilledSlot(
-              date: day,
-              areaId: req.areaId,
-              startMinute: req.startMinute,
-              endMinute: req.endMinute,
-              missing: need,
-            ));
-            break;
-          }
-          working.add(ScheduleAssignment(
-            id: const Uuid().v4(),
-            employeeId: pick.id,
-            areaId: req.areaId,
-            scheduledDate: DateTime(day.year, day.month, day.day),
-            startDateTime: slot.start,
-            endDateTime: slot.end,
-            shiftTemplateId: req.shiftTemplateId,
-            status: AssignmentStatus.draft,
-            createdBy: createdBy,
-            updatedBy: createdBy,
-          ));
-          need--;
+        if (need > 0) {
+          openings.add(_Opening(req: req, remaining: need));
         }
+      }
+
+      // Scarcest remaining opening first so a preferred area never steals
+      // the only person who can cover another required slot.
+      while (openings.any((o) => o.remaining > 0)) {
+        openings.sort((a, b) {
+          if (a.remaining <= 0 && b.remaining <= 0) return 0;
+          if (a.remaining <= 0) return 1;
+          if (b.remaining <= 0) return -1;
+          final aSlot = _slotFor(a.req, day);
+          final bSlot = _slotFor(b.req, day);
+          final aElig = _eligibleCount(a.req.areaId, aSlot, working);
+          final bElig = _eligibleCount(b.req.areaId, bSlot, working);
+          if (aElig != bElig) return aElig.compareTo(bElig);
+          final aOver = a.req.isOvernightWindow ? 0 : 1;
+          final bOver = b.req.isOvernightWindow ? 0 : 1;
+          if (aOver != bOver) return aOver - bOver;
+          return a.req.areaId.compareTo(b.req.areaId);
+        });
+        final req = openings.first.req;
+        final slot = _slotFor(req, day);
+        final pick = _pickBestEmployee(req.areaId, slot, working);
+        if (pick == null) {
+          unfilled.add(UnfilledSlot(
+            date: day,
+            areaId: req.areaId,
+            startMinute: req.startMinute,
+            endMinute: req.endMinute,
+            missing: openings.first.remaining,
+          ));
+          openings.first.remaining = 0;
+          continue;
+        }
+        working.add(ScheduleAssignment(
+          id: const Uuid().v4(),
+          employeeId: pick.id,
+          areaId: req.areaId,
+          scheduledDate: DateTime(day.year, day.month, day.day),
+          startDateTime: slot.start,
+          endDateTime: slot.end,
+          shiftTemplateId: req.shiftTemplateId,
+          status: AssignmentStatus.draft,
+          createdBy: createdBy,
+          updatedBy: createdBy,
+        ));
+        openings.first.remaining--;
       }
     }
 
@@ -206,8 +216,17 @@ class ScheduleGenerator {
     return dayResult.intervals.first.scheduledCount;
   }
 
-  /// Picks the eligible employee with the best (lowest) fairness score, or
-  /// null when nobody satisfies all hard constraints.
+  int _eligibleCount(
+      String areaId, _TimeWindow slot, List<ScheduleAssignment> working) {
+    var n = 0;
+    for (final e in employees) {
+      if (scoreCandidate(e, slot, areaId, working) != null) n++;
+    }
+    return n;
+  }
+
+  /// Picks the eligible employee with the best (lowest) score, or null when
+  /// nobody satisfies all hard constraints.
   Employee? _pickBestEmployee(
       String areaId, _TimeWindow slot, List<ScheduleAssignment> working) {
     Employee? best;
@@ -239,10 +258,14 @@ class ScheduleGenerator {
 
   /// Full eligibility check + soft scoring in one pass. Returns null when the
   /// employee violates any hard constraint.
+  /// Hard constraints first (null = ineligible). Soft score is
+  /// `preferenceRank` (dominates) then fairness of hours/nights/weekends.
   double? scoreCandidate(Employee e, _TimeWindow slot, String areaId,
       List<ScheduleAssignment> working) {
-    // Area qualification.
-    if (e.preferredAreas.isNotEmpty && !e.preferredAreas.contains(areaId)) {
+    if (!e.isActive) return null;
+
+    // Area qualification: hard constraint. Preferences never override this.
+    if (!e.isAllowedInArea(areaId)) {
       return null;
     }
 
@@ -318,10 +341,15 @@ class ScheduleGenerator {
     final isNightSlot = _isNightWindow(slot);
     final isWeekendSlot = slot.start.weekday >= 6;
 
-    var score = 3.0 * ((currentHours + slotHours) / limit);
+    // Preference rank (0 = highest) outweighs fairness so an eligible
+    // employee is steered to their top area when several are open. Fairness
+    // still breaks ties among the same rank.
+    const preferenceWeight = 10.0;
+    var score = preferenceWeight * e.preferenceRank(areaId);
+    score += 3.0 * ((currentHours + slotHours) / limit);
     score += 1.0 * (nights + (isNightSlot ? 1 : 0));
     score += 0.5 * (weekendShifts + (isWeekendSlot ? 1 : 0));
-    score += 0.01 * slotHours; // prefer shorter shifts
+    score += 0.01 * slotHours;
     return score;
   }
 
@@ -406,6 +434,12 @@ class ScheduleGenerator {
   }
 
   String _fmt(double v) => v.toStringAsFixed(1);
+}
+
+class _Opening {
+  final ResolvedRequirement req;
+  int remaining;
+  _Opening({required this.req, required this.remaining});
 }
 
 class _TimeWindow {

@@ -47,7 +47,8 @@ class EmployeeModel {
   final String phone;
   final DateTime hireDate;
   final double maxWeeklyHours;
-  final List<String> preferredAreas;
+  final List<String> allowedAreaIds;
+  final List<String> preferredAreaIds;
   final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -60,39 +61,48 @@ class EmployeeModel {
     required this.phone,
     required this.hireDate,
     required this.maxWeeklyHours,
-    required this.preferredAreas,
+    this.allowedAreaIds = const [],
+    this.preferredAreaIds = const [],
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,
   });
 
   factory EmployeeModel.fromJson(Map<String, dynamic> json) {
+    final domain = Employee.fromMap(json['employeeId'] as String, json);
     return EmployeeModel(
-      employeeId: json['employeeId'] as String,
-      firstName: json['firstName'] as String,
-      lastName: json['lastName'] as String,
-      email: json['email'] as String,
-      phone: json['phone'] as String? ?? '',
-      hireDate: (json['hireDate'] as Timestamp).toDate(),
-      maxWeeklyHours: (json['maxWeeklyHours'] as num?)?.toDouble() ?? 48.0,
-      preferredAreas: (json['preferredAreas'] as List?)?.cast<String>() ?? [],
-      isActive: json['isActive'] as bool? ?? true,
-      createdAt: (json['createdAt'] as Timestamp).toDate(),
-      updatedAt: (json['updatedAt'] as Timestamp).toDate(),
+      employeeId: domain.id,
+      firstName: domain.firstName,
+      lastName: domain.lastName,
+      email: domain.email,
+      phone: domain.phone,
+      hireDate: domain.hireDate,
+      maxWeeklyHours: domain.maxWeeklyHours,
+      allowedAreaIds: domain.allowedAreaIds,
+      preferredAreaIds: domain.preferredAreaIds,
+      isActive: domain.isActive,
+      createdAt: domain.createdAt,
+      updatedAt: domain.updatedAt,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'employeeId': employeeId,
-      'firstName': firstName,
-      'lastName': lastName,
-      'email': email,
-      'phone': phone,
+      ...Employee(
+        id: employeeId,
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        phone: phone,
+        hireDate: hireDate,
+        maxWeeklyHours: maxWeeklyHours,
+        allowedAreaIds: allowedAreaIds,
+        preferredAreaIds: preferredAreaIds,
+        isActive: isActive,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      ).toFirestoreMap(),
       'hireDate': Timestamp.fromDate(hireDate),
-      'maxWeeklyHours': maxWeeklyHours,
-      'preferredAreas': preferredAreas,
-      'isActive': isActive,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };
@@ -107,7 +117,8 @@ class EmployeeModel {
       phone: phone,
       hireDate: hireDate,
       maxWeeklyHours: maxWeeklyHours,
-      preferredAreas: preferredAreas,
+      allowedAreaIds: allowedAreaIds,
+      preferredAreaIds: preferredAreaIds,
       isActive: isActive,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -151,7 +162,8 @@ class EmployeeRepositoryImpl implements EmployeeRepository {
     phone: employee.phone,
     hireDate: employee.hireDate,
     maxWeeklyHours: employee.maxWeeklyHours,
-    preferredAreas: employee.preferredAreas,
+    allowedAreaIds: employee.allowedAreaIds,
+    preferredAreaIds: employee.preferredAreaIds,
     isActive: employee.isActive,
     createdAt: employee.createdAt,
     updatedAt: employee.updatedAt,
@@ -166,7 +178,8 @@ class EmployeeRepositoryImpl implements EmployeeRepository {
     phone: employee.phone,
     hireDate: employee.hireDate,
     maxWeeklyHours: employee.maxWeeklyHours,
-    preferredAreas: employee.preferredAreas,
+    allowedAreaIds: employee.allowedAreaIds,
+    preferredAreaIds: employee.preferredAreaIds,
     isActive: employee.isActive,
     createdAt: employee.createdAt,
     updatedAt: employee.updatedAt,
@@ -221,7 +234,7 @@ class EmployeeListViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
         phone: '555-1234',
         hireDate: DateTime(2020, 1, 15),
         maxWeeklyHours: 40,
-        preferredAreas: ['Emergency', 'Pharmacy'],
+        allowedAreaIds: const ['Emergency', 'Pharmacy'],
         isActive: true,
         createdAt: DateTime(2020, 1, 15),
         updatedAt: DateTime(2020, 1, 15),
@@ -234,7 +247,7 @@ class EmployeeListViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
         phone: '555-5678',
         hireDate: DateTime(2019, 6, 10),
         maxWeeklyHours: 35,
-        preferredAreas: ['Clinics', 'Operations'],
+        allowedAreaIds: const ['Clinics', 'Operations'],
         isActive: true,
         createdAt: DateTime(2019, 6, 10),
         updatedAt: DateTime(2019, 6, 10),

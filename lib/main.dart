@@ -8,11 +8,13 @@ import 'package:reception_workforce_scheduler/core/locale/locale_providers.dart'
 import 'package:reception_workforce_scheduler/firebase_options.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+bool firebaseAvailable = false;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final savedLocaleCode =
-      prefs.getString(kAppLocalePrefKey) ?? 'ar'; // Arabic by default.
+      prefs.getString(kAppLocalePrefKey) ?? 'ar';
   runApp(_BootstrapApp(
     prefs: prefs,
     initialLocaleCode: savedLocaleCode,
@@ -31,36 +33,9 @@ class _BootstrapApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initialLocale = Locale(initialLocaleCode);
-    return FutureBuilder<FirebaseApp>(
+    return FutureBuilder<FirebaseApp?>(
       future: _initFirebase(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          debugPrint('Firebase init failed: ${snapshot.error}');
-          return _BootstrapMaterialApp(
-            locale: initialLocale,
-            home: Scaffold(
-              body: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.error_outline,
-                          size: 48, color: Colors.red),
-                      const SizedBox(height: 16),
-                      Text(AppLocalizations.of(context)?.firebaseInitFailed ??
-                          'Failed to initialize Firebase'),
-                      const SizedBox(height: 8),
-                      Text('${snapshot.error}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 12)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
         if (snapshot.connectionState != ConnectionState.done) {
           return _BootstrapMaterialApp(
             locale: initialLocale,
@@ -90,23 +65,21 @@ class _BootstrapApp extends StatelessWidget {
     );
   }
 
-  Future<FirebaseApp> _initFirebase() async {
+  Future<FirebaseApp?> _initFirebase() async {
     try {
-      return await Firebase.initializeApp(
+      final app = await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-    } on FirebaseException catch (e) {
-      if (e.code == 'duplicate-app' && Firebase.apps.isNotEmpty) {
-        // Duplicate initialization (hot restart) - reuse the default app.
-        return Firebase.app();
-      }
-      rethrow;
+      firebaseAvailable = true;
+      return app;
+    } catch (e) {
+      debugPrint('Firebase init failed (app will run without Firebase): $e');
+      firebaseAvailable = false;
+      return null;
     }
   }
 }
 
-/// MaterialApp used before the main ProviderScope exists, so the bootstrap
-/// screens are localized and direction-aware too.
 class _BootstrapMaterialApp extends StatelessWidget {
   const _BootstrapMaterialApp({required this.locale, required this.home});
 

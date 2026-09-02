@@ -9,6 +9,7 @@ import 'package:reception_workforce_scheduler/features/areas/domain/entities/rec
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/services/employee_account_service.dart';
 import 'package:reception_workforce_scheduler/features/employees/data/employees_repository.dart';
+import 'package:reception_workforce_scheduler/features/employees/presentation/widgets/preferred_areas_editor.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 
@@ -140,7 +141,7 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                       break;
                   }
                   if (_areaFilter != null &&
-                      !e.preferredAreas.contains(_areaFilter)) {
+                      !e.isAllowedInArea(_areaFilter!)) {
                     return false;
                   }
                   final q = _searchTerm.toLowerCase();
@@ -167,7 +168,10 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                   onRefresh: () async {},
                   child: isDesktop
                       ? ListView(padding: const EdgeInsets.all(16), children: [
-                          _table(context, filtered, areaNames, counts)
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: _table(context, filtered, areaNames, counts),
+                          )
                         ])
                       : _mobileList(context, filtered, areaNames, counts),
                 );
@@ -244,8 +248,8 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
 
   String _areasLabel(
       Employee e, Map<String, String> areaNames, AppLocalizations l10n) {
-    if (e.preferredAreas.isEmpty) return l10n.allAreas;
-    return e.preferredAreas
+    if (e.allowedAreaIds.isEmpty) return l10n.allAreas;
+    return e.allowedAreaIds
         .map((id) => areaNames[id] ?? id)
         .join(', ');
   }
@@ -387,7 +391,8 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
 
     var hireDate = employee?.hireDate ?? DateTime.now();
     var isActive = employee?.isActive ?? true;
-    final allowedAreas = <String>{...(employee?.preferredAreas ?? const [])};
+    final allowedAreas = <String>{...(employee?.allowedAreaIds ?? const [])};
+    List<String> preferredOrder = [...?(employee?.preferredAreaIds ?? const [])];
     var createAccount = isCreate;
     var passwordVisible = false;
 
@@ -545,6 +550,17 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                         }),
                       );
                     }).toList(),
+                  ),
+                  const SizedBox(height: 16),
+                  PreferredAreasEditor(
+                    areas: allAreas,
+                    preferredAreaIds: preferredOrder,
+                    onChanged: (ids) {
+                      setDialog(() => preferredOrder = ids);
+                      if (employee != null) {
+                        vm.save(employee.copyWith(preferredAreaIds: ids));
+                      }
+                    },
                   ),
                   const SizedBox(height: 12),
 
@@ -737,7 +753,8 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                   hireDate: hireDate,
                   maxWeeklyHours:
                       double.tryParse(maxHoursController.text) ?? 48,
-                  preferredAreas: allowedAreas.toList(),
+                  allowedAreaIds: allowedAreas.toList(),
+                  preferredAreaIds: preferredOrder,
                   isActive: isActive,
                   employeeCode: codeController.text.trim(),
                   notes: notesController.text.trim(),
