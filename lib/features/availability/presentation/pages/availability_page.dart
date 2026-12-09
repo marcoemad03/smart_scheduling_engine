@@ -1,7 +1,6 @@
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

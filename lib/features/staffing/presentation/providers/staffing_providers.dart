@@ -56,7 +56,7 @@ class StaffingViewModel extends StateNotifier<StaffingState> {
   StaffingViewModel({required this.repository, required this.firestore})
       : super(const StaffingState(isLoading: true)) {
     _subscribe();
-    _loadAreas();
+    reloadAreas();
   }
 
   StreamSubscription? _subscription;
@@ -82,7 +82,8 @@ class StaffingViewModel extends StateNotifier<StaffingState> {
     );
   }
 
-  Future<void> _loadAreas() async {
+  /// Re-reads the areas (they can change on another page).
+  Future<void> reloadAreas() async {
     try {
       final snapshot =
           await firestore.collection('areas').orderBy('orderIndex').get();
@@ -96,7 +97,7 @@ class StaffingViewModel extends StateNotifier<StaffingState> {
           isActive: data['isActive'] as bool? ?? true,
         );
       }).toList();
-      state = state.copyWith(areas: areas);
+      if (mounted) state = state.copyWith(areas: areas);
     } catch (_) {}
   }
 

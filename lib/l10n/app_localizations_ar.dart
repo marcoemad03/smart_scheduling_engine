@@ -2312,4 +2312,406 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waMsgClosing => 'برجاء الرد للتأكيد. شكراً لك.';
+
+  @override
+  String get fxSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get fxSaveFailed => 'تعذّر الحفظ. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String fxNameTaken(String name) {
+    return 'يوجد بالفعل عنصر باسم «$name».';
+  }
+
+  @override
+  String get fxDeactivateInstead => 'عطّله بدلاً من الحذف';
+
+  @override
+  String fxDeleted(String name) {
+    return 'تم حذف «$name»';
+  }
+
+  @override
+  String get fxMoreActions => 'المزيد من الإجراءات';
+
+  @override
+  String get fxAreaReorderHint =>
+      'اسحب المقبض لتغيير الترتيب المستخدم في كل شاشات الجدول.';
+
+  @override
+  String fxAreaUsedTitle(String name) {
+    return '«$name» مستخدمة';
+  }
+
+  @override
+  String fxAreaUsedBody(int rules, int people, int shifts) {
+    return 'مستخدمة في $rules قاعدة احتياج و$people موظف و$shifts وردية مجدولة. حذفها سيكسر هذه البيانات. يمكنك تعطيلها بدلاً من ذلك: تبقى في السجل ولا تظهر للاختيار.';
+  }
+
+  @override
+  String get fxEndTime => 'وقت النهاية';
+
+  @override
+  String fxHoursShort(String hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String get fxShiftSameTime => 'لا يمكن أن يكون وقت البداية والنهاية واحداً.';
+
+  @override
+  String get fxQuickStart => 'بداية سريعة';
+
+  @override
+  String get fxPresetMorning => 'صباحي';
+
+  @override
+  String get fxPresetEvening => 'مسائي';
+
+  @override
+  String get fxPresetNight => 'ليلي';
+
+  @override
+  String fxTemplateUsedTitle(String name) {
+    return '«$name» مستخدمة';
+  }
+
+  @override
+  String fxTemplateUsedBody(int rules, int shifts) {
+    return 'مستخدمة في $rules قاعدة احتياج و$shifts وردية مجدولة. حذفها سيكسر هذه البيانات. يمكنك تعطيلها بدلاً من ذلك.';
+  }
+
+  @override
+  String get fxPhoneInvalid => 'اكتب رقم موبايل صحيحاً، مثل 01001234567.';
+
+  @override
+  String get fxPhoneHint => 'يُستخدم لإرسال الجدول على واتساب.';
+
+  @override
+  String get fxHoursInvalid => 'اكتب عدد ساعات بين 1 و80.';
+
+  @override
+  String fxEmailTaken(String name) {
+    return 'هذا البريد يخص الموظف $name.';
+  }
+
+  @override
+  String fxCodeTaken(String name) {
+    return 'هذا الكود يخص الموظف $name.';
+  }
+
+  @override
+  String fxEmployeeShiftsWarn(int count) {
+    return 'لديه $count وردية مجدولة، والحذف يزيلها من الجداول.';
+  }
+
+  @override
+  String get fxClearFilters => 'مسح التصفية';
+
+  @override
+  String get fxRoleNotSaved => 'تم حفظ الموظف لكن تعذّر تغيير الدور.';
+
+  @override
+  String get suTitle => 'الإعداد الموجَّه';
+
+  @override
+  String get suStart => 'الإعداد الموجَّه';
+
+  @override
+  String suStepOf(int n, int total) {
+    return 'الخطوة $n من $total';
+  }
+
+  @override
+  String get suStepAreas => 'المناطق';
+
+  @override
+  String get suStepShifts => 'الورديات';
+
+  @override
+  String get suStepHeadcount => 'الاحتياج';
+
+  @override
+  String get suStepEmployees => 'الفريق';
+
+  @override
+  String get suStepDone => 'تم';
+
+  @override
+  String get suAreasHint =>
+      'اختر الأماكن التي تحتاج موظفين. اضغط للاختيار أو أضف أماكنك بالأسفل.';
+
+  @override
+  String get suShiftsHint =>
+      'اختر الورديات التي تعمل بها. يمكنك تغيير الأوقات لاحقاً.';
+
+  @override
+  String get suHeadcountHint =>
+      'كم شخصاً تحتاج كل منطقة في كل وردية، كل يوم؟ اكتب 0 لعدم الحاجة. يمكن إضافة قواعد ليوم محدد لاحقاً.';
+
+  @override
+  String get suEmployeesHint =>
+      'الصق فريقك من Excel أو Sheets: الاسم، الهاتف، البريد، الساعات الأسبوعية (شخص في كل سطر). يمكنك التخطي وإضافة الأشخاص لاحقاً.';
+
+  @override
+  String get suAddOwnHint => 'أضف خاصتك (افصل بفاصلة)';
+
+  @override
+  String get suAddOwnAction => 'إضافة';
+
+  @override
+  String get suAlreadyThere => 'موجودة بالفعل في النظام';
+
+  @override
+  String get suNext => 'حفظ ومتابعة';
+
+  @override
+  String get suBack => 'رجوع';
+
+  @override
+  String get suSkip => 'تخطٍّ';
+
+  @override
+  String get suFinish => 'إنهاء';
+
+  @override
+  String get suNeedAreas => 'أضف منطقة واحدة على الأقل أولاً.';
+
+  @override
+  String get suNeedShifts => 'أضف وردية واحدة على الأقل أولاً.';
+
+  @override
+  String get suPasteHint => 'منى علي، 01001234567، mona@example.com، 40';
+
+  @override
+  String get suPreview => 'معاينة';
+
+  @override
+  String suImportN(int count) {
+    return 'استيراد $count شخص';
+  }
+
+  @override
+  String suImported(int count) {
+    return 'تمت إضافة $count شخص';
+  }
+
+  @override
+  String suCreated(int count) {
+    return 'تم إنشاء $count';
+  }
+
+  @override
+  String get suNothingNew => 'لا يوجد جديد لإضافته';
+
+  @override
+  String suRowLine(int n) {
+    return 'السطر $n';
+  }
+
+  @override
+  String get suErrMissingName => 'الاسم ناقص';
+
+  @override
+  String get suErrBadEmail => 'البريد غير صحيح';
+
+  @override
+  String get suErrBadHours => 'الساعات يجب أن تكون بين 1 و80';
+
+  @override
+  String get suErrDuplicate => 'موجود بالفعل أو مكرر';
+
+  @override
+  String get suWarnPhone => 'الهاتف غير صحيح: سيُترك فارغاً';
+
+  @override
+  String get suDoneTitle => 'الإعداد جاهز';
+
+  @override
+  String get suDoneBody =>
+      'الخطوة التالية: ابنِ أول جدول أسبوعي. المنشئ الذكي يملؤه من القواعد التي حددتها للتو.';
+
+  @override
+  String get suGoBuilder => 'ابنِ الجدول';
+
+  @override
+  String get suGoDashboard => 'العودة للوحة التحكم';
+
+  @override
+  String get suPeople => 'أشخاص';
+
+  @override
+  String get suEveryDay => 'كل يوم';
+
+  @override
+  String get rdTitle => 'سلامة الإعداد';
+
+  @override
+  String rdBroken(int count) {
+    return '$count قاعدة احتياج تشير إلى منطقة أو وردية محذوفة ويتم تجاهلها.';
+  }
+
+  @override
+  String rdBare(int count) {
+    return '$count منطقة نشطة بلا قاعدة احتياج، فلن يُجدوَل فيها أحد.';
+  }
+
+  @override
+  String rdCapacity(int demand, int capacity) {
+    return 'القواعد تحتاج حوالي $demand ساعة أسبوعياً بينما يستطيع فريقك $capacity. ستبقى بعض الورديات ناقصة.';
+  }
+
+  @override
+  String rdNoPhone(int count) {
+    return '$count موظف نشط بلا رقم هاتف، فلن يصلهم جدولهم على واتساب.';
+  }
+
+  @override
+  String get rdFix => 'إصلاح';
+
+  @override
+  String get stNeedAreasShifts =>
+      'قبل إضافة قواعد الاحتياج تحتاج منطقة واحدة ووردية واحدة على الأقل.';
+
+  @override
+  String get stNeedAreasAction => 'إضافة مناطق';
+
+  @override
+  String get stNeedShiftsAction => 'إضافة ورديات';
+
+  @override
+  String get stDays => 'الأيام';
+
+  @override
+  String get stPickDay => 'اختر يوماً واحداً على الأقل.';
+
+  @override
+  String get stCountLabel => 'العدد المطلوب';
+
+  @override
+  String get stCountInvalid => 'اكتب رقماً من 1 إلى 50.';
+
+  @override
+  String get stBrokenRule =>
+      'المنطقة أو الوردية محذوفة. عدّل القاعدة أو احذفها.';
+
+  @override
+  String stSavedMany(int count) {
+    return 'تم حفظ $count قاعدة';
+  }
+
+  @override
+  String get stSameExists =>
+      'توجد قاعدة لنفس المنطقة والوردية واليوم: سيتم تحديث العدد فقط.';
+
+  @override
+  String get stRuleDeleted => 'تم حذف القاعدة';
+
+  @override
+  String get stUndo => 'تراجع';
+
+  @override
+  String get plHint =>
+      'اضغط الخانات لتحديدها ثم اختر عدد الأشخاص. اضغط اسم اليوم أو الوردية لتحديد الصف أو العمود كاملاً.';
+
+  @override
+  String plSelected(int count) {
+    return '$count محددة';
+  }
+
+  @override
+  String get plSetTo => 'العدد المطلوب';
+
+  @override
+  String get plMixed => 'مختلط';
+
+  @override
+  String get plClearSelection => 'إلغاء التحديد';
+
+  @override
+  String get plSelectAll => 'تحديد الكل';
+
+  @override
+  String get plSaveChanges => 'حفظ التغييرات';
+
+  @override
+  String get plDiscard => 'تجاهل';
+
+  @override
+  String plUnsaved(int count) {
+    return '$count تغييرات غير محفوظة';
+  }
+
+  @override
+  String get plSaved => 'تم حفظ الاحتياج';
+
+  @override
+  String get plDemand => 'الاحتياج الأسبوعي';
+
+  @override
+  String get plCapacity => 'طاقة الفريق';
+
+  @override
+  String plHours(String hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String plSlots(int count) {
+    return '$count وردية-شخص أسبوعياً';
+  }
+
+  @override
+  String get plCapOk => 'فريقك يستطيع تغطية هذه الخطة';
+
+  @override
+  String plCapShort(String hours) {
+    return 'ينقص $hours ساعة أسبوعياً. وظّف أو زد الساعات أو خفّض الأعداد.';
+  }
+
+  @override
+  String get plCapNoTeam => 'أضف موظفين لترى هل يغطي الفريق هذه الخطة';
+
+  @override
+  String plCellLabel(String area, String shift, String day, int count) {
+    return '$area، $shift، $day: $count أشخاص';
+  }
+
+  @override
+  String get plSuggest => 'املأ الخانات الفارغة من حزمة المستشفى';
+
+  @override
+  String get plSuggestNone => 'لا يوجد اقتراح لهذه المنطقة';
+
+  @override
+  String plSuggested(int count) {
+    return 'تم ملء $count خانة';
+  }
+
+  @override
+  String get plCopyFrom => 'نسخ من منطقة أخرى';
+
+  @override
+  String get plCopyTitle => 'نسخ الاحتياج من';
+
+  @override
+  String get plCopied => 'تم النسخ. راجع ثم احفظ.';
+
+  @override
+  String get plTotal => 'المجموع';
+
+  @override
+  String get plBrokenTitle => 'قواعد تحتاج تنظيفاً';
+
+  @override
+  String plAreaTotal(String name, int count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get plNoAreaPick => 'اختر منطقة بالأعلى';
+
+  @override
+  String get plSaveFailed => 'تعذّر حفظ كل التغييرات. حاول مرة أخرى.';
 }

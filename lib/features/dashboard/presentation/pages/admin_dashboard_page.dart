@@ -8,6 +8,7 @@ import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/setup_checklist.dart';
+import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/readiness_card.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:reception_workforce_scheduler/features/attendance/data/attendance_repository.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/entities/staffing_requirement.dart';
@@ -91,6 +92,10 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
               if (ready && !complete) ...[
                 SetupChecklist(state: state),
                 const SizedBox(height: AppSpacing.xl),
+              ],
+              if (ready) ...[
+                ReadinessCard(state: state),
+                const SizedBox(height: AppSpacing.md),
               ],
               if (complete) ...[
                 AttentionCard(

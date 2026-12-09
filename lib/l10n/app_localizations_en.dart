@@ -2310,4 +2310,410 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waMsgClosing => 'Please reply to confirm. Thank you.';
+
+  @override
+  String get fxSaving => 'Saving…';
+
+  @override
+  String get fxSaveFailed =>
+      'Could not save. Check your connection and try again.';
+
+  @override
+  String fxNameTaken(String name) {
+    return 'There is already one named “$name”.';
+  }
+
+  @override
+  String get fxDeactivateInstead => 'Deactivate instead';
+
+  @override
+  String fxDeleted(String name) {
+    return '“$name” deleted';
+  }
+
+  @override
+  String get fxMoreActions => 'More actions';
+
+  @override
+  String get fxAreaReorderHint =>
+      'Drag the handle to change the order used on every schedule screen.';
+
+  @override
+  String fxAreaUsedTitle(String name) {
+    return '“$name” is in use';
+  }
+
+  @override
+  String fxAreaUsedBody(int rules, int people, int shifts) {
+    return 'It is used by $rules staffing rules, $people employees and $shifts scheduled shifts. Deleting it would break them. You can deactivate it instead: it stays in the history but is no longer offered.';
+  }
+
+  @override
+  String get fxEndTime => 'End time';
+
+  @override
+  String fxHoursShort(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get fxShiftSameTime => 'Start and end cannot be the same time.';
+
+  @override
+  String get fxQuickStart => 'Quick start';
+
+  @override
+  String get fxPresetMorning => 'Morning';
+
+  @override
+  String get fxPresetEvening => 'Evening';
+
+  @override
+  String get fxPresetNight => 'Night';
+
+  @override
+  String fxTemplateUsedTitle(String name) {
+    return '“$name” is in use';
+  }
+
+  @override
+  String fxTemplateUsedBody(int rules, int shifts) {
+    return 'It is used by $rules staffing rules and $shifts scheduled shifts. Deleting it would break them. You can deactivate it instead.';
+  }
+
+  @override
+  String get fxPhoneInvalid =>
+      'Enter a valid mobile number, for example 01001234567.';
+
+  @override
+  String get fxPhoneHint => 'Used to send the schedule on WhatsApp.';
+
+  @override
+  String get fxHoursInvalid => 'Enter a number of hours between 1 and 80.';
+
+  @override
+  String fxEmailTaken(String name) {
+    return 'This email already belongs to $name.';
+  }
+
+  @override
+  String fxCodeTaken(String name) {
+    return 'This code already belongs to $name.';
+  }
+
+  @override
+  String fxEmployeeShiftsWarn(int count) {
+    return 'They have $count scheduled shifts. Deleting removes those shifts from the schedules.';
+  }
+
+  @override
+  String get fxClearFilters => 'Clear filters';
+
+  @override
+  String get fxRoleNotSaved =>
+      'The employee was saved, but the role could not be changed.';
+
+  @override
+  String get suTitle => 'Guided setup';
+
+  @override
+  String get suStart => 'Guided setup';
+
+  @override
+  String suStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get suStepAreas => 'Areas';
+
+  @override
+  String get suStepShifts => 'Shifts';
+
+  @override
+  String get suStepHeadcount => 'Staffing';
+
+  @override
+  String get suStepEmployees => 'Team';
+
+  @override
+  String get suStepDone => 'Done';
+
+  @override
+  String get suAreasHint =>
+      'Pick the places that need staff. Tap to select, or add your own below.';
+
+  @override
+  String get suShiftsHint =>
+      'Pick the shifts you run. You can change the times later.';
+
+  @override
+  String get suHeadcountHint =>
+      'How many people does each area need on every shift, every day? Use 0 for none. Day-specific rules can be added later.';
+
+  @override
+  String get suEmployeesHint =>
+      'Paste your team from Excel or Sheets: name, phone, email, weekly hours (one person per line). You can skip this and add people later.';
+
+  @override
+  String get suAddOwnHint => 'Add your own (separate with commas)';
+
+  @override
+  String get suAddOwnAction => 'Add';
+
+  @override
+  String get suAlreadyThere => 'Already in the system';
+
+  @override
+  String get suNext => 'Save and continue';
+
+  @override
+  String get suBack => 'Back';
+
+  @override
+  String get suSkip => 'Skip';
+
+  @override
+  String get suFinish => 'Finish';
+
+  @override
+  String get suNeedAreas => 'Add at least one area first.';
+
+  @override
+  String get suNeedShifts => 'Add at least one shift first.';
+
+  @override
+  String get suPasteHint => 'Mona Ali, 01001234567, mona@example.com, 40';
+
+  @override
+  String get suPreview => 'Preview';
+
+  @override
+  String suImportN(int count) {
+    return 'Import $count people';
+  }
+
+  @override
+  String suImported(int count) {
+    return '$count people added';
+  }
+
+  @override
+  String suCreated(int count) {
+    return '$count created';
+  }
+
+  @override
+  String get suNothingNew => 'Nothing new to add';
+
+  @override
+  String suRowLine(int n) {
+    return 'Line $n';
+  }
+
+  @override
+  String get suErrMissingName => 'Name is missing';
+
+  @override
+  String get suErrBadEmail => 'Email is not valid';
+
+  @override
+  String get suErrBadHours => 'Hours must be between 1 and 80';
+
+  @override
+  String get suErrDuplicate => 'Already in the system or repeated';
+
+  @override
+  String get suWarnPhone => 'Phone not valid: it will be left empty';
+
+  @override
+  String get suDoneTitle => 'Your setup is ready';
+
+  @override
+  String get suDoneBody =>
+      'Next, build the first weekly schedule. The smart builder fills it from the rules you just set.';
+
+  @override
+  String get suGoBuilder => 'Build the schedule';
+
+  @override
+  String get suGoDashboard => 'Back to dashboard';
+
+  @override
+  String get suPeople => 'people';
+
+  @override
+  String get suEveryDay => 'every day';
+
+  @override
+  String get rdTitle => 'Setup health';
+
+  @override
+  String rdBroken(int count) {
+    return '$count staffing rules point to a deleted area or shift and are ignored.';
+  }
+
+  @override
+  String rdBare(int count) {
+    return '$count active areas have no staffing rule, so nobody is scheduled there.';
+  }
+
+  @override
+  String rdCapacity(int demand, int capacity) {
+    return 'Rules need about $demand hours a week but your team can work $capacity. Some shifts will stay short.';
+  }
+
+  @override
+  String rdNoPhone(int count) {
+    return '$count active employees have no phone number, so they cannot receive their schedule on WhatsApp.';
+  }
+
+  @override
+  String get rdFix => 'Fix';
+
+  @override
+  String get stNeedAreasShifts =>
+      'Before adding staffing rules you need at least one area and one shift.';
+
+  @override
+  String get stNeedAreasAction => 'Add areas';
+
+  @override
+  String get stNeedShiftsAction => 'Add shifts';
+
+  @override
+  String get stDays => 'Days';
+
+  @override
+  String get stPickDay => 'Pick at least one day.';
+
+  @override
+  String get stCountLabel => 'People needed';
+
+  @override
+  String get stCountInvalid => 'Enter a number from 1 to 50.';
+
+  @override
+  String get stBrokenRule =>
+      'Its area or shift was deleted. Edit or delete this rule.';
+
+  @override
+  String stSavedMany(int count) {
+    return '$count rules saved';
+  }
+
+  @override
+  String get stSameExists =>
+      'A rule for this area, shift and day already exists: its headcount will be updated.';
+
+  @override
+  String get stRuleDeleted => 'Rule deleted';
+
+  @override
+  String get stUndo => 'Undo';
+
+  @override
+  String get plHint =>
+      'Tap cells to select them, then choose how many people they need. Tap a day or a shift name to select its whole row or column.';
+
+  @override
+  String plSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get plSetTo => 'People needed';
+
+  @override
+  String get plMixed => 'Mixed';
+
+  @override
+  String get plClearSelection => 'Clear selection';
+
+  @override
+  String get plSelectAll => 'Select all';
+
+  @override
+  String get plSaveChanges => 'Save changes';
+
+  @override
+  String get plDiscard => 'Discard';
+
+  @override
+  String plUnsaved(int count) {
+    return '$count unsaved changes';
+  }
+
+  @override
+  String get plSaved => 'Staffing saved';
+
+  @override
+  String get plDemand => 'Weekly demand';
+
+  @override
+  String get plCapacity => 'Team capacity';
+
+  @override
+  String plHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String plSlots(int count) {
+    return '$count people-shifts a week';
+  }
+
+  @override
+  String get plCapOk => 'Your team can cover this plan';
+
+  @override
+  String plCapShort(String hours) {
+    return 'Short by $hours h a week. Hire, raise hours, or lower the numbers.';
+  }
+
+  @override
+  String get plCapNoTeam =>
+      'Add employees to see if the team can cover this plan';
+
+  @override
+  String plCellLabel(String area, String shift, String day, int count) {
+    return '$area, $shift, $day: $count people';
+  }
+
+  @override
+  String get plSuggest => 'Fill empty cells from the hospital preset';
+
+  @override
+  String get plSuggestNone => 'Nothing to suggest for this area';
+
+  @override
+  String plSuggested(int count) {
+    return 'Filled $count cells';
+  }
+
+  @override
+  String get plCopyFrom => 'Copy from another area';
+
+  @override
+  String get plCopyTitle => 'Copy staffing from';
+
+  @override
+  String get plCopied => 'Copied. Review and save.';
+
+  @override
+  String get plTotal => 'Total';
+
+  @override
+  String get plBrokenTitle => 'Rules to clean up';
+
+  @override
+  String plAreaTotal(String name, int count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get plNoAreaPick => 'Pick an area above';
+
+  @override
+  String get plSaveFailed => 'Could not save all changes. Try again.';
 }

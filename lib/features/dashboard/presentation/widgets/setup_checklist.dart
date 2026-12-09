@@ -53,12 +53,24 @@ class SetupChecklist extends StatelessWidget {
       title: l10n.checklistTitle,
       subtitle: l10n.checklistSubtitle,
       icon: Icons.flag_outlined,
-      trailing: StatusPill(
-        label: l10n.checklistProgress(doneCount, steps.length),
-        tone: doneCount == steps.length ? Tone.success : Tone.info,
-        icon: doneCount == steps.length
-            ? Icons.check_circle_outline
-            : Icons.timelapse,
+      trailing: Wrap(
+        spacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (doneCount < 4)
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.auto_fix_high, size: 18),
+              label: Text(l10n.suStart),
+              onPressed: () => context.go('/admin/setup'),
+            ),
+          StatusPill(
+            label: l10n.checklistProgress(doneCount, steps.length),
+            tone: doneCount == steps.length ? Tone.success : Tone.info,
+            icon: doneCount == steps.length
+                ? Icons.check_circle_outline
+                : Icons.timelapse,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

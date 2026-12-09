@@ -1,9 +1,9 @@
 ﻿import 'dart:async';
 
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/features/setup/presentation/setup_wizard_page.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/pages/employee_reports_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -83,6 +83,7 @@ class AppRoutes {
           GoRoute(path: '/admin', name: 'admin', builder: (context, state) => const AdminDashboardPage()),
           GoRoute(path: '/admin/employees', name: 'employees', builder: (context, state) => const EmployeeListPage()),
           GoRoute(path: '/admin/employees/:id', name: 'employeeDetails', builder: (context, state) => EmployeeDetailsPage(employeeId: state.pathParameters['id'] ?? '')),
+          GoRoute(path: '/admin/setup', name: 'setup', builder: (context, state) => const SetupWizardPage()),
           GoRoute(path: '/admin/areas', name: 'areas', builder: (context, state) => const AreaManagementPage()),
           GoRoute(path: '/admin/shifts', name: 'shifts', builder: (context, state) => const ShiftTemplatePage()),
           GoRoute(path: '/admin/staffing', name: 'staffing', builder: (context, state) => const StaffingRequirementsPage()),

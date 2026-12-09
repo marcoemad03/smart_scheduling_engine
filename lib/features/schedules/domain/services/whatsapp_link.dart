@@ -49,3 +49,7 @@ String? normalizeWhatsAppNumber(String raw, {String countryCode = '20'}) {
 /// The chat link with [text] prefilled.
 Uri whatsAppUri(String number, String text) =>
     Uri.parse('https://wa.me/$number?text=${Uri.encodeComponent(text)}');
+
+/// Converts Arabic-Indic / Persian digits to ASCII so numeric fields typed on an
+/// Arabic keyboard parse correctly.
+String toAsciiDigits(String input) => _toAscii(input);

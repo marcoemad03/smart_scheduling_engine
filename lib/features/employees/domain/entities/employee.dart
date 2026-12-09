@@ -40,7 +40,7 @@ class Employee {
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now();
 
-  String get fullName => '$firstName $lastName';
+  String get fullName => '$firstName $lastName'.trim();
 
   /// Whether this employee profile is linked to a Firebase Auth account.
   bool get hasAccount => authUid.isNotEmpty;

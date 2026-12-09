@@ -4111,6 +4111,678 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please reply to confirm. Thank you.'**
   String get waMsgClosing;
+
+  /// No description provided for @fxSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get fxSaving;
+
+  /// No description provided for @fxSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Check your connection and try again.'**
+  String get fxSaveFailed;
+
+  /// No description provided for @fxNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already one named “{name}”.'**
+  String fxNameTaken(String name);
+
+  /// No description provided for @fxDeactivateInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate instead'**
+  String get fxDeactivateInstead;
+
+  /// No description provided for @fxDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” deleted'**
+  String fxDeleted(String name);
+
+  /// No description provided for @fxMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get fxMoreActions;
+
+  /// No description provided for @fxAreaReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handle to change the order used on every schedule screen.'**
+  String get fxAreaReorderHint;
+
+  /// No description provided for @fxAreaUsedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is in use'**
+  String fxAreaUsedTitle(String name);
+
+  /// No description provided for @fxAreaUsedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is used by {rules} staffing rules, {people} employees and {shifts} scheduled shifts. Deleting it would break them. You can deactivate it instead: it stays in the history but is no longer offered.'**
+  String fxAreaUsedBody(int rules, int people, int shifts);
+
+  /// No description provided for @fxEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get fxEndTime;
+
+  /// No description provided for @fxHoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String fxHoursShort(String hours);
+
+  /// No description provided for @fxShiftSameTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start and end cannot be the same time.'**
+  String get fxShiftSameTime;
+
+  /// No description provided for @fxQuickStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick start'**
+  String get fxQuickStart;
+
+  /// No description provided for @fxPresetMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get fxPresetMorning;
+
+  /// No description provided for @fxPresetEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get fxPresetEvening;
+
+  /// No description provided for @fxPresetNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get fxPresetNight;
+
+  /// No description provided for @fxTemplateUsedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is in use'**
+  String fxTemplateUsedTitle(String name);
+
+  /// No description provided for @fxTemplateUsedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is used by {rules} staffing rules and {shifts} scheduled shifts. Deleting it would break them. You can deactivate it instead.'**
+  String fxTemplateUsedBody(int rules, int shifts);
+
+  /// No description provided for @fxPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid mobile number, for example 01001234567.'**
+  String get fxPhoneInvalid;
+
+  /// No description provided for @fxPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to send the schedule on WhatsApp.'**
+  String get fxPhoneHint;
+
+  /// No description provided for @fxHoursInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of hours between 1 and 80.'**
+  String get fxHoursInvalid;
+
+  /// No description provided for @fxEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already belongs to {name}.'**
+  String fxEmailTaken(String name);
+
+  /// No description provided for @fxCodeTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This code already belongs to {name}.'**
+  String fxCodeTaken(String name);
+
+  /// No description provided for @fxEmployeeShiftsWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'They have {count} scheduled shifts. Deleting removes those shifts from the schedules.'**
+  String fxEmployeeShiftsWarn(int count);
+
+  /// No description provided for @fxClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get fxClearFilters;
+
+  /// No description provided for @fxRoleNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The employee was saved, but the role could not be changed.'**
+  String get fxRoleNotSaved;
+
+  /// No description provided for @suTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided setup'**
+  String get suTitle;
+
+  /// No description provided for @suStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided setup'**
+  String get suStart;
+
+  /// No description provided for @suStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {total}'**
+  String suStepOf(int n, int total);
+
+  /// No description provided for @suStepAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get suStepAreas;
+
+  /// No description provided for @suStepShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts'**
+  String get suStepShifts;
+
+  /// No description provided for @suStepHeadcount.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing'**
+  String get suStepHeadcount;
+
+  /// No description provided for @suStepEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get suStepEmployees;
+
+  /// No description provided for @suStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get suStepDone;
+
+  /// No description provided for @suAreasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the places that need staff. Tap to select, or add your own below.'**
+  String get suAreasHint;
+
+  /// No description provided for @suShiftsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the shifts you run. You can change the times later.'**
+  String get suShiftsHint;
+
+  /// No description provided for @suHeadcountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many people does each area need on every shift, every day? Use 0 for none. Day-specific rules can be added later.'**
+  String get suHeadcountHint;
+
+  /// No description provided for @suEmployeesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your team from Excel or Sheets: name, phone, email, weekly hours (one person per line). You can skip this and add people later.'**
+  String get suEmployeesHint;
+
+  /// No description provided for @suAddOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own (separate with commas)'**
+  String get suAddOwnHint;
+
+  /// No description provided for @suAddOwnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get suAddOwnAction;
+
+  /// No description provided for @suAlreadyThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the system'**
+  String get suAlreadyThere;
+
+  /// No description provided for @suNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get suNext;
+
+  /// No description provided for @suBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get suBack;
+
+  /// No description provided for @suSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get suSkip;
+
+  /// No description provided for @suFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get suFinish;
+
+  /// No description provided for @suNeedAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one area first.'**
+  String get suNeedAreas;
+
+  /// No description provided for @suNeedShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one shift first.'**
+  String get suNeedShifts;
+
+  /// No description provided for @suPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mona Ali, 01001234567, mona@example.com, 40'**
+  String get suPasteHint;
+
+  /// No description provided for @suPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get suPreview;
+
+  /// No description provided for @suImportN.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count} people'**
+  String suImportN(int count);
+
+  /// No description provided for @suImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people added'**
+  String suImported(int count);
+
+  /// No description provided for @suCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} created'**
+  String suCreated(int count);
+
+  /// No description provided for @suNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to add'**
+  String get suNothingNew;
+
+  /// No description provided for @suRowLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {n}'**
+  String suRowLine(int n);
+
+  /// No description provided for @suErrMissingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is missing'**
+  String get suErrMissingName;
+
+  /// No description provided for @suErrBadEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is not valid'**
+  String get suErrBadEmail;
+
+  /// No description provided for @suErrBadHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours must be between 1 and 80'**
+  String get suErrBadHours;
+
+  /// No description provided for @suErrDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the system or repeated'**
+  String get suErrDuplicate;
+
+  /// No description provided for @suWarnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone not valid: it will be left empty'**
+  String get suWarnPhone;
+
+  /// No description provided for @suDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your setup is ready'**
+  String get suDoneTitle;
+
+  /// No description provided for @suDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Next, build the first weekly schedule. The smart builder fills it from the rules you just set.'**
+  String get suDoneBody;
+
+  /// No description provided for @suGoBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the schedule'**
+  String get suGoBuilder;
+
+  /// No description provided for @suGoDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get suGoDashboard;
+
+  /// No description provided for @suPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'people'**
+  String get suPeople;
+
+  /// No description provided for @suEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get suEveryDay;
+
+  /// No description provided for @rdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup health'**
+  String get rdTitle;
+
+  /// No description provided for @rdBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} staffing rules point to a deleted area or shift and are ignored.'**
+  String rdBroken(int count);
+
+  /// No description provided for @rdBare.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active areas have no staffing rule, so nobody is scheduled there.'**
+  String rdBare(int count);
+
+  /// No description provided for @rdCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules need about {demand} hours a week but your team can work {capacity}. Some shifts will stay short.'**
+  String rdCapacity(int demand, int capacity);
+
+  /// No description provided for @rdNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active employees have no phone number, so they cannot receive their schedule on WhatsApp.'**
+  String rdNoPhone(int count);
+
+  /// No description provided for @rdFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get rdFix;
+
+  /// No description provided for @stNeedAreasShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Before adding staffing rules you need at least one area and one shift.'**
+  String get stNeedAreasShifts;
+
+  /// No description provided for @stNeedAreasAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add areas'**
+  String get stNeedAreasAction;
+
+  /// No description provided for @stNeedShiftsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shifts'**
+  String get stNeedShiftsAction;
+
+  /// No description provided for @stDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get stDays;
+
+  /// No description provided for @stPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one day.'**
+  String get stPickDay;
+
+  /// No description provided for @stCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'People needed'**
+  String get stCountLabel;
+
+  /// No description provided for @stCountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to 50.'**
+  String get stCountInvalid;
+
+  /// No description provided for @stBrokenRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Its area or shift was deleted. Edit or delete this rule.'**
+  String get stBrokenRule;
+
+  /// No description provided for @stSavedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rules saved'**
+  String stSavedMany(int count);
+
+  /// No description provided for @stSameExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule for this area, shift and day already exists: its headcount will be updated.'**
+  String get stSameExists;
+
+  /// No description provided for @stRuleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule deleted'**
+  String get stRuleDeleted;
+
+  /// No description provided for @stUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get stUndo;
+
+  /// No description provided for @plHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap cells to select them, then choose how many people they need. Tap a day or a shift name to select its whole row or column.'**
+  String get plHint;
+
+  /// No description provided for @plSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String plSelected(int count);
+
+  /// No description provided for @plSetTo.
+  ///
+  /// In en, this message translates to:
+  /// **'People needed'**
+  String get plSetTo;
+
+  /// No description provided for @plMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get plMixed;
+
+  /// No description provided for @plClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get plClearSelection;
+
+  /// No description provided for @plSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get plSelectAll;
+
+  /// No description provided for @plSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get plSaveChanges;
+
+  /// No description provided for @plDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get plDiscard;
+
+  /// No description provided for @plUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unsaved changes'**
+  String plUnsaved(int count);
+
+  /// No description provided for @plSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing saved'**
+  String get plSaved;
+
+  /// No description provided for @plDemand.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly demand'**
+  String get plDemand;
+
+  /// No description provided for @plCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Team capacity'**
+  String get plCapacity;
+
+  /// No description provided for @plHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String plHours(String hours);
+
+  /// No description provided for @plSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people-shifts a week'**
+  String plSlots(int count);
+
+  /// No description provided for @plCapOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team can cover this plan'**
+  String get plCapOk;
+
+  /// No description provided for @plCapShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {hours} h a week. Hire, raise hours, or lower the numbers.'**
+  String plCapShort(String hours);
+
+  /// No description provided for @plCapNoTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Add employees to see if the team can cover this plan'**
+  String get plCapNoTeam;
+
+  /// No description provided for @plCellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{area}, {shift}, {day}: {count} people'**
+  String plCellLabel(String area, String shift, String day, int count);
+
+  /// No description provided for @plSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill empty cells from the hospital preset'**
+  String get plSuggest;
+
+  /// No description provided for @plSuggestNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to suggest for this area'**
+  String get plSuggestNone;
+
+  /// No description provided for @plSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {count} cells'**
+  String plSuggested(int count);
+
+  /// No description provided for @plCopyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy from another area'**
+  String get plCopyFrom;
+
+  /// No description provided for @plCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy staffing from'**
+  String get plCopyTitle;
+
+  /// No description provided for @plCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Review and save.'**
+  String get plCopied;
+
+  /// No description provided for @plTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get plTotal;
+
+  /// No description provided for @plBrokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules to clean up'**
+  String get plBrokenTitle;
+
+  /// No description provided for @plAreaTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {count}'**
+  String plAreaTotal(String name, int count);
+
+  /// No description provided for @plNoAreaPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an area above'**
+  String get plNoAreaPick;
+
+  /// No description provided for @plSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save all changes. Try again.'**
+  String get plSaveFailed;
 }
 
 class _AppLocalizationsDelegate
