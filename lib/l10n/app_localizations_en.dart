@@ -1793,7 +1793,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ckGenerate => 'Build this week\'s schedule';
 
   @override
-  String get ckGenerateHint => 'Press Auto-generate, then review.';
+  String get ckGenerateHint => 'Press Smart build, preview, then apply.';
 
   @override
   String get ckPublish => 'Publish the schedule';
@@ -1889,4 +1889,425 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emptyMySwapsHint =>
       'Press \"Request swap\" to trade a shift with a colleague.';
+
+  @override
+  String get sbTitle => 'Smart build';
+
+  @override
+  String sbStepOf(int n) {
+    return 'Step $n of 2';
+  }
+
+  @override
+  String get sbChooseTitle => 'How should we build this week?';
+
+  @override
+  String get sbModeFill => 'Keep my shifts and fill the gaps';
+
+  @override
+  String get sbModeFillDesc =>
+      'Shifts already on the board stay exactly as they are. The system only adds people where coverage is short.';
+
+  @override
+  String get sbModeRebuild => 'Rebuild the whole week';
+
+  @override
+  String get sbModeRebuildDesc =>
+      'Creates a fresh plan from your staffing needs. Only locked shifts are kept.';
+
+  @override
+  String get sbChecksTitle => 'What the system will respect';
+
+  @override
+  String sbCheckAreas(int count) {
+    return 'Areas: $count';
+  }
+
+  @override
+  String sbCheckNeeds(int count) {
+    return 'Staffing rules: $count';
+  }
+
+  @override
+  String sbCheckPeople(int count) {
+    return 'People available: $count';
+  }
+
+  @override
+  String sbCheckLeaves(int count) {
+    return 'Leave periods: $count';
+  }
+
+  @override
+  String sbCheckBlocks(int count) {
+    return 'Unavailable times: $count';
+  }
+
+  @override
+  String get sbRulesNote =>
+      'Always respected: weekly hour limits, rest between shifts, consecutive days, approved leave, availability and area permissions. Hours, nights and weekends are shared fairly.';
+
+  @override
+  String get sbPeopleTitle => 'Who can get shifts this week';
+
+  @override
+  String get sbPeopleHint => 'Untick anyone who should not receive new shifts.';
+
+  @override
+  String sbPeopleCount(int included, int total) {
+    return '$included of $total included';
+  }
+
+  @override
+  String get sbPreview => 'Preview plan';
+
+  @override
+  String get sbBack => 'Back';
+
+  @override
+  String get sbApply => 'Apply to draft';
+
+  @override
+  String get sbReviewTitle => 'Review before applying';
+
+  @override
+  String get sbResultFull => 'Every required slot is covered.';
+
+  @override
+  String sbResultPartial(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots could not be covered',
+      one: '1 slot could not be covered',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sbCoverage(String percent) {
+    return 'Coverage $percent%';
+  }
+
+  @override
+  String sbAdded(int count) {
+    return 'New shifts: $count';
+  }
+
+  @override
+  String sbConflictsN(int count) {
+    return 'Conflicts: $count';
+  }
+
+  @override
+  String get sbFairness => 'Hours per person';
+
+  @override
+  String get sbFairnessHint =>
+      'Each bar shows hours against that person\'s weekly limit.';
+
+  @override
+  String get sbUnfilledTitle => 'Could not be covered';
+
+  @override
+  String get sbUnfilledHint =>
+      'Nobody is eligible for these. Check leave, availability and area permissions, or add someone by hand.';
+
+  @override
+  String get sbApplied => 'Plan applied to the draft. Save it to keep it.';
+
+  @override
+  String get sbGapsTitle => 'Fill the gaps';
+
+  @override
+  String sbGapsBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gaps need people',
+      one: '1 gap needs a person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbGapsBannerBody =>
+      'Open the list: each gap shows the best available people. One tap assigns.';
+
+  @override
+  String get sbGapsAction => 'Fix gaps';
+
+  @override
+  String get sbGapsEmpty => 'No gaps. Every required slot is covered.';
+
+  @override
+  String sbGapMissing(int count) {
+    return 'Missing $count';
+  }
+
+  @override
+  String sbGapTitle(String area, String time) {
+    return '$area · $time';
+  }
+
+  @override
+  String get sbNoCandidates =>
+      'Nobody is free for this slot under your rules. Add a shift by hand from the day view, or review availability.';
+
+  @override
+  String get sbTapToAssign => 'Tap a name to assign';
+
+  @override
+  String sbHoursAfter(String hours, String limit) {
+    return '${hours}h of ${limit}h';
+  }
+
+  @override
+  String get sbPreferred => 'Prefers this area';
+
+  @override
+  String get sbAutoFillAll => 'Fill all automatically';
+
+  @override
+  String get sbAssigned => 'Assigned';
+
+  @override
+  String get whatsappCountryCode => 'WhatsApp country code';
+
+  @override
+  String get whatsappCountryCodeHint =>
+      'Used for local numbers like 0100… (Egypt = 20)';
+
+  @override
+  String get boardTabStudio => 'Drag & drop';
+
+  @override
+  String get studioIntro =>
+      'Drag a person onto a shift. On a phone, press and hold first. Tap a shift for more.';
+
+  @override
+  String get studioTrayTitle => 'People: drag onto a shift';
+
+  @override
+  String studioDropAssign(String name) {
+    return 'Drop to assign $name';
+  }
+
+  @override
+  String studioDropMove(String name) {
+    return 'Drop to move $name here';
+  }
+
+  @override
+  String studioDropSwap(String name) {
+    return 'Drop to swap with $name';
+  }
+
+  @override
+  String get studioDropRemove => 'Drop here to remove the shift';
+
+  @override
+  String get studioSeatEmpty => 'Empty seat: drop a person or tap to choose';
+
+  @override
+  String studioSeatsOf(int filled, int required) {
+    return '$filled of $required';
+  }
+
+  @override
+  String get studioOtherShifts => 'Other shifts';
+
+  @override
+  String get studioNoBlocks =>
+      'No staffing rule for this area on this day. You can still add people by hand.';
+
+  @override
+  String get studioOnLeave => 'On leave';
+
+  @override
+  String get studioFree => 'Free today';
+
+  @override
+  String studioWorkingAt(String time) {
+    return 'Works $time';
+  }
+
+  @override
+  String studioMoved(String name) {
+    return '$name moved';
+  }
+
+  @override
+  String studioMovedToDay(String name, String day) {
+    return '$name moved to $day';
+  }
+
+  @override
+  String studioSwapped(String a, String b) {
+    return 'Swapped $a and $b';
+  }
+
+  @override
+  String get blkInactive => 'Not active';
+
+  @override
+  String get blkArea => 'Not allowed in this area';
+
+  @override
+  String get blkOverlap => 'Already working at that time';
+
+  @override
+  String get blkRest => 'Not enough rest between shifts';
+
+  @override
+  String get blkWeeklyHours => 'Would pass the weekly hour limit';
+
+  @override
+  String get blkAvailability => 'Marked unavailable then';
+
+  @override
+  String get blkLeave => 'On approved leave';
+
+  @override
+  String get blkConsecutive => 'Too many days in a row';
+
+  @override
+  String get reportTitle => 'Staff schedules';
+
+  @override
+  String reportWeek(String from, String to) {
+    return 'Week of $from to $to';
+  }
+
+  @override
+  String get reportSearch => 'Search by name';
+
+  @override
+  String reportHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String reportDaysN(int count) {
+    return 'Days: $count';
+  }
+
+  @override
+  String reportNightsN(int count) {
+    return 'Nights: $count';
+  }
+
+  @override
+  String reportWeekendN(int count) {
+    return 'Weekend: $count';
+  }
+
+  @override
+  String get reportNoShifts => 'No shifts this week';
+
+  @override
+  String get reportOff => 'Off';
+
+  @override
+  String get reportCopy => 'Copy';
+
+  @override
+  String get reportCopied => 'Copied to the clipboard';
+
+  @override
+  String get reportSendWhatsApp => 'Send on WhatsApp';
+
+  @override
+  String get reportEmpty =>
+      'There is no schedule to report yet. Build the week first.';
+
+  @override
+  String get waTitle => 'Send schedules on WhatsApp';
+
+  @override
+  String get waIntro =>
+      'Each person gets only their own shifts, in their own chat. WhatsApp opens with the message already written and you tap send.';
+
+  @override
+  String get waNoteLabel => 'Note for everyone (optional)';
+
+  @override
+  String get waNoteHint => 'For example: please arrive 10 minutes early';
+
+  @override
+  String get waSend => 'Send';
+
+  @override
+  String get waResend => 'Open again';
+
+  @override
+  String get waSent => 'Chat opened';
+
+  @override
+  String get waChanged => 'Shifts changed since you sent';
+
+  @override
+  String get waNoPhone => 'No phone number on file';
+
+  @override
+  String get waBadPhone => 'The phone number is not valid';
+
+  @override
+  String get waNoShiftsNothing => 'No shifts, nothing to send';
+
+  @override
+  String get waNext => 'Next person';
+
+  @override
+  String waProgress(int sent, int total) {
+    return '$sent of $total chats opened';
+  }
+
+  @override
+  String get waAllDone => 'Everyone has their schedule.';
+
+  @override
+  String get waPreview => 'Message preview';
+
+  @override
+  String get waCouldNotOpen => 'Could not open WhatsApp';
+
+  @override
+  String get waAfterPublishTitle => 'Schedule published';
+
+  @override
+  String get waAfterPublishBody =>
+      'Send each employee their shifts on WhatsApp now?';
+
+  @override
+  String get waAfterPublishYes => 'Send on WhatsApp';
+
+  @override
+  String get waAfterPublishLater => 'Later';
+
+  @override
+  String waMsgGreeting(String name) {
+    return 'Hello $name,';
+  }
+
+  @override
+  String waMsgIntro(String from, String to) {
+    return 'Your schedule for $from to $to:';
+  }
+
+  @override
+  String waMsgLine(String day, String time, String area) {
+    return '• $day: $time, $area';
+  }
+
+  @override
+  String get waMsgNextDay => 'next day';
+
+  @override
+  String waMsgTotal(String hours) {
+    return 'Total: $hours hours';
+  }
+
+  @override
+  String get waMsgClosing => 'Please reply to confirm. Thank you.';
 }

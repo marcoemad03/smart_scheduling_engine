@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,6 +15,10 @@ bool firebaseAvailable = false;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/Cairo-OFL.txt');
+    yield LicenseEntryWithLineBreaks(['Cairo font'], text);
+  });
   final prefs = await SharedPreferences.getInstance();
   final savedLocaleCode =
       prefs.getString(kAppLocalePrefKey) ?? 'ar';

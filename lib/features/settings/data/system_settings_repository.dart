@@ -76,6 +76,7 @@ class SystemSettingsViewModel
       allowScheduleOverride: settings.allowScheduleOverride,
       allowLongShifts: settings.allowLongShifts,
       allowSplitShifts: settings.allowSplitShifts,
+      whatsappCountryCode: settings.whatsappCountryCode,
       updatedAt: DateTime.now(),
       updatedBy: currentUserId,
     ));

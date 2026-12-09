@@ -1789,7 +1789,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ckGenerate => 'ابنِ جدول هذا الأسبوع';
 
   @override
-  String get ckGenerateHint => 'اضغط «توليد تلقائي» ثم راجع النتيجة.';
+  String get ckGenerateHint => 'اضغط «البناء الذكي» ثم عاين الخطة وطبّقها.';
 
   @override
   String get ckPublish => 'انشر الجدول';
@@ -1889,4 +1889,427 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emptyMySwapsHint => 'اضغط «طلب تبديل» لتبادل وردية مع زميل.';
+
+  @override
+  String get sbTitle => 'البناء الذكي';
+
+  @override
+  String sbStepOf(int n) {
+    return 'الخطوة $n من 2';
+  }
+
+  @override
+  String get sbChooseTitle => 'كيف نبني جدول هذا الأسبوع؟';
+
+  @override
+  String get sbModeFill => 'احتفظ بورديّاتي واملأ النواقص';
+
+  @override
+  String get sbModeFillDesc =>
+      'الورديات الموجودة على اللوحة تبقى كما هي. النظام يضيف أشخاصاً فقط حيث التغطية ناقصة.';
+
+  @override
+  String get sbModeRebuild => 'أعد بناء الأسبوع كاملاً';
+
+  @override
+  String get sbModeRebuildDesc =>
+      'ينشئ خطة جديدة من احتياج الموظفين. تبقى الورديات المقفلة فقط.';
+
+  @override
+  String get sbChecksTitle => 'ما سيلتزم به النظام';
+
+  @override
+  String sbCheckAreas(int count) {
+    return 'المناطق: $count';
+  }
+
+  @override
+  String sbCheckNeeds(int count) {
+    return 'قواعد الاحتياج: $count';
+  }
+
+  @override
+  String sbCheckPeople(int count) {
+    return 'الموظفون المتاحون: $count';
+  }
+
+  @override
+  String sbCheckLeaves(int count) {
+    return 'فترات الإجازة: $count';
+  }
+
+  @override
+  String sbCheckBlocks(int count) {
+    return 'أوقات عدم التوفر: $count';
+  }
+
+  @override
+  String get sbRulesNote =>
+      'يُلتزم دائماً بـ: حدّ الساعات الأسبوعي، الراحة بين الورديات، الأيام المتتالية، الإجازات المعتمدة، أوقات التوفر وصلاحيات المناطق. وتُوزَّع الساعات والليالي والعطلات بعدالة.';
+
+  @override
+  String get sbPeopleTitle => 'من يحصل على ورديات هذا الأسبوع';
+
+  @override
+  String get sbPeopleHint => 'ألغِ تحديد من لا يجب أن يحصل على ورديات جديدة.';
+
+  @override
+  String sbPeopleCount(int included, int total) {
+    return 'تم تضمين $included من $total';
+  }
+
+  @override
+  String get sbPreview => 'معاينة الخطة';
+
+  @override
+  String get sbBack => 'رجوع';
+
+  @override
+  String get sbApply => 'طبّق على المسودة';
+
+  @override
+  String get sbReviewTitle => 'راجع قبل التطبيق';
+
+  @override
+  String get sbResultFull => 'كل الفترات المطلوبة مغطّاة.';
+
+  @override
+  String sbResultPartial(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فترة تعذّرت تغطيتها',
+      few: '$count فترات تعذّرت تغطيتها',
+      two: 'فترتان تعذّرت تغطيتهما',
+      one: 'فترة واحدة تعذّرت تغطيتها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sbCoverage(String percent) {
+    return 'التغطية $percent%';
+  }
+
+  @override
+  String sbAdded(int count) {
+    return 'ورديات جديدة: $count';
+  }
+
+  @override
+  String sbConflictsN(int count) {
+    return 'تعارضات: $count';
+  }
+
+  @override
+  String get sbFairness => 'الساعات لكل شخص';
+
+  @override
+  String get sbFairnessHint =>
+      'كل شريط يعرض الساعات مقابل الحدّ الأسبوعي لصاحبه.';
+
+  @override
+  String get sbUnfilledTitle => 'تعذّرت تغطيتها';
+
+  @override
+  String get sbUnfilledHint =>
+      'لا يوجد من يصلح لها. راجع الإجازات والتوفر وصلاحيات المناطق، أو أضف شخصاً يدوياً.';
+
+  @override
+  String get sbApplied => 'طُبّقت الخطة على المسودة. احفظها لتثبيتها.';
+
+  @override
+  String get sbGapsTitle => 'املأ النواقص';
+
+  @override
+  String sbGapsBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقصاً يحتاج أشخاصاً',
+      few: '$count نواقص تحتاج أشخاصاً',
+      two: 'نقصان يحتاجان شخصين',
+      one: 'نقص واحد يحتاج شخصاً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbGapsBannerBody =>
+      'افتح القائمة: كل نقص يعرض أفضل المتاحين. ضغطة واحدة تُسند الوردية.';
+
+  @override
+  String get sbGapsAction => 'عالج النواقص';
+
+  @override
+  String get sbGapsEmpty => 'لا نواقص. كل الفترات المطلوبة مغطّاة.';
+
+  @override
+  String sbGapMissing(int count) {
+    return 'ينقص $count';
+  }
+
+  @override
+  String sbGapTitle(String area, String time) {
+    return '$area · $time';
+  }
+
+  @override
+  String get sbNoCandidates =>
+      'لا أحد متاح لهذه الفترة وفق قواعدك. أضف وردية يدوياً من عرض اليوم، أو راجع التوفر.';
+
+  @override
+  String get sbTapToAssign => 'اضغط على اسم لإسناد الوردية';
+
+  @override
+  String sbHoursAfter(String hours, String limit) {
+    return '$hours من $limit ساعة';
+  }
+
+  @override
+  String get sbPreferred => 'يفضّل هذه المنطقة';
+
+  @override
+  String get sbAutoFillAll => 'املأ الكل تلقائياً';
+
+  @override
+  String get sbAssigned => 'تم الإسناد';
+
+  @override
+  String get whatsappCountryCode => 'كود الدولة لواتساب';
+
+  @override
+  String get whatsappCountryCodeHint =>
+      'يُستخدم للأرقام المحلية مثل 0100… (مصر = 20)';
+
+  @override
+  String get boardTabStudio => 'سحب وإفلات';
+
+  @override
+  String get studioIntro =>
+      'اسحب موظفاً وأفلته على وردية. على الموبايل اضغط مطولاً أولاً. اضغط على أي وردية لمزيد من الخيارات.';
+
+  @override
+  String get studioTrayTitle => 'الموظفون: اسحب إلى وردية';
+
+  @override
+  String studioDropAssign(String name) {
+    return 'أفلت لإسناد $name';
+  }
+
+  @override
+  String studioDropMove(String name) {
+    return 'أفلت لنقل $name إلى هنا';
+  }
+
+  @override
+  String studioDropSwap(String name) {
+    return 'أفلت للتبديل مع $name';
+  }
+
+  @override
+  String get studioDropRemove => 'أفلت هنا لحذف الوردية';
+
+  @override
+  String get studioSeatEmpty => 'مقعد فارغ: أفلت موظفاً أو اضغط للاختيار';
+
+  @override
+  String studioSeatsOf(int filled, int required) {
+    return '$filled من $required';
+  }
+
+  @override
+  String get studioOtherShifts => 'ورديات أخرى';
+
+  @override
+  String get studioNoBlocks =>
+      'لا توجد قاعدة احتياج لهذه المنطقة في هذا اليوم. يمكنك إضافة موظفين يدوياً.';
+
+  @override
+  String get studioOnLeave => 'في إجازة';
+
+  @override
+  String get studioFree => 'متاح اليوم';
+
+  @override
+  String studioWorkingAt(String time) {
+    return 'يعمل $time';
+  }
+
+  @override
+  String studioMoved(String name) {
+    return 'نُقلت وردية $name';
+  }
+
+  @override
+  String studioMovedToDay(String name, String day) {
+    return 'نُقلت وردية $name إلى $day';
+  }
+
+  @override
+  String studioSwapped(String a, String b) {
+    return 'تم التبديل بين $a و$b';
+  }
+
+  @override
+  String get blkInactive => 'غير نشط';
+
+  @override
+  String get blkArea => 'غير مصرّح له بهذه المنطقة';
+
+  @override
+  String get blkOverlap => 'يعمل بالفعل في هذا الوقت';
+
+  @override
+  String get blkRest => 'لا تكفي الراحة بين الورديات';
+
+  @override
+  String get blkWeeklyHours => 'سيتجاوز حدّ الساعات الأسبوعي';
+
+  @override
+  String get blkAvailability => 'غير متاح في هذا الوقت';
+
+  @override
+  String get blkLeave => 'في إجازة معتمدة';
+
+  @override
+  String get blkConsecutive => 'أيام عمل متتالية أكثر من اللازم';
+
+  @override
+  String get reportTitle => 'جداول الموظفين';
+
+  @override
+  String reportWeek(String from, String to) {
+    return 'أسبوع $from إلى $to';
+  }
+
+  @override
+  String get reportSearch => 'ابحث بالاسم';
+
+  @override
+  String reportHours(String hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String reportDaysN(int count) {
+    return 'الأيام: $count';
+  }
+
+  @override
+  String reportNightsN(int count) {
+    return 'الليالي: $count';
+  }
+
+  @override
+  String reportWeekendN(int count) {
+    return 'العطلة: $count';
+  }
+
+  @override
+  String get reportNoShifts => 'لا ورديات هذا الأسبوع';
+
+  @override
+  String get reportOff => 'إجازة';
+
+  @override
+  String get reportCopy => 'نسخ';
+
+  @override
+  String get reportCopied => 'تم النسخ';
+
+  @override
+  String get reportSendWhatsApp => 'إرسال على واتساب';
+
+  @override
+  String get reportEmpty => 'لا يوجد جدول لعرض تقريره بعد. ابنِ الأسبوع أولاً.';
+
+  @override
+  String get waTitle => 'إرسال الجداول على واتساب';
+
+  @override
+  String get waIntro =>
+      'كل موظف يصله جدوله هو فقط في محادثته. يفتح واتساب والرسالة مكتوبة جاهزة، وتضغط أنت «إرسال».';
+
+  @override
+  String get waNoteLabel => 'ملاحظة للجميع (اختياري)';
+
+  @override
+  String get waNoteHint => 'مثال: الرجاء الحضور قبل الموعد بعشر دقائق';
+
+  @override
+  String get waSend => 'إرسال';
+
+  @override
+  String get waResend => 'فتح مرة أخرى';
+
+  @override
+  String get waSent => 'فُتحت المحادثة';
+
+  @override
+  String get waChanged => 'تغيّرت ورديّاته بعد الإرسال';
+
+  @override
+  String get waNoPhone => 'لا يوجد رقم هاتف';
+
+  @override
+  String get waBadPhone => 'رقم الهاتف غير صالح';
+
+  @override
+  String get waNoShiftsNothing => 'لا ورديات، لا شيء للإرسال';
+
+  @override
+  String get waNext => 'الشخص التالي';
+
+  @override
+  String waProgress(int sent, int total) {
+    return 'فُتحت محادثة $sent من $total';
+  }
+
+  @override
+  String get waAllDone => 'وصل الجدول لكل الموظفين.';
+
+  @override
+  String get waPreview => 'معاينة الرسالة';
+
+  @override
+  String get waCouldNotOpen => 'تعذّر فتح واتساب';
+
+  @override
+  String get waAfterPublishTitle => 'تم نشر الجدول';
+
+  @override
+  String get waAfterPublishBody => 'هل ترسل لكل موظف ورديّاته على واتساب الآن؟';
+
+  @override
+  String get waAfterPublishYes => 'إرسال على واتساب';
+
+  @override
+  String get waAfterPublishLater => 'لاحقاً';
+
+  @override
+  String waMsgGreeting(String name) {
+    return 'أهلاً $name،';
+  }
+
+  @override
+  String waMsgIntro(String from, String to) {
+    return 'جدولك من $from إلى $to:';
+  }
+
+  @override
+  String waMsgLine(String day, String time, String area) {
+    return '• $day: $time، $area';
+  }
+
+  @override
+  String get waMsgNextDay => 'اليوم التالي';
+
+  @override
+  String waMsgTotal(String hours) {
+    return 'الإجمالي: $hours ساعة';
+  }
+
+  @override
+  String get waMsgClosing => 'برجاء الرد للتأكيد. شكراً لك.';
 }

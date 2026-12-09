@@ -15,10 +15,13 @@ import 'package:reception_workforce_scheduler/features/schedules/domain/services
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/coverage_calculator.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/dialogs/assignment_dialog.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/dialogs/bulk_and_template_dialogs.dart';
-import 'package:reception_workforce_scheduler/features/schedules/presentation/dialogs/generation_report_dialog.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/viewmodels/scheduler_view_model.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/gap_finder.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/conflict_panel.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/smart_builder.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/studio_board.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/whatsapp_sender.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/shift_display_helper.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
@@ -65,8 +68,14 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         title: Text(l10n.weeklyScheduleTitle),
         actions: const [PageHelpButton(), SizedBox(width: AppSpacing.sm)],
       ),
-      bottomNavigationBar:
-          state.hasUnsavedChanges ? _UnsavedBar(onSave: _save) : null,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_tab == 2 && state.schedule != null)
+            StudioTray(day: days[_dayIndex.clamp(0, 6)]),
+          if (state.hasUnsavedChanges) _UnsavedBar(onSave: _save),
+        ],
+      ),
       body: _body(context, state, days),
     );
   }
@@ -120,6 +129,10 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                           value: 1,
                           icon: const Icon(Icons.view_week_outlined),
                           label: Text(l10n.boardTabWeek)),
+                      ButtonSegment(
+                          value: 2,
+                          icon: const Icon(Icons.swipe),
+                          label: Text(l10n.boardTabStudio)),
                     ],
                     selected: {_tab},
                     onSelectionChanged: (s) => setState(() => _tab = s.first),
@@ -130,6 +143,17 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                   _dayStrip(context, state, days),
                   const SizedBox(height: AppSpacing.lg),
                   _dayView(context, state, days, employeeNames),
+                ] else if (_tab == 2) ...[
+                  _dayStrip(context, state, days),
+                  const SizedBox(height: AppSpacing.lg),
+                  StudioBoard(
+                    day: days[_dayIndex.clamp(0, 6)],
+                    onOpenAssignment: (a) =>
+                        _showAssignmentMenu(context, state, a),
+                    onAddManual: (areaId) => _showAddDialog(
+                        context, state, days[_dayIndex.clamp(0, 6)],
+                        areaId: areaId),
+                  ),
                 ] else
                   _weekView(context, state, days),
                 const SizedBox(height: AppSpacing.xl),
@@ -227,8 +251,21 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         icon: Icons.auto_fix_high,
         title: l10n.boardEmptyTitle,
         message: l10n.boardEmptyBody,
-        actionLabel: l10n.generate,
-        onAction: () => _generate(context),
+        actionLabel: l10n.sbTitle,
+        onAction: () => showSmartBuilder(context),
+      );
+    }
+    final gapCount = state.weekCoverage == null
+        ? 0
+        : findGaps(state.weekCoverage!).length;
+    if (errors == 0 && gapCount > 0) {
+      return InfoBanner(
+        tone: Tone.warning,
+        icon: Icons.person_add_alt,
+        title: l10n.sbGapsBanner(gapCount),
+        message: l10n.sbGapsBannerBody,
+        actionLabel: l10n.sbGapsAction,
+        onAction: () => showGapFixer(context),
       );
     }
     if (conflicts.isNotEmpty) {
@@ -267,9 +304,9 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
       runSpacing: AppSpacing.sm,
       children: [
         FilledButton.icon(
-          icon: const Icon(Icons.auto_fix_high),
-          label: Text(l10n.generate),
-          onPressed: busy ? null : () => _generate(context),
+          icon: const Icon(Icons.auto_awesome),
+          label: Text(l10n.sbTitle),
+          onPressed: busy ? null : () => showSmartBuilder(context),
         ),
         state.hasUnsavedChanges
             ? FilledButton.icon(
@@ -292,7 +329,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
           FilledButton.tonalIcon(
             icon: const Icon(Icons.publish_outlined),
             label: Text(l10n.publish),
-            onPressed: busy ? null : () => run(vm.publish),
+            onPressed: busy ? null : _publish,
           ),
         MenuAnchor(
           menuChildren: [
@@ -323,6 +360,21 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                 ),
               ),
               child: Text(l10n.templates),
+            ),
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.person_add_alt),
+              onPressed: () => showGapFixer(context),
+              child: Text(l10n.sbGapsTitle),
+            ),
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.assignment_ind_outlined),
+              onPressed: () => context.go('/admin/schedule-report'),
+              child: Text(l10n.reportTitle),
+            ),
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.chat),
+              onPressed: () => showWhatsAppSender(context),
+              child: Text(l10n.waTitle),
             ),
             MenuItemButton(
               leadingIcon: const Icon(Icons.fact_check_outlined),
@@ -362,12 +414,15 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
             child: Padding(
               padding: EdgeInsets.only(
                   right: i == 6 ? 0 : 4), // symmetric gap, mirrored by Row
-              child: _DayChip(
+              child: StudioDayDropTarget(
+                day: days[i],
+                child: _DayChip(
                 day: days[i],
                 health: _dayHealth(state, days[i], i),
                 selected: i == _dayIndex,
                 isToday: _sameDay(days[i], DateTime.now()),
                 onTap: () => setState(() => _dayIndex = i),
+              ),
               ),
             ),
           ),
@@ -640,6 +695,39 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
 
   // ───────────────────────── actions ─────────────────────────
 
+  Future<void> _publish() async {
+    final vm = ref.read(schedulerViewModelProvider.notifier);
+    var ok = true;
+    await _guard(context, () async {
+      try {
+        await vm.publish();
+      } catch (_) {
+        ok = false;
+        rethrow;
+      }
+    });
+    if (!ok || !mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.check_circle_outline),
+        title: Text(l10n.waAfterPublishTitle),
+        content: Text(l10n.waAfterPublishBody),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.waAfterPublishLater)),
+          FilledButton.icon(
+              icon: const Icon(Icons.chat),
+              onPressed: () => Navigator.pop(ctx, true),
+              label: Text(l10n.waAfterPublishYes)),
+        ],
+      ),
+    );
+    if (go == true && mounted) await showWhatsAppSender(context);
+  }
+
   Future<void> _save() => _guard(context, () async {
         final l10n = AppLocalizations.of(context)!;
         final messenger = ScaffoldMessenger.of(context);
@@ -647,53 +735,11 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         messenger.showSnackBar(SnackBar(content: Text(l10n.draftSaved)));
       });
 
-  Future<void> _generate(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final current = ref.read(schedulerViewModelProvider).schedule;
-    if (current != null && current.assignments.isNotEmpty) {
-      final ok = await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.boardGenerateConfirmTitle),
-          content: Text(l10n.boardGenerateConfirmBody),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.cancel)),
-            FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.generate)),
-          ],
-        ),
-      );
-      if (ok != true) return;
-    }
-    final result =
-        await ref.read(schedulerViewModelProvider.notifier).generateSchedule();
-    if (!mounted || result == null) return;
-    final state = ref.read(schedulerViewModelProvider);
-    await showDialog(
-      context: this.context,
-      builder: (_) => GenerationReportDialog(
-        result: result,
-        employeeNames: {for (final e in state.employees) e.id: e.fullName},
-        areaNames: {for (final a in state.areas) a.areaId: a.name},
-      ),
-    );
-    if (!mounted) return;
-    messenger.showSnackBar(SnackBar(
-      content: Text(result.isFullyValid
-          ? l10n.draftGeneratedValid
-          : l10n.draftGeneratedReview),
-    ));
-  }
-
   Future<void> _guard(
       BuildContext context, Future<void> Function() action) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final errorColor = Theme.of(context).colorScheme.error;
     try {
       await action();
     } catch (e) {
@@ -701,7 +747,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         content: Text(e.toString().contains('CONCURRENT_MODIFICATION')
             ? l10n.concurrentModification
             : l10n.operationFailed(e.toString())),
-        backgroundColor: Theme.of(context).colorScheme.error,
+        backgroundColor: errorColor,
       ));
     }
   }

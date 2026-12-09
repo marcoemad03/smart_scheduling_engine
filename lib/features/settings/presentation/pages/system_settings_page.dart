@@ -21,6 +21,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
   late TextEditingController _consecutiveDays;
   late TextEditingController _workStart;
   late TextEditingController _workEnd;
+  late TextEditingController _countryCode;
   bool _customSchedules = true;
   bool _attendance = false;
   bool _allowOverride = true;
@@ -44,6 +45,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     _consecutiveDays = TextEditingController();
     _workStart = TextEditingController();
     _workEnd = TextEditingController();
+    _countryCode = TextEditingController();
   }
 
   @override
@@ -54,6 +56,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     _consecutiveDays.dispose();
     _workStart.dispose();
     _workEnd.dispose();
+    _countryCode.dispose();
     super.dispose();
   }
 
@@ -66,6 +69,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     _consecutiveDays.text = s.maxConsecutiveWorkingDays.toString();
     _workStart.text = _fmt(s.workingHoursStart);
     _workEnd.text = _fmt(s.workingHoursEnd);
+    _countryCode.text = s.whatsappCountryCode;
     _customSchedules = s.allowCustomSchedules;
     _attendance = s.enableAttendanceTracking;
     _allowOverride = s.allowScheduleOverride;
@@ -106,6 +110,10 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
       allowScheduleOverride: _allowOverride,
       allowLongShifts: _allowLongShifts,
       allowSplitShifts: _allowSplitShifts,
+      whatsappCountryCode:
+          _countryCode.text.replaceAll(RegExp(r'[^0-9]'), '').isEmpty
+              ? '20'
+              : _countryCode.text.replaceAll(RegExp(r'[^0-9]'), ''),
       updatedAt: DateTime.now(),
       updatedBy: '',
     );
@@ -210,6 +218,15 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                     DropdownMenuItem(value: 7, child: Text(l10n.sunday)),
                   ],
                   onChanged: (v) => setState(() => _weekStartDay = v!),
+                ),
+                TextFormField(
+                  controller: _countryCode,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.whatsappCountryCode,
+                    helperText: l10n.whatsappCountryCodeHint,
+                    prefixText: '+',
+                  ),
                 ),
                 SwitchListTile(
                   title: Text(l10n.enableAttendanceTracking),

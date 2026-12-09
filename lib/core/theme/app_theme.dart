@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// Bundled font (assets/fonts/Cairo.ttf, SIL OFL). Covers Arabic and Latin.
+const String kAppFontFamily = 'Cairo';
+
 /// Layout constants shared by every screen (4-pt grid).
 abstract final class AppSpacing {
   static const double xs = 4;
@@ -209,6 +212,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: c.brightness,
       colorScheme: c,
+      fontFamily: kAppFontFamily,
       extensions: [extra],
     );
 

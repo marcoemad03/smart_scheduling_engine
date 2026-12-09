@@ -3335,7 +3335,7 @@ abstract class AppLocalizations {
   /// No description provided for @ckGenerateHint.
   ///
   /// In en, this message translates to:
-  /// **'Press Auto-generate, then review.'**
+  /// **'Press Smart build, preview, then apply.'**
   String get ckGenerateHint;
 
   /// No description provided for @ckPublish.
@@ -3451,6 +3451,666 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Press \"Request swap\" to trade a shift with a colleague.'**
   String get emptyMySwapsHint;
+
+  /// No description provided for @sbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart build'**
+  String get sbTitle;
+
+  /// No description provided for @sbStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of 2'**
+  String sbStepOf(int n);
+
+  /// No description provided for @sbChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should we build this week?'**
+  String get sbChooseTitle;
+
+  /// No description provided for @sbModeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my shifts and fill the gaps'**
+  String get sbModeFill;
+
+  /// No description provided for @sbModeFillDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts already on the board stay exactly as they are. The system only adds people where coverage is short.'**
+  String get sbModeFillDesc;
+
+  /// No description provided for @sbModeRebuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild the whole week'**
+  String get sbModeRebuild;
+
+  /// No description provided for @sbModeRebuildDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a fresh plan from your staffing needs. Only locked shifts are kept.'**
+  String get sbModeRebuildDesc;
+
+  /// No description provided for @sbChecksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the system will respect'**
+  String get sbChecksTitle;
+
+  /// No description provided for @sbCheckAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas: {count}'**
+  String sbCheckAreas(int count);
+
+  /// No description provided for @sbCheckNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing rules: {count}'**
+  String sbCheckNeeds(int count);
+
+  /// No description provided for @sbCheckPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People available: {count}'**
+  String sbCheckPeople(int count);
+
+  /// No description provided for @sbCheckLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave periods: {count}'**
+  String sbCheckLeaves(int count);
+
+  /// No description provided for @sbCheckBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable times: {count}'**
+  String sbCheckBlocks(int count);
+
+  /// No description provided for @sbRulesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Always respected: weekly hour limits, rest between shifts, consecutive days, approved leave, availability and area permissions. Hours, nights and weekends are shared fairly.'**
+  String get sbRulesNote;
+
+  /// No description provided for @sbPeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can get shifts this week'**
+  String get sbPeopleTitle;
+
+  /// No description provided for @sbPeopleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Untick anyone who should not receive new shifts.'**
+  String get sbPeopleHint;
+
+  /// No description provided for @sbPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{included} of {total} included'**
+  String sbPeopleCount(int included, int total);
+
+  /// No description provided for @sbPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview plan'**
+  String get sbPreview;
+
+  /// No description provided for @sbBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get sbBack;
+
+  /// No description provided for @sbApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to draft'**
+  String get sbApply;
+
+  /// No description provided for @sbReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before applying'**
+  String get sbReviewTitle;
+
+  /// No description provided for @sbResultFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Every required slot is covered.'**
+  String get sbResultFull;
+
+  /// No description provided for @sbResultPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 slot could not be covered} other{{count} slots could not be covered}}'**
+  String sbResultPartial(int count);
+
+  /// No description provided for @sbCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage {percent}%'**
+  String sbCoverage(String percent);
+
+  /// No description provided for @sbAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'New shifts: {count}'**
+  String sbAdded(int count);
+
+  /// No description provided for @sbConflictsN.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts: {count}'**
+  String sbConflictsN(int count);
+
+  /// No description provided for @sbFairness.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours per person'**
+  String get sbFairness;
+
+  /// No description provided for @sbFairnessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each bar shows hours against that person\'s weekly limit.'**
+  String get sbFairnessHint;
+
+  /// No description provided for @sbUnfilledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be covered'**
+  String get sbUnfilledTitle;
+
+  /// No description provided for @sbUnfilledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is eligible for these. Check leave, availability and area permissions, or add someone by hand.'**
+  String get sbUnfilledHint;
+
+  /// No description provided for @sbApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan applied to the draft. Save it to keep it.'**
+  String get sbApplied;
+
+  /// No description provided for @sbGapsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the gaps'**
+  String get sbGapsTitle;
+
+  /// No description provided for @sbGapsBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 gap needs a person} other{{count} gaps need people}}'**
+  String sbGapsBanner(int count);
+
+  /// No description provided for @sbGapsBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the list: each gap shows the best available people. One tap assigns.'**
+  String get sbGapsBannerBody;
+
+  /// No description provided for @sbGapsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix gaps'**
+  String get sbGapsAction;
+
+  /// No description provided for @sbGapsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No gaps. Every required slot is covered.'**
+  String get sbGapsEmpty;
+
+  /// No description provided for @sbGapMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing {count}'**
+  String sbGapMissing(int count);
+
+  /// No description provided for @sbGapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} · {time}'**
+  String sbGapTitle(String area, String time);
+
+  /// No description provided for @sbNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is free for this slot under your rules. Add a shift by hand from the day view, or review availability.'**
+  String get sbNoCandidates;
+
+  /// No description provided for @sbTapToAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a name to assign'**
+  String get sbTapToAssign;
+
+  /// No description provided for @sbHoursAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h of {limit}h'**
+  String sbHoursAfter(String hours, String limit);
+
+  /// No description provided for @sbPreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefers this area'**
+  String get sbPreferred;
+
+  /// No description provided for @sbAutoFillAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill all automatically'**
+  String get sbAutoFillAll;
+
+  /// No description provided for @sbAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get sbAssigned;
+
+  /// No description provided for @whatsappCountryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp country code'**
+  String get whatsappCountryCode;
+
+  /// No description provided for @whatsappCountryCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for local numbers like 0100… (Egypt = 20)'**
+  String get whatsappCountryCodeHint;
+
+  /// No description provided for @boardTabStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag & drop'**
+  String get boardTabStudio;
+
+  /// No description provided for @studioIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a person onto a shift. On a phone, press and hold first. Tap a shift for more.'**
+  String get studioIntro;
+
+  /// No description provided for @studioTrayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People: drag onto a shift'**
+  String get studioTrayTitle;
+
+  /// No description provided for @studioDropAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to assign {name}'**
+  String studioDropAssign(String name);
+
+  /// No description provided for @studioDropMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to move {name} here'**
+  String studioDropMove(String name);
+
+  /// No description provided for @studioDropSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to swap with {name}'**
+  String studioDropSwap(String name);
+
+  /// No description provided for @studioDropRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop here to remove the shift'**
+  String get studioDropRemove;
+
+  /// No description provided for @studioSeatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty seat: drop a person or tap to choose'**
+  String get studioSeatEmpty;
+
+  /// No description provided for @studioSeatsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{filled} of {required}'**
+  String studioSeatsOf(int filled, int required);
+
+  /// No description provided for @studioOtherShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Other shifts'**
+  String get studioOtherShifts;
+
+  /// No description provided for @studioNoBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No staffing rule for this area on this day. You can still add people by hand.'**
+  String get studioNoBlocks;
+
+  /// No description provided for @studioOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get studioOnLeave;
+
+  /// No description provided for @studioFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free today'**
+  String get studioFree;
+
+  /// No description provided for @studioWorkingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Works {time}'**
+  String studioWorkingAt(String time);
+
+  /// No description provided for @studioMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} moved'**
+  String studioMoved(String name);
+
+  /// No description provided for @studioMovedToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} moved to {day}'**
+  String studioMovedToDay(String name, String day);
+
+  /// No description provided for @studioSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped {a} and {b}'**
+  String studioSwapped(String a, String b);
+
+  /// No description provided for @blkInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not active'**
+  String get blkInactive;
+
+  /// No description provided for @blkArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed in this area'**
+  String get blkArea;
+
+  /// No description provided for @blkOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Already working at that time'**
+  String get blkOverlap;
+
+  /// No description provided for @blkRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough rest between shifts'**
+  String get blkRest;
+
+  /// No description provided for @blkWeeklyHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Would pass the weekly hour limit'**
+  String get blkWeeklyHours;
+
+  /// No description provided for @blkAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked unavailable then'**
+  String get blkAvailability;
+
+  /// No description provided for @blkLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On approved leave'**
+  String get blkLeave;
+
+  /// No description provided for @blkConsecutive.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many days in a row'**
+  String get blkConsecutive;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff schedules'**
+  String get reportTitle;
+
+  /// No description provided for @reportWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {from} to {to}'**
+  String reportWeek(String from, String to);
+
+  /// No description provided for @reportSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get reportSearch;
+
+  /// No description provided for @reportHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String reportHours(String hours);
+
+  /// No description provided for @reportDaysN.
+  ///
+  /// In en, this message translates to:
+  /// **'Days: {count}'**
+  String reportDaysN(int count);
+
+  /// No description provided for @reportNightsN.
+  ///
+  /// In en, this message translates to:
+  /// **'Nights: {count}'**
+  String reportNightsN(int count);
+
+  /// No description provided for @reportWeekendN.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend: {count}'**
+  String reportWeekendN(int count);
+
+  /// No description provided for @reportNoShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts this week'**
+  String get reportNoShifts;
+
+  /// No description provided for @reportOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reportOff;
+
+  /// No description provided for @reportCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get reportCopy;
+
+  /// No description provided for @reportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to the clipboard'**
+  String get reportCopied;
+
+  /// No description provided for @reportSendWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send on WhatsApp'**
+  String get reportSendWhatsApp;
+
+  /// No description provided for @reportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no schedule to report yet. Build the week first.'**
+  String get reportEmpty;
+
+  /// No description provided for @waTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send schedules on WhatsApp'**
+  String get waTitle;
+
+  /// No description provided for @waIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each person gets only their own shifts, in their own chat. WhatsApp opens with the message already written and you tap send.'**
+  String get waIntro;
+
+  /// No description provided for @waNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for everyone (optional)'**
+  String get waNoteLabel;
+
+  /// No description provided for @waNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: please arrive 10 minutes early'**
+  String get waNoteHint;
+
+  /// No description provided for @waSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get waSend;
+
+  /// No description provided for @waResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get waResend;
+
+  /// No description provided for @waSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat opened'**
+  String get waSent;
+
+  /// No description provided for @waChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts changed since you sent'**
+  String get waChanged;
+
+  /// No description provided for @waNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number on file'**
+  String get waNoPhone;
+
+  /// No description provided for @waBadPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone number is not valid'**
+  String get waBadPhone;
+
+  /// No description provided for @waNoShiftsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts, nothing to send'**
+  String get waNoShiftsNothing;
+
+  /// No description provided for @waNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next person'**
+  String get waNext;
+
+  /// No description provided for @waProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{sent} of {total} chats opened'**
+  String waProgress(int sent, int total);
+
+  /// No description provided for @waAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has their schedule.'**
+  String get waAllDone;
+
+  /// No description provided for @waPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Message preview'**
+  String get waPreview;
+
+  /// No description provided for @waCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open WhatsApp'**
+  String get waCouldNotOpen;
+
+  /// No description provided for @waAfterPublishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule published'**
+  String get waAfterPublishTitle;
+
+  /// No description provided for @waAfterPublishBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send each employee their shifts on WhatsApp now?'**
+  String get waAfterPublishBody;
+
+  /// No description provided for @waAfterPublishYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Send on WhatsApp'**
+  String get waAfterPublishYes;
+
+  /// No description provided for @waAfterPublishLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get waAfterPublishLater;
+
+  /// No description provided for @waMsgGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name},'**
+  String waMsgGreeting(String name);
+
+  /// No description provided for @waMsgIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your schedule for {from} to {to}:'**
+  String waMsgIntro(String from, String to);
+
+  /// No description provided for @waMsgLine.
+  ///
+  /// In en, this message translates to:
+  /// **'• {day}: {time}, {area}'**
+  String waMsgLine(String day, String time, String area);
+
+  /// No description provided for @waMsgNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'next day'**
+  String get waMsgNextDay;
+
+  /// No description provided for @waMsgTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {hours} hours'**
+  String waMsgTotal(String hours);
+
+  /// No description provided for @waMsgClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please reply to confirm. Thank you.'**
+  String get waMsgClosing;
 }
 
 class _AppLocalizationsDelegate

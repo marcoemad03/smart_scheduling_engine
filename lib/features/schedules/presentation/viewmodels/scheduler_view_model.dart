@@ -16,6 +16,7 @@ import 'package:reception_workforce_scheduler/features/settings/domain/entities/
 import 'package:reception_workforce_scheduler/features/shifts/domain/entities/shift_template.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_generator.dart';
 import 'package:uuid/uuid.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/gap_finder.dart';
 
 class SchedulerState {
   final bool isLoading;
@@ -804,6 +805,184 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       state = state.copyWith(isLoading: false, error: e.toString());
       return null;
     }
+  }
+
+  // ---- Smart builder ----
+
+  ScheduleGenerator _plannerFor({
+    required List<Employee> employees,
+    List<ScheduleAssignment> fixed = const [],
+  }) {
+    return ScheduleGenerator(
+      settings:
+          state.settings ?? SystemSettings.defaults(updatedBy: currentUserId),
+      employees: employees,
+      areas: state.areas,
+      requirements: state.staffingRequirements,
+      shiftTemplates: state.shiftTemplates,
+      availabilities: state.availabilities,
+      leaves: state.leaves,
+      fixedAssignments: fixed,
+      weekStart: state.weekStart,
+      createdBy: currentUserId,
+    );
+  }
+
+  /// Computes a plan for the current week WITHOUT touching the draft, so the
+  /// manager can look at it before accepting.
+  ///
+  /// [keepExisting]: treat every current shift as fixed and only fill gaps.
+  /// Otherwise only admin-locked (overridden) shifts survive.
+  /// [excludedEmployeeIds]: people who must not receive new shifts this week.
+  GenerationResult? previewPlan({
+    required bool keepExisting,
+    Set<String> excludedEmployeeIds = const {},
+  }) {
+    final schedule = state.schedule;
+    if (schedule == null) return null;
+    final fixed = schedule.assignments
+        .where((a) => keepExisting || a.status == AssignmentStatus.overridden)
+        .toList();
+    final pool = state.employees
+        .where((e) => !excludedEmployeeIds.contains(e.id))
+        .toList();
+    final result = _plannerFor(employees: pool, fixed: fixed).generate();
+    return GenerationResult(
+      draft: result.draft.copyWith(id: schedule.id, version: schedule.version),
+      coverageReport: result.coverageReport,
+      conflicts: result.conflicts,
+      staffingConflicts: result.staffingConflicts,
+      warnings: result.warnings,
+      unfilled: result.unfilled,
+      employeeStats: result.employeeStats,
+      isFullyValid: result.isFullyValid,
+    );
+  }
+
+  /// Accepts a previewed plan into the in-memory draft (not saved yet).
+  void applyPlan(GenerationResult plan) {
+    adoptProposedAssignments(plan.draft.assignments);
+  }
+
+  /// Restores an earlier list of shifts (used by Undo after applying a plan).
+  void restoreAssignments(List<ScheduleAssignment> assignments) {
+    adoptProposedAssignments(assignments);
+  }
+
+  // ---- Drag and drop ----
+
+  /// Why [employeeId] cannot take [start]-[end] in [areaId], or null when every
+  /// hard rule allows it. Shifts listed in [ignoreAssignmentIds] are treated as
+  /// absent (the shift being moved, or both halves of a swap).
+  AssignBlocker? blockerFor(
+    String employeeId,
+    String areaId,
+    DateTime start,
+    DateTime end, {
+    Set<String> ignoreAssignmentIds = const {},
+  }) {
+    final schedule = state.schedule;
+    final employee =
+        state.employees.where((e) => e.id == employeeId).firstOrNull;
+    if (schedule == null || employee == null) return AssignBlocker.inactive;
+    final working = schedule.assignments
+        .where((a) => !ignoreAssignmentIds.contains(a.id))
+        .toList();
+    return _plannerFor(employees: state.employees)
+        .blockerForWindow(employee, start, end, areaId, working);
+  }
+
+  /// Places [employeeId] on a concrete window (a dropped employee).
+  Future<void> placeShift({
+    required String employeeId,
+    required String areaId,
+    required DateTime start,
+    required DateTime end,
+    String? shiftTemplateId,
+  }) async {
+    final schedule = state.schedule;
+    if (schedule == null) return;
+    final day = DateTime(start.year, start.month, start.day);
+    final assignment = _newAssignment(
+      employeeId: employeeId,
+      areaId: areaId,
+      date: day,
+      start: start,
+      end: end,
+      shiftTemplateId: shiftTemplateId,
+    );
+    await _mutateAssignments([...schedule.assignments, assignment], assignment.id);
+  }
+
+  /// Moves an existing shift to another area / window (a dropped shift).
+  Future<void> relocateAssignment(
+    String id, {
+    required String areaId,
+    required DateTime start,
+    required DateTime end,
+    String? shiftTemplateId,
+  }) async {
+    final schedule = state.schedule;
+    if (schedule == null) return;
+    final day = DateTime(start.year, start.month, start.day);
+    final updated = schedule.assignments.map((a) {
+      if (a.id != id) return a;
+      return a.copyWith(
+        areaId: areaId,
+        scheduledDate: day,
+        startDateTime: start,
+        endDateTime: end,
+        shiftTemplateId: shiftTemplateId,
+        updatedBy: currentUserId,
+      );
+    }).toList();
+    await _mutateAssignments(updated, id);
+  }
+
+  /// Why the two shifts cannot swap owners, or null when they can.
+  AssignBlocker? swapBlocker(String idA, String idB) {
+    final schedule = state.schedule;
+    if (schedule == null) return AssignBlocker.inactive;
+    final a = schedule.assignments.where((x) => x.id == idA).firstOrNull;
+    final b = schedule.assignments.where((x) => x.id == idB).firstOrNull;
+    if (a == null || b == null) return AssignBlocker.inactive;
+    final ignore = {idA, idB};
+    return blockerFor(a.employeeId, b.areaId, b.startDateTime, b.endDateTime,
+            ignoreAssignmentIds: ignore) ??
+        blockerFor(b.employeeId, a.areaId, a.startDateTime, a.endDateTime,
+            ignoreAssignmentIds: ignore);
+  }
+
+  /// Gives each shift to the other shift's employee.
+  Future<void> swapAssignmentOwners(String idA, String idB) async {
+    final schedule = state.schedule;
+    if (schedule == null) return;
+    final a = schedule.assignments.where((x) => x.id == idA).firstOrNull;
+    final b = schedule.assignments.where((x) => x.id == idB).firstOrNull;
+    if (a == null || b == null) return;
+    final updated = schedule.assignments.map((x) {
+      if (x.id == idA) {
+        return x.copyWith(employeeId: b.employeeId, updatedBy: currentUserId);
+      }
+      if (x.id == idB) {
+        return x.copyWith(employeeId: a.employeeId, updatedBy: currentUserId);
+      }
+      return x;
+    }).toList();
+    await _mutateAssignments(updated, null);
+  }
+
+  /// Best people for one gap, best first. Only eligible people are returned.
+  List<GapCandidate> suggestForGap(ScheduleGap gap, {int limit = 5}) {
+    final schedule = state.schedule;
+    if (schedule == null) return const [];
+    return _plannerFor(employees: state.employees).rankCandidates(
+      gap.areaId,
+      gap.start,
+      gap.end,
+      schedule.assignments,
+      limit: limit,
+    );
   }
 
   Future<List<ShiftTemplateEntity>> _fetchShiftTemplates() async {

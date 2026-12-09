@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
 
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/pages/employee_reports_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -86,6 +87,7 @@ class AppRoutes {
           GoRoute(path: '/admin/shifts', name: 'shifts', builder: (context, state) => const ShiftTemplatePage()),
           GoRoute(path: '/admin/staffing', name: 'staffing', builder: (context, state) => const StaffingRequirementsPage()),
           GoRoute(path: '/admin/schedules', name: 'schedules', builder: (context, state) => const WeeklySchedulerPage()),
+          GoRoute(path: '/admin/schedule-report', name: 'scheduleReport', builder: (context, state) => const EmployeeReportsPage()),
           GoRoute(path: '/admin/builder', name: 'builder', builder: (context, state) => const ScheduleBuilderPage()),
           GoRoute(path: '/admin/assistant', name: 'assistant', builder: (context, state) => const AiAssistantPage()),
           GoRoute(path: '/admin/leaves', name: 'leaves', builder: (context, state) => const AdminLeaveRequestsPage()),
@@ -181,7 +183,7 @@ class AdminDashboardShell extends ConsumerWidget {
           ShellItem(icon: Icons.dashboard_outlined, label: l10n.navDashboard, route: '/admin', pinned: true),
         ]),
         ShellGroup(label: l10n.groupScheduling, items: [
-          ShellItem(icon: Icons.calendar_month_outlined, label: l10n.navSchedules, route: '/admin/schedules', pinned: true, alsoRoutes: const ['/admin/builder']),
+          ShellItem(icon: Icons.calendar_month_outlined, label: l10n.navSchedules, route: '/admin/schedules', pinned: true, alsoRoutes: const ['/admin/builder', '/admin/schedule-report']),
           ShellItem(icon: Icons.smart_toy_outlined, label: l10n.navAiAssistant, route: '/admin/assistant'),
         ]),
         ShellGroup(label: l10n.groupTeam, items: [

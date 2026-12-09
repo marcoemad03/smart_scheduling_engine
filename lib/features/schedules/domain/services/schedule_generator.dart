@@ -31,6 +31,19 @@ import 'package:reception_workforce_scheduler/features/settings/domain/entities/
 /// - fair distribution of weekend shifts
 /// - slight preference for shorter shifts over long ones
 /// - preferred area priority (lower index = higher priority)
+/// Why an employee cannot take a shift. Null from the blocker check means the
+/// employee satisfies every hard rule.
+enum AssignBlocker {
+  inactive,
+  area,
+  overlap,
+  rest,
+  weeklyHours,
+  availability,
+  leave,
+  consecutiveDays,
+}
+
 class ScheduleGenerator {
   final SystemSettings settings;
   final List<Employee> employees;
@@ -256,70 +269,95 @@ class ScheduleGenerator {
     return scoreCandidate(e, _TimeWindow(windowStart, windowEnd), areaId, working);
   }
 
-  /// Full eligibility check + soft scoring in one pass. Returns null when the
-  /// employee violates any hard constraint.
-  /// Hard constraints first (null = ineligible). Soft score is
-  /// `preferenceRank` (dominates) then fairness of hours/nights/weekends.
-  double? scoreCandidate(Employee e, _TimeWindow slot, String areaId,
-      List<ScheduleAssignment> working) {
-    if (!e.isActive) return null;
-
-    // Area qualification: hard constraint. Preferences never override this.
-    if (!e.isAllowedInArea(areaId)) {
-      return null;
+  /// Ranks every eligible employee for one concrete window (best first).
+  /// Used by the gap fixer: it never returns someone who breaks a hard rule.
+  List<GapCandidate> rankCandidates(
+    String areaId,
+    DateTime windowStart,
+    DateTime windowEnd,
+    List<ScheduleAssignment> working, {
+    int limit = 5,
+  }) {
+    final slot = _TimeWindow(windowStart, windowEnd);
+    final ranked = <GapCandidate>[];
+    for (final e in employees) {
+      final score = scoreCandidate(e, slot, areaId, working);
+      if (score == null) continue;
+      final cap =
+          e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
+      ranked.add(GapCandidate(
+        employee: e,
+        score: score,
+        weekHoursAfter: _hoursInWeek(e.id, working, weekStart) + slot.hours,
+        weeklyLimit: cap,
+        isPreferredArea: e.preferenceRank(areaId) == 0,
+      ));
     }
+    ranked.sort((a, b) {
+      final c = a.score.compareTo(b.score);
+      return c != 0 ? c : a.employee.id.compareTo(b.employee.id);
+    });
+    return ranked.take(limit).toList();
+  }
+
+  /// Public hard-rule check for one concrete window: why [e] cannot take it,
+  /// or null when every rule is satisfied. Used for drag-and-drop feedback.
+  AssignBlocker? blockerForWindow(
+    Employee e,
+    DateTime windowStart,
+    DateTime windowEnd,
+    String areaId,
+    List<ScheduleAssignment> working,
+  ) {
+    return _hardBlocker(e, _TimeWindow(windowStart, windowEnd), areaId, working);
+  }
+
+  AssignBlocker? _hardBlocker(Employee e, _TimeWindow slot, String areaId,
+      List<ScheduleAssignment> working) {
+    if (!e.isActive) return AssignBlocker.inactive;
+    if (!e.isAllowedInArea(areaId)) return AssignBlocker.area;
 
     final slotHours = slot.hours;
-
-    // Max weekly hours.
     final limit =
         e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
     final currentHours = _hoursInWeek(e.id, working, weekStart);
-    if (currentHours + slotHours > limit + 0.01) return null;
+    if (currentHours + slotHours > limit + 0.01) {
+      return AssignBlocker.weeklyHours;
+    }
 
     final mine = working.where((a) => a.employeeId == e.id).toList();
     for (final a in mine) {
-      // Overlap.
       if (slot.start.isBefore(a.endDateTime) &&
           a.startDateTime.isBefore(slot.end)) {
-        return null;
+        return AssignBlocker.overlap;
       }
-      // Rest period (both directions).
-      final gapBefore =
-          slot.start.difference(a.endDateTime).inMinutes;
+      final gapBefore = slot.start.difference(a.endDateTime).inMinutes;
       final gapAfter = a.startDateTime.difference(slot.end).inMinutes;
-      if (gapBefore >= 0 &&
-          gapBefore < settings.minRestPeriodMinutes) {
-        return null;
-      }
-      if (gapAfter >= 0 && gapAfter < settings.minRestPeriodMinutes) {
-        return null;
+      if ((gapBefore >= 0 && gapBefore < settings.minRestPeriodMinutes) ||
+          (gapAfter >= 0 && gapAfter < settings.minRestPeriodMinutes)) {
+        return AssignBlocker.rest;
       }
     }
 
-    // Availability blocks.
     for (final block in availabilities) {
       if (block.employeeId != e.id || block.isAvailable) continue;
-      if (_overlapsBlock(slot, block)) return null;
+      if (_overlapsBlock(slot, block)) return AssignBlocker.availability;
     }
 
-    // Approved leave.
     for (final leave in leaves) {
       if (leave.employeeId != e.id || leave.status != LeaveStatus.approved) {
         continue;
       }
       if (slot.start.isBefore(leave.endDateTime) &&
           leave.startDateTime.isBefore(slot.end)) {
-        return null;
+        return AssignBlocker.leave;
       }
     }
 
-    // Consecutive days.
-    final slotDay = DateTime(
-        slot.start.year, slot.start.month, slot.start.day);
+    final slotDay = DateTime(slot.start.year, slot.start.month, slot.start.day);
     final dates = <DateTime>{
-      ...mine.map((a) => DateTime(a.startDateTime.year,
-          a.startDateTime.month, a.startDateTime.day)),
+      ...mine.map((a) => DateTime(a.startDateTime.year, a.startDateTime.month,
+          a.startDateTime.day)),
       slotDay,
     };
     var streak = 1;
@@ -331,7 +369,23 @@ class ScheduleGenerator {
     final limitDays = settings.maxConsecutiveWorkingDays <= 0
         ? 7
         : settings.maxConsecutiveWorkingDays;
-    if (streak > limitDays) return null;
+    if (streak > limitDays) return AssignBlocker.consecutiveDays;
+    return null;
+  }
+
+  /// Full eligibility check + soft scoring in one pass. Returns null when the
+  /// employee violates any hard constraint.
+  /// Hard constraints first (null = ineligible). Soft score is
+  /// `preferenceRank` (dominates) then fairness of hours/nights/weekends.
+  double? scoreCandidate(Employee e, _TimeWindow slot, String areaId,
+      List<ScheduleAssignment> working) {
+    if (_hardBlocker(e, slot, areaId, working) != null) return null;
+
+    final slotHours = slot.hours;
+    final limit =
+        e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
+    final currentHours = _hoursInWeek(e.id, working, weekStart);
+    final mine = working.where((a) => a.employeeId == e.id).toList();
 
     // ---------------- soft scoring (lower is better) ----------------
     final nights = mine.where((a) => _isNight(a)).length;
@@ -438,6 +492,23 @@ class _TimeWindow {
   const _TimeWindow(this.start, this.end);
 
   double get hours => end.difference(start).inMinutes / 60.0;
+}
+
+/// One ranked suggestion for filling a staffing gap.
+class GapCandidate {
+  final Employee employee;
+  final double score;
+  final double weekHoursAfter;
+  final double weeklyLimit;
+  final bool isPreferredArea;
+
+  const GapCandidate({
+    required this.employee,
+    required this.score,
+    required this.weekHoursAfter,
+    required this.weeklyLimit,
+    required this.isPreferredArea,
+  });
 }
 
 class UnfilledSlot {

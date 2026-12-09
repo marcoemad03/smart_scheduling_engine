@@ -21,6 +21,7 @@ dependencies:
   intl: ^0.20.3
   equatable: ^2.1.0
   logger: ^2.0.2+1
+  url_launcher: ^6.3.3
 
 dependency_overrides:
   firebase_core_platform_interface: 5.4.0
@@ -44,3 +45,9 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/fonts/Cairo-OFL.txt
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf

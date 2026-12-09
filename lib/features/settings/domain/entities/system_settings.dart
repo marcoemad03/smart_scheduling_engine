@@ -18,6 +18,10 @@ class SystemSettings {
   final bool allowLongShifts;
   final bool allowSplitShifts;
 
+  /// Country calling code used to turn local phone numbers (0100...) into
+  /// WhatsApp numbers. Digits only, no "+".
+  final String whatsappCountryCode;
+
   final DateTime updatedAt;
   final String updatedBy;
 
@@ -36,6 +40,7 @@ class SystemSettings {
     this.allowScheduleOverride = true,
     this.allowLongShifts = true,
     this.allowSplitShifts = true,
+    this.whatsappCountryCode = '20',
     required this.updatedAt,
     required this.updatedBy,
   });
@@ -73,6 +78,7 @@ class SystemSettings {
       allowScheduleOverride: d['allowScheduleOverride'] as bool? ?? true,
       allowLongShifts: d['allowLongShifts'] as bool? ?? true,
       allowSplitShifts: d['allowSplitShifts'] as bool? ?? true,
+      whatsappCountryCode: d['whatsappCountryCode'] as String? ?? '20',
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : DateTime.now(),
@@ -94,6 +100,7 @@ class SystemSettings {
         'allowScheduleOverride': allowScheduleOverride,
         'allowLongShifts': allowLongShifts,
         'allowSplitShifts': allowSplitShifts,
+        'whatsappCountryCode': whatsappCountryCode,
         'updatedAt': Timestamp.fromDate(updatedAt),
         'updatedBy': updatedBy,
       };
