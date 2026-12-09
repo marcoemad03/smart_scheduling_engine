@@ -18,17 +18,29 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
 
   @override
   Future<WeeklySchedule?> getPublishedScheduleByWeek(DateTime weekStart) async {
-    final model = await remoteDataSource.getScheduleByWeekOnce(weekStart);
-    if (model == null || model.status != ScheduleStatus.published) return null;
-    return model.toDomain();
+    try {
+      final model = await remoteDataSource.getScheduleByWeekOnce(weekStart);
+      if (model == null || model.status != ScheduleStatus.published) return null;
+      return model.toDomain();
+    } on FirebaseException catch (e) {
+      // Security rules hide weeks that are drafts or do not exist from
+      // employees: that simply means "nothing published".
+      if (e.code == 'permission-denied') return null;
+      rethrow;
+    }
   }
 
   @override
   Stream<WeeklySchedule?> watchPublishedScheduleByWeek(DateTime weekStart) {
-    return remoteDataSource.getScheduleByWeek(weekStart).map((model) =>
-        (model != null && model.status == ScheduleStatus.published)
+    return remoteDataSource
+        .getScheduleByWeek(weekStart)
+        .map((model) => (model != null && model.status == ScheduleStatus.published)
             ? model.toDomain()
-            : null);
+            : null)
+        .handleError((Object e) {
+      if (e is FirebaseException && e.code == 'permission-denied') return;
+      throw e;
+    });
   }
 
   @override
@@ -38,9 +50,15 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
   }
 
   @override
-  Future<void> saveSchedule(WeeklySchedule schedule) async {
+  Future<DateTime?> saveSchedule(WeeklySchedule schedule) async {
     final model = WeeklyScheduleModel.fromDomain(schedule);
-    await remoteDataSource.saveSchedule(model);
+    return remoteDataSource.saveSchedule(model);
+  }
+
+  @override
+  Future<void> archiveScheduleVersion(WeeklySchedule schedule) async {
+    await remoteDataSource
+        .archiveVersion(WeeklyScheduleModel.fromDomain(schedule));
   }
 
   @override

@@ -3,6 +3,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------------------------------------------------------------------
+    // Identity model
+    //   * users/{authUid}        : login profile, role, linkedEmployeeId
+    //   * employees/{employeeId} : HR record; authUid is written by admins
+    //   * every employee-owned document stores the EMPLOYEE id (not the uid)
+    // A user "owns" an employee id only when BOTH sides agree:
+    //   users/{uid}.linkedEmployeeId == id  AND  employees/{id}.authUid == uid
+    // so a user cannot claim somebody else's employee id by editing their own
+    // profile.
+    // ---------------------------------------------------------------------
+
     function signedIn() {
       return request.auth != null;
     }
@@ -12,22 +23,32 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn() && userDoc().role == 'admin';
+      return signedIn() && userDoc().role == 'admin' &&
+        userDoc().get('isActive', true) == true;
     }
 
-    function isEmployee() {
-      return signedIn() && userDoc().role == 'employee';
+    function ownsEmployee(employeeId) {
+      return signedIn() &&
+        employeeId is string &&
+        employeeId != '' &&
+        userDoc().get('linkedEmployeeId', '') == employeeId &&
+        get(/databases/$(database)/documents/employees/$(employeeId)).data.get('authUid', '') == request.auth.uid;
     }
 
-    function isSelf(field) {
-      return signedIn() && resource.data[field] == request.auth.uid;
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
     }
 
     // ---- Users: read own profile; admins manage all ----
+    // A user may only touch lastLoginAt/linkedEmployeeId on their own profile;
+    // role/isActive/email can only be changed by an admin.
     match /users/{uid} {
-      allow get, update: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow get: if signedIn() && (uid == request.auth.uid || isAdmin());
       allow list: if isAdmin();
       allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (signedIn() && uid == request.auth.uid &&
+         changedKeys().hasOnly(['lastLoginAt', 'linkedEmployeeId']));
     }
 
     // ---- Employees catalogue: everyone authenticated reads; admin writes ----
@@ -36,7 +57,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // ---- Config collections: public read for signed-in users, admin write ----
+    // ---- Config collections: read for signed-in users, admin write ----
     match /areas/{id} {
       allow read: if signedIn();
       allow write: if isAdmin();
@@ -58,51 +79,85 @@ service cloud.firestore {
     }
 
     // ---- Weekly schedules ----
-    // Employees may ONLY query/list PUBLISHED schedules (the query itself
-    // must filter status == 'published'). Admins have full access.
+    // Employees can read a week only once it is published. Admins have full
+    // access, including the version history sub-collection.
     match /weeklySchedules/{scheduleId} {
-      allow get: if isAdmin();
-      allow list: if isAdmin() ||
-        (!('status' in request.query) == false &&
-         request.query.status == 'published');
+      allow get, list: if isAdmin() ||
+        (signedIn() && resource.data.status == 'published');
       allow create, update, delete: if isAdmin();
+
+      match /versions/{versionId} {
+        allow read, write: if isAdmin();
+      }
     }
 
     // ---- Availability: employees manage their own; admin full ----
     match /availability/{id} {
-      allow read: if isAdmin() || isSelf('employeeId');
-      allow create: if signedIn() &&
-        (isAdmin() || request.resource.data.employeeId == request.auth.uid);
-      allow update, delete: if isAdmin() || isSelf('employeeId');
+      allow read: if isAdmin() || ownsEmployee(resource.data.employeeId);
+      allow create: if isAdmin() || ownsEmployee(request.resource.data.employeeId);
+      allow update: if isAdmin() ||
+        (ownsEmployee(resource.data.employeeId) &&
+         request.resource.data.employeeId == resource.data.employeeId);
+      allow delete: if isAdmin() || ownsEmployee(resource.data.employeeId);
     }
 
-    // ---- Leave requests: employee submits own; only admin changes status ----
+    // ---- Leave requests: employee submits own as PENDING; only admin decides ----
     match /leaveRequests/{id} {
-      allow read: if isAdmin() || isSelf('employeeId');
-      allow create: if signedIn() &&
-        (isAdmin() || request.resource.data.employeeId == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow read: if isAdmin() || ownsEmployee(resource.data.employeeId);
+      allow create: if isAdmin() ||
+        (ownsEmployee(request.resource.data.employeeId) &&
+         request.resource.data.status == 'pending');
+      // The owner may only withdraw a request that is still pending.
+      allow update: if isAdmin() ||
+        (ownsEmployee(resource.data.employeeId) &&
+         resource.data.status == 'pending' &&
+         request.resource.data.status == 'cancelled' &&
+         changedKeys().hasOnly(['status']));
+      allow delete: if isAdmin();
     }
 
     // ---- Swap requests ----
     match /swapRequests/{id} {
-      allow read: if isAdmin() || isSelf('requestingEmployeeId') ||
-        (signedIn() && resource.data.targetEmployeeId == request.auth.uid);
-      allow create: if signedIn() &&
-        (isAdmin() || request.resource.data.requestingEmployeeId == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow read: if isAdmin() ||
+        ownsEmployee(resource.data.requestingEmployeeId) ||
+        ownsEmployee(resource.data.targetEmployeeId);
+      allow create: if isAdmin() ||
+        (ownsEmployee(request.resource.data.requestingEmployeeId) &&
+         request.resource.data.status == 'pending');
+      allow update: if isAdmin() ||
+        (ownsEmployee(resource.data.requestingEmployeeId) &&
+         resource.data.status == 'pending' &&
+         request.resource.data.status == 'cancelled' &&
+         changedKeys().hasOnly(['status']));
+      allow delete: if isAdmin();
     }
 
-    // ---- Attendance: employees read/update own (check in/out); admin full ----
+    // ---- Attendance ----
+    // Employees may only check in/out on their own record, and the recorded
+    // time must be "now" (within 10 minutes of the server clock), so past
+    // times cannot be forged. Admins have full control.
     match /attendance/{recordId} {
-      allow read: if isAdmin() || isSelf('employeeId');
+      allow read: if isAdmin() || ownsEmployee(resource.data.employeeId);
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || isSelf('employeeId');
+      allow update: if isAdmin() ||
+        (ownsEmployee(resource.data.employeeId) &&
+         changedKeys().hasOnly(['actualCheckIn', 'actualCheckOut',
+           'lateMinutes', 'earlyLeaveMinutes', 'overtimeMinutes',
+           'status', 'updatedAt']) &&
+         (!changedKeys().hasAny(['actualCheckIn']) ||
+           (request.resource.data.actualCheckIn >= request.time - duration.value(10, 'm') &&
+            request.resource.data.actualCheckIn <= request.time + duration.value(10, 'm'))) &&
+         (!changedKeys().hasAny(['actualCheckOut']) ||
+           (request.resource.data.actualCheckOut >= request.time - duration.value(10, 'm') &&
+            request.resource.data.actualCheckOut <= request.time + duration.value(10, 'm'))));
     }
 
-    // ---- Notifications: recipient reads/marks own; system writes via admin ----
+    // ---- Notifications: recipient (employee id) reads/marks own as read ----
     match /notifications/{id} {
-      allow read, update: if isAdmin() || isSelf('userId');
+      allow read: if isAdmin() || ownsEmployee(resource.data.userId);
+      allow update: if isAdmin() ||
+        (ownsEmployee(resource.data.userId) &&
+         changedKeys().hasOnly(['isRead']));
       allow create, delete: if isAdmin();
     }
   }

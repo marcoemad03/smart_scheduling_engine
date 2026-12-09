@@ -1,12 +1,15 @@
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/utils/directional_icons.dart';
 import 'package:reception_workforce_scheduler/features/attendance/data/attendance_repository.dart';
+import 'package:reception_workforce_scheduler/features/employees/data/employees_repository.dart';
 import 'package:reception_workforce_scheduler/features/attendance/domain/entities/attendance_record.dart';
 
 class AdminAttendancePage extends ConsumerStatefulWidget {
@@ -106,6 +109,7 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
         title: Text(
             '${l10n.attendanceTitle} • ${DateFormat('MMM d').format(_weekStart)} - ${DateFormat('MMM d').format(_weekStart.add(const Duration(days: 6)))}'),
         actions: [
+          const PageHelpButton(),
           IconButton(
             tooltip: l10n.syncFromSchedule,
             icon: const Icon(Icons.sync),
@@ -151,7 +155,7 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
             ),
             Expanded(
               child: records.isEmpty
-                  ? Center(child: Text(l10n.noRecordsWeek))
+                  ? EmptyState(icon: Icons.fact_check_outlined, title: l10n.noRecordsWeek, message: l10n.emptyAttendanceHint)
                   : SingleChildScrollView(
                       padding: const EdgeInsets.all(12),
                       child: DataTable(
@@ -168,8 +172,7 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
                         ],
                         rows: records.map((r) {
                           return DataRow(cells: [
-                            DataCell(Text(employeeNames[r.employeeId] ??
-                                r.employeeId.substring(0, 8))),
+                            DataCell(Text(employeeLabel(employeeNames, r.employeeId))),
                             DataCell(Text(DateFormat('EEE, MMM d')
                                 .format(r.scheduledStart))),
                             DataCell(Text(

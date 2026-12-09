@@ -1,5 +1,6 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
@@ -13,7 +14,10 @@ class AreaManagementPage extends ConsumerWidget {
     final areasAsync = ref.watch(areaListViewModelProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.areasTitle)),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.areasTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAreaDialog(context, ref, null),
         child: const Icon(Icons.add),

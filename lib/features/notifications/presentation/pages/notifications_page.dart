@@ -1,5 +1,6 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
@@ -13,7 +14,10 @@ class NotificationsPage extends ConsumerWidget {
     final repo = ref.watch(notificationRepositoryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.notificationsTitle)),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.notificationsTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(

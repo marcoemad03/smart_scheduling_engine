@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/coverage_calculator.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_generator.dart';

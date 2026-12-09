@@ -1,5 +1,6 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
@@ -20,7 +21,10 @@ class ShiftTemplatePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.shiftTemplatesTitle)),
+      appBar: AppBar(
+        title: Text(l10n.shiftTemplatesTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(l10n.addShift),

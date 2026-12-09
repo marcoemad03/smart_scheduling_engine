@@ -1,5 +1,7 @@
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/features/leaves/data/leaves_repository.dart';
@@ -20,7 +22,10 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.leaveTitle)),
+      appBar: AppBar(
+        title: Text(l10n.leaveTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(l10n.newRequest),
@@ -42,7 +47,7 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
             error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
             data: (list) {
               if (list.isEmpty) {
-                return Center(child: Text(l10n.noRequestsYet));
+                return EmptyState(icon: Icons.beach_access_outlined, title: l10n.noRequestsYet, message: l10n.emptyMyLeavesHint);
               }
               return ListView.builder(
                 padding: const EdgeInsets.all(12),

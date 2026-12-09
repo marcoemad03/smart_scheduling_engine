@@ -1,6 +1,7 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
@@ -36,7 +37,10 @@ class EmployeeProfilePage extends ConsumerWidget {
     final areasAsync = ref.watch(areaListViewModelProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myProfile)),
+      appBar: AppBar(
+        title: Text(l10n.myProfile),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       body: StreamBuilder<Employee?>(
         stream: _myEmployeeStream(ref),
         builder: (context, snapshot) {

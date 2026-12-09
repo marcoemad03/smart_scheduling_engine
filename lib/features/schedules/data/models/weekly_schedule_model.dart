@@ -78,6 +78,7 @@ class WeeklyScheduleModel {
       createdBy: createdBy,
       publishedAt: publishedAt,
       createdAt: createdAt,
+      updatedAt: updatedAt,
       assignments: assignments.map((a) => a.toDomain()).toList(),
     );
   }

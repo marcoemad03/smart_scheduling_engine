@@ -1,0 +1,1892 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Reception Scheduler';
+
+  @override
+  String get startingApp => 'Starting Reception Schedulerâ€¦';
+
+  @override
+  String get firebaseInitFailed => 'Failed to initialize Firebase';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String errorPrefix(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String operationFailed(String error) {
+    return 'Operation failed: $error';
+  }
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get loginToContinue => 'Login to continue';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get emailRequired => 'Email required';
+
+  @override
+  String get passwordRequired => 'Password required';
+
+  @override
+  String get invalidEmail => 'Invalid email';
+
+  @override
+  String get passwordTooShort => 'Password too short';
+
+  @override
+  String get signIn => 'Sign In';
+
+  @override
+  String get tryAgain => 'Try Again';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get logoutConfirm => 'Are you sure you want to sign out?';
+
+  @override
+  String get authWrongEmailOrPassword =>
+      'Wrong email or password. Please try again.';
+
+  @override
+  String get authInvalidEmail => 'That email address is not valid.';
+
+  @override
+  String get authAccountDisabled => 'This account has been disabled.';
+
+  @override
+  String get authTooManyAttempts =>
+      'Too many attempts. Please wait and try again.';
+
+  @override
+  String get authNetworkError =>
+      'Network error. Check your connection and try again.';
+
+  @override
+  String get authEmailSigninDisabled =>
+      'Email/password sign-in is not enabled for this Firebase project.';
+
+  @override
+  String get authSigninFailedGeneric =>
+      'Sign-in failed. Check your email and password, then try again.';
+
+  @override
+  String authSigninFailedCode(String code) {
+    return 'Sign-in failed ($code).';
+  }
+
+  @override
+  String authFailed(String error) {
+    return 'Authentication failed: $error';
+  }
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navEmployees => 'Employees';
+
+  @override
+  String get navAreas => 'Areas';
+
+  @override
+  String get navShifts => 'Shifts';
+
+  @override
+  String get navStaffing => 'Staffing';
+
+  @override
+  String get navSchedules => 'Schedules';
+
+  @override
+  String get navAiAssistant => 'AI Assistant';
+
+  @override
+  String get navLeaves => 'Leaves';
+
+  @override
+  String get navSwaps => 'Swaps';
+
+  @override
+  String get navAttendance => 'Attendance';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get navMySchedule => 'Schedule';
+
+  @override
+  String get navAvailability => 'Availability';
+
+  @override
+  String get navNotifications => 'Notifications';
+
+  @override
+  String get adminDashboardTitle => 'Admin Dashboard';
+
+  @override
+  String get keyMetrics => 'Key Metrics';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get activeEmployees => 'Active Employees';
+
+  @override
+  String get scheduledToday => 'Scheduled Today';
+
+  @override
+  String get requiredToday => 'Required Today';
+
+  @override
+  String get coverage => 'Coverage';
+
+  @override
+  String get understaffedAreas => 'Understaffed Areas';
+
+  @override
+  String get overstaffedAreas => 'Overstaffed Areas';
+
+  @override
+  String get scheduleConflicts => 'Schedule Conflicts';
+
+  @override
+  String get pendingRequests => 'Pending Requests';
+
+  @override
+  String get totalWeeklyHours => 'Total Weekly Hours';
+
+  @override
+  String get overtime => 'Overtime';
+
+  @override
+  String get lateToday => 'Late Today';
+
+  @override
+  String get absences => 'Absences';
+
+  @override
+  String todaysCoverage(String date) {
+    return 'Today\'s Coverage â€” $date';
+  }
+
+  @override
+  String get noRequirementsToday =>
+      'No staffing requirements defined for today.';
+
+  @override
+  String get colArea => 'Area';
+
+  @override
+  String get colRequired => 'Required';
+
+  @override
+  String get colScheduled => 'Scheduled';
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String get statusCovered => 'COVERED';
+
+  @override
+  String get statusOverstaffed => 'OVERSTAFFED';
+
+  @override
+  String get statusUnderstaffed => 'UNDERSTAFFED';
+
+  @override
+  String weeklyWorkload(String date) {
+    return 'Weekly Workload ($date)';
+  }
+
+  @override
+  String teamAverage(String hours) {
+    return 'Team average: ${hours}h';
+  }
+
+  @override
+  String get redRowsNote =>
+      'Red rows are significantly overloaded vs the team (>30% above average), have overtime, or excessive consecutive load.';
+
+  @override
+  String get noScheduleDataWeek => 'No schedule data for this week.';
+
+  @override
+  String get colHours => 'Hours';
+
+  @override
+  String get colDays => 'Days';
+
+  @override
+  String get colNights => 'Nights';
+
+  @override
+  String get colWeekend => 'Weekend';
+
+  @override
+  String get colLong => 'Long';
+
+  @override
+  String get colOvertime => 'Overtime';
+
+  @override
+  String get myDashboardTitle => 'My Dashboard';
+
+  @override
+  String get welcomeBack => 'Welcome Back!';
+
+  @override
+  String get noPublishedWeek =>
+      'No schedule has been published for this week yet.';
+
+  @override
+  String get mySchedule => 'My Schedule';
+
+  @override
+  String get setAvailability => 'Set Availability';
+
+  @override
+  String get leaveDayOff => 'Leave / Day Off';
+
+  @override
+  String get swapShift => 'Swap Shift';
+
+  @override
+  String get myAttendance => 'My Attendance';
+
+  @override
+  String get employeesTitle => 'Employees';
+
+  @override
+  String get searchEmployeesHint => 'Search employees...';
+
+  @override
+  String get hideInactive => 'Hide inactive';
+
+  @override
+  String get showInactive => 'Show inactive';
+
+  @override
+  String get addEmployee => 'Add Employee';
+
+  @override
+  String get noEmployeesFound => 'No employees found';
+
+  @override
+  String get colCode => 'Code';
+
+  @override
+  String get colName => 'Name';
+
+  @override
+  String get colEmail => 'Email';
+
+  @override
+  String get colMaxHours => 'Max Hours';
+
+  @override
+  String get colAllowedAreas => 'Allowed Areas';
+
+  @override
+  String get colActions => 'Actions';
+
+  @override
+  String get allAreas => 'All areas';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get inactive => 'Inactive';
+
+  @override
+  String get deactivate => 'Deactivate';
+
+  @override
+  String get activate => 'Activate';
+
+  @override
+  String get editEmployee => 'Edit Employee';
+
+  @override
+  String get firstName => 'First Name *';
+
+  @override
+  String get lastName => 'Last Name *';
+
+  @override
+  String get employeeCode => 'Employee Code';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get maxWeeklyHours => 'Max Weekly Hours';
+
+  @override
+  String get hireDate => 'Hire Date';
+
+  @override
+  String get allowedAreas => 'Allowed Areas';
+
+  @override
+  String get allowedAreasHint => 'Leave all unchecked to allow every area.';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get shiftTemplatesTitle => 'Shift Templates';
+
+  @override
+  String get noTemplatesYet =>
+      'No shift templates yet.\nTemplates are shortcuts â€” schedules always store actual start/end times.';
+
+  @override
+  String get colStart => 'Start';
+
+  @override
+  String get colEnd => 'End';
+
+  @override
+  String get colDuration => 'Duration';
+
+  @override
+  String get colOvernight => 'Overnight';
+
+  @override
+  String get colActive => 'Active';
+
+  @override
+  String get plusOneDay => '(+1 day)';
+
+  @override
+  String get deleteTemplateTitle => 'Delete template?';
+
+  @override
+  String deleteTemplateBody(String name) {
+    return '\"$name\" will be removed. Existing schedules are not affected.';
+  }
+
+  @override
+  String get addShiftTemplate => 'Add Shift Template';
+
+  @override
+  String get editShiftTemplate => 'Edit Shift Template';
+
+  @override
+  String get templateName => 'Template Name *';
+
+  @override
+  String get startTime => 'Start Time';
+
+  @override
+  String get endTime => 'End Time';
+
+  @override
+  String get durationHours => 'Duration (hours)';
+
+  @override
+  String endsAt(String time) {
+    return 'Ends at $time';
+  }
+
+  @override
+  String get nextDay => '(next day)';
+
+  @override
+  String get overnightShift => 'Overnight shift';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get staffingTitle => 'Staffing Requirements';
+
+  @override
+  String get addRequirement => 'Add Requirement';
+
+  @override
+  String get noRequirements =>
+      'No requirements defined. Add coverage requirements per area, day and time window.';
+
+  @override
+  String get colDay => 'Day';
+
+  @override
+  String get colTimeWindow => 'Time Window';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get deleteRequirementTitle => 'Delete requirement?';
+
+  @override
+  String get deleteRequirementBody =>
+      'This staffing requirement will be removed.';
+
+  @override
+  String get editRequirement => 'Edit Requirement';
+
+  @override
+  String get dayOfWeek => 'Day of Week';
+
+  @override
+  String get windowStart => 'Window Start';
+
+  @override
+  String get windowEnd => 'Window End';
+
+  @override
+  String get midnightNote =>
+      'If End is before or equal to Start, the window spans midnight (e.g. 22:00 â†’ 06:00).';
+
+  @override
+  String get requiredEmployees => 'Required Employees';
+
+  @override
+  String requiredCountLabel(String count) {
+    return 'Required: $count';
+  }
+
+  @override
+  String get aiAssistantTitle => 'AI Scheduling Assistant';
+
+  @override
+  String get suggestion1 => 'Make Ahmed off on Tuesday.';
+
+  @override
+  String get suggestion2 => 'Move Mohamed to Clinics on Wednesday.';
+
+  @override
+  String get suggestion3 =>
+      'I need two additional employees from 8 AM to 3 PM on Friday.';
+
+  @override
+  String get suggestion4 => 'Do not assign Mina to night shifts this week.';
+
+  @override
+  String get suggestion5 => 'Generate the best schedule for this week.';
+
+  @override
+  String get assistantHint => 'e.g. Make Ahmed off on Tuesday';
+
+  @override
+  String get assistantEmptyState =>
+      'Ask me to change the schedule.\nEvery change is validated and applied only after your approval.';
+
+  @override
+  String get loadWeekFirst => 'Load a week in the scheduler first.';
+
+  @override
+  String get iUnderstood => 'I understood:';
+
+  @override
+  String get validationLabel => 'Validation';
+
+  @override
+  String get noBlockingConflicts => 'no blocking conflicts';
+
+  @override
+  String issuesFound(String count) {
+    return '$count issue(s) found';
+  }
+
+  @override
+  String coveragePercent(String percent) {
+    return 'Coverage $percent%';
+  }
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get discardedMsg => 'Discarded â€” no changes applied.';
+
+  @override
+  String get proposedChanges => 'Proposed Changes';
+
+  @override
+  String get coverageAfterChange => 'Coverage after change';
+
+  @override
+  String get valid => 'VALID';
+
+  @override
+  String get needsReview => 'NEEDS REVIEW';
+
+  @override
+  String addedCount(String count) {
+    return 'Added ($count)';
+  }
+
+  @override
+  String removedCount(String count) {
+    return 'Removed ($count)';
+  }
+
+  @override
+  String modifiedCount(String count) {
+    return 'Modified ($count)';
+  }
+
+  @override
+  String get validationFindings => 'Validation findings';
+
+  @override
+  String get noConflicts => 'No conflicts.';
+
+  @override
+  String get approveApplyDraft => 'Approve & Apply as Draft';
+
+  @override
+  String get appliedToDraft =>
+      'Changes applied to the DRAFT. Review them in the scheduler and save/publish when ready.';
+
+  @override
+  String get areasTitle => 'Areas Management';
+
+  @override
+  String get noAreasYet => 'No areas defined yet';
+
+  @override
+  String get addFirstArea => 'Add your first reception area';
+
+  @override
+  String get noDescription => 'No description';
+
+  @override
+  String get addArea => 'Add Area';
+
+  @override
+  String get editArea => 'Edit Area';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get iconOptional => 'Icon (optional)';
+
+  @override
+  String get deleteAreaTitle => 'Delete Area';
+
+  @override
+  String deleteAreaConfirm(String name) {
+    return 'Are you sure you want to delete \"$name\"?';
+  }
+
+  @override
+  String get schedulingRulesTitle => 'Scheduling Rules';
+
+  @override
+  String get settingsSaved => 'Settings saved';
+
+  @override
+  String get sectionHoursLimits => 'Hours & Limits';
+
+  @override
+  String get maxWeeklyHoursDefault => 'Maximum weekly hours (default)';
+
+  @override
+  String get maxOvertimePerWeek => 'Maximum overtime hours per week';
+
+  @override
+  String get minRestHours => 'Minimum rest hours between shifts';
+
+  @override
+  String get maxConsecutiveDays => 'Maximum consecutive working days';
+
+  @override
+  String get sectionPractices => 'Allowed Scheduling Practices';
+
+  @override
+  String get allowOverride => 'Allow Override';
+
+  @override
+  String get allowOverrideDesc =>
+      'Admin may keep assignments that violate warnings';
+
+  @override
+  String get allowLongShifts => 'Allow long shifts (â‰¥ 12h)';
+
+  @override
+  String get allowSplitShifts => 'Allow split shifts';
+
+  @override
+  String get allowCustomSchedules => 'Allow custom schedules';
+
+  @override
+  String get allowCustomSchedulesDesc =>
+      'Custom start/end times beyond shift templates';
+
+  @override
+  String get sectionGeneral => 'General';
+
+  @override
+  String get workingHoursStart => 'Working hours start';
+
+  @override
+  String get workingHoursEnd => 'Working hours end';
+
+  @override
+  String get timezone => 'Timezone';
+
+  @override
+  String get weekStartsOn => 'Week starts on';
+
+  @override
+  String get monday => 'Monday';
+
+  @override
+  String get sunday => 'Sunday';
+
+  @override
+  String get enableAttendanceTracking => 'Enable attendance tracking';
+
+  @override
+  String get languageSection => 'Language';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get arabic => 'ط§ظ„ط¹ط±ط¨ظٹط©';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get weeklyScheduleTitle => 'Weekly Schedule';
+
+  @override
+  String get addShift => 'Add Shift';
+
+  @override
+  String get unsavedChanges => 'Unsaved changes';
+
+  @override
+  String get employee => 'Employee';
+
+  @override
+  String get copyDayTooltip => 'Copy this day to another';
+
+  @override
+  String get longShift => 'Long shift';
+
+  @override
+  String get splitShift => 'Split Shift';
+
+  @override
+  String get draftGeneratedValid =>
+      'Draft generated â€” validated with no conflicts';
+
+  @override
+  String get draftGeneratedReview =>
+      'Draft generated â€” review the report for unmet requirements';
+
+  @override
+  String get concurrentModification =>
+      'Another admin changed this schedule. Reload the week to get their changes.';
+
+  @override
+  String get generate => 'Generate';
+
+  @override
+  String get copyPrevWeek => 'Copy Prev Week';
+
+  @override
+  String get bulkAssign => 'Bulk Assign';
+
+  @override
+  String get saveDraft => 'Save Draft';
+
+  @override
+  String get draftSaved => 'Draft saved';
+
+  @override
+  String get validate => 'Validate';
+
+  @override
+  String get noConflictsFound => 'No conflicts found';
+
+  @override
+  String conflictCount(String count) {
+    return '$count conflict(s) detected';
+  }
+
+  @override
+  String get unpublish => 'Unpublish';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get newVersion => 'New Version';
+
+  @override
+  String get templates => 'Templates';
+
+  @override
+  String get splitTheShiftAt => 'Split the shift at:';
+
+  @override
+  String get splitTime => 'Split Time';
+
+  @override
+  String get split => 'Split';
+
+  @override
+  String get copyDay => 'Copy Day';
+
+  @override
+  String get copyAllShiftsFrom => 'Copy all shifts from this day to:';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get statusDraft => 'DRAFT';
+
+  @override
+  String get statusPublished => 'PUBLISHED';
+
+  @override
+  String get statusArchived => 'ARCHIVED';
+
+  @override
+  String get statusOverridden => 'OVERRIDDEN';
+
+  @override
+  String get nightShift => 'Night shift';
+
+  @override
+  String get morningShift => 'Morning shift';
+
+  @override
+  String get eveningShift => 'Evening shift';
+
+  @override
+  String get lateShift => 'Late shift';
+
+  @override
+  String get noPublishedWeekYet => 'No published schedule for this week yet.';
+
+  @override
+  String get noShiftsWeek => 'No shifts assigned this week.';
+
+  @override
+  String get colShift => 'Shift';
+
+  @override
+  String get colDate => 'Date';
+
+  @override
+  String get dayMon => 'Monday';
+
+  @override
+  String get dayTue => 'Tuesday';
+
+  @override
+  String get dayWed => 'Wednesday';
+
+  @override
+  String get dayThu => 'Thursday';
+
+  @override
+  String get dayFri => 'Friday';
+
+  @override
+  String get daySat => 'Saturday';
+
+  @override
+  String get daySun => 'Sunday';
+
+  @override
+  String get dayShortMon => 'Mon';
+
+  @override
+  String get dayShortTue => 'Tue';
+
+  @override
+  String get dayShortWed => 'Wed';
+
+  @override
+  String get dayShortThu => 'Thu';
+
+  @override
+  String get dayShortFri => 'Fri';
+
+  @override
+  String get dayShortSat => 'Sat';
+
+  @override
+  String get dayShortSun => 'Sun';
+
+  @override
+  String get leaveTitle => 'Leave & Day Off';
+
+  @override
+  String get newRequest => 'New Request';
+
+  @override
+  String get requestDayOff => 'Request a Day Off';
+
+  @override
+  String get noRequestsYet => 'No requests yet.';
+
+  @override
+  String get vacation => 'Vacation';
+
+  @override
+  String get sickLeave => 'Sick leave';
+
+  @override
+  String get personal => 'Personal';
+
+  @override
+  String get leaveTypeOther => 'Leave';
+
+  @override
+  String get statusPending => 'pending';
+
+  @override
+  String get statusApproved => 'approved';
+
+  @override
+  String get statusRejected => 'rejected';
+
+  @override
+  String get statusCancelled => 'cancelled';
+
+  @override
+  String get requestDayOffTitle => 'Request a Day Off';
+
+  @override
+  String get requestLeaveTitle => 'Request Leave';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get dayOffNote =>
+      'Your requested day will be marked as unavailable until the admin approves.';
+
+  @override
+  String get day => 'Day';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get to => 'To';
+
+  @override
+  String get notesOptional => 'Notes (optional)';
+
+  @override
+  String get leaveRequestsTitle => 'Leave Requests';
+
+  @override
+  String get noLeaveRequests => 'No leave requests.';
+
+  @override
+  String employeeIdLabel(String id) {
+    return 'Employee $id';
+  }
+
+  @override
+  String get noNotes => 'No notes';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get leaveApprovedTitle => 'Leave approved';
+
+  @override
+  String get leaveRejectedTitle => 'Leave rejected';
+
+  @override
+  String leaveApprovedBody(String type, String date) {
+    return 'Your $type request starting $date was approved.';
+  }
+
+  @override
+  String leaveRejectedBody(String type, String date) {
+    return 'Your $type request starting $date was rejected.';
+  }
+
+  @override
+  String get requestSwap => 'Request Swap';
+
+  @override
+  String get noUpcomingShiftsSwap => 'You have no upcoming shifts to swap.';
+
+  @override
+  String get noSwapRequestsYet => 'No swap requests yet.';
+
+  @override
+  String shiftOn(String datetime) {
+    return 'Shift on $datetime';
+  }
+
+  @override
+  String requestedOn(String date) {
+    return 'Requested $date';
+  }
+
+  @override
+  String get requestShiftSwap => 'Request Shift Swap';
+
+  @override
+  String get selectYourShift => 'Select your shift:';
+
+  @override
+  String get reasonColleague => 'Reason / preferred colleague (optional)';
+
+  @override
+  String get swapApprovalNote =>
+      'The swap takes effect only after admin approval.';
+
+  @override
+  String get swapRequestsTitle => 'Swap Requests';
+
+  @override
+  String get noSwapRequests => 'No swap requests.';
+
+  @override
+  String employeeShiftLabel(String id, String datetime) {
+    return 'Employee $id â€¢ shift $datetime';
+  }
+
+  @override
+  String get swapApprovedTitle => 'Swap approved';
+
+  @override
+  String get swapRejectedTitle => 'Swap rejected';
+
+  @override
+  String swapApprovedBody(String date) {
+    return 'Your shift swap for $date was approved.';
+  }
+
+  @override
+  String swapRejectedBody(String date) {
+    return 'Your shift swap for $date was rejected.';
+  }
+
+  @override
+  String get myAvailabilityTitle => 'My Availability';
+
+  @override
+  String get addLabel => 'Add';
+
+  @override
+  String get noAvailabilityEntries =>
+      'No availability entries. Add when you are unavailable or available.';
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get unavailable => 'Unavailable';
+
+  @override
+  String get recurringLabel => '(recurring)';
+
+  @override
+  String get setAvailabilityTitle => 'Set Availability';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get repeatWeeklyOn => 'Repeat weekly on:';
+
+  @override
+  String get myAttendanceTitle => 'My Attendance';
+
+  @override
+  String workingSince(String time) {
+    return 'Working since $time';
+  }
+
+  @override
+  String lateMinutesLabel(String minutes) {
+    return '(${minutes}m late)';
+  }
+
+  @override
+  String plannedEnd(String time) {
+    return 'Planned end $time';
+  }
+
+  @override
+  String get checkOut => 'Check Out';
+
+  @override
+  String get noAttendanceRecords =>
+      'No attendance records.\nRecords are generated automatically from published schedules.';
+
+  @override
+  String lateChip(String minutes) {
+    return 'Late ${minutes}m';
+  }
+
+  @override
+  String earlyLeaveChip(String minutes) {
+    return 'Early leave ${minutes}m';
+  }
+
+  @override
+  String overtimeChip(String minutes) {
+    return 'Overtime +${minutes}m';
+  }
+
+  @override
+  String get checkIn => 'Check In';
+
+  @override
+  String get planned => 'Planned';
+
+  @override
+  String get actual => 'Actual';
+
+  @override
+  String noteLabel(String notes) {
+    return 'Note: $notes';
+  }
+
+  @override
+  String get statusPresent => 'Present';
+
+  @override
+  String get statusLate => 'Late';
+
+  @override
+  String get statusEarlyLeave => 'Early Leave';
+
+  @override
+  String get statusAbsent => 'Absent';
+
+  @override
+  String get statusScheduled => 'Scheduled';
+
+  @override
+  String get summaryEarly => 'Early';
+
+  @override
+  String get attendanceTitle => 'Attendance';
+
+  @override
+  String get syncFromSchedule => 'Sync from published schedule';
+
+  @override
+  String get noRecordsWeek => 'No attendance records this week.';
+
+  @override
+  String get colPlanned => 'Planned';
+
+  @override
+  String get colActual => 'Actual';
+
+  @override
+  String get colEarly => 'Early';
+
+  @override
+  String get markAbsent => 'Mark absent';
+
+  @override
+  String get addNote => 'Add Note';
+
+  @override
+  String get markedAbsentNote => 'Marked absent by admin';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noConflictsDetected => 'No conflicts detected';
+
+  @override
+  String get conflictsDetected => 'Conflicts Detected';
+
+  @override
+  String get overridden => 'Overridden';
+
+  @override
+  String employeeColon(String name) {
+    return 'Employee: $name';
+  }
+
+  @override
+  String areaColon(String name) {
+    return 'Area: $name';
+  }
+
+  @override
+  String get draftGeneratedTitle => 'Draft Generated â€” DRAFT only';
+
+  @override
+  String get couldNotSatisfy => 'Could not be satisfied';
+
+  @override
+  String get noBlockingIssues => 'No blocking issues; review warnings below.';
+
+  @override
+  String missingCount(String count) {
+    return 'missing $count';
+  }
+
+  @override
+  String get warnings => 'Warnings';
+
+  @override
+  String get perEmployeeStats => 'Per-employee statistics';
+
+  @override
+  String get colShifts => 'Shifts';
+
+  @override
+  String get reviewDraft => 'Review Draft';
+
+  @override
+  String get missingLabel => 'Missing';
+
+  @override
+  String get extraLabel => 'Extra';
+
+  @override
+  String get bulkAssignTitle => 'Bulk Assign Employees';
+
+  @override
+  String get selectEmployees => 'Select Employees:';
+
+  @override
+  String get assign => 'Assign';
+
+  @override
+  String get scheduleTemplate => 'Schedule Template';
+
+  @override
+  String get saveTemplate => 'Save Template';
+
+  @override
+  String get applyTemplate => 'Apply Template';
+
+  @override
+  String get applyTemplateQuestion =>
+      'Apply the currently saved template to this week? (Coming from saved templates)';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get editShift => 'Edit Shift';
+
+  @override
+  String get inactiveArea => '(inactive)';
+
+  @override
+  String get overnightNote =>
+      'If End Time is before Start Time, the shift is treated as overnight (next day).';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get currentArea => 'Current area';
+
+  @override
+  String timeRemaining(String time) {
+    return 'Time remaining: $time';
+  }
+
+  @override
+  String get noPublishedShiftNow => 'No published shift right now.';
+
+  @override
+  String get notWorkingNow => 'Not working at this moment.';
+
+  @override
+  String get noUpcomingPublishedShifts => 'No upcoming published shifts';
+
+  @override
+  String get scheduleWillAppear =>
+      'Your schedule will appear here once admin publishes it.';
+
+  @override
+  String nextShiftLabel(String day, String time) {
+    return 'Next: $day â€¢ $time';
+  }
+
+  @override
+  String get workingNow => 'Working now';
+
+  @override
+  String get notStartedYet => 'Not started yet';
+
+  @override
+  String get finishedForToday => 'Finished for today';
+
+  @override
+  String get dayOff => 'Day off';
+
+  @override
+  String get noUpcomingShifts => 'No upcoming shifts';
+
+  @override
+  String hoursShort(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get generateAccount => 'Create login account';
+
+  @override
+  String get generateAccountDesc =>
+      'An email/password sign-in account will be created in Firebase Authentication.';
+
+  @override
+  String get temporaryPassword => 'Temporary password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get generatePassword => 'Generate';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match';
+
+  @override
+  String get passwordMinLength => 'At least 6 characters';
+
+  @override
+  String get passwordNeverStored =>
+      'The password is a Firebase Authentication credential only - it is never stored in Firestore.';
+
+  @override
+  String get colAccount => 'Account';
+
+  @override
+  String get colShiftsWeek => 'Shifts';
+
+  @override
+  String get accountLinked => 'Linked';
+
+  @override
+  String get accountNotLinked => 'No login';
+
+  @override
+  String get viewDetails => 'Details';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String resetPasswordSent(String email) {
+    return 'Password reset email sent to $email';
+  }
+
+  @override
+  String get deleteEmployeeTitle => 'Delete employee?';
+
+  @override
+  String deleteEmployeeBody(String name) {
+    return '$name will be removed permanently, including their login profile. Consider deactivating instead to keep history.';
+  }
+
+  @override
+  String get employeeSaved => 'Employee saved';
+
+  @override
+  String accountCreatedFor(String email) {
+    return 'Login account created for $email';
+  }
+
+  @override
+  String accountReused(String email) {
+    return 'Existing account linked for $email';
+  }
+
+  @override
+  String get authErrEmailInUse => 'This email already has an account.';
+
+  @override
+  String get authErrWeakPassword => 'Password is too weak.';
+
+  @override
+  String get accountUnknownError =>
+      'Could not create the login account. Please try again.';
+
+  @override
+  String shiftsThisWeek(String count) {
+    return '$count this week';
+  }
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get roleLabel => 'Role';
+
+  @override
+  String get roleEmployee => 'Employee';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleAdminHint =>
+      'Admins can create, edit and publish schedules and manage employees.';
+
+  @override
+  String get roleNeedsAccount => 'Link a login account to assign a role.';
+
+  @override
+  String get builderTitle => 'Smart Schedule Builder';
+
+  @override
+  String get smartBuilderNav => 'Builder';
+
+  @override
+  String get employeePool => 'Employees';
+
+  @override
+  String get autoFill => 'Auto Fill';
+
+  @override
+  String get autoFillDone =>
+      'Auto Fill created a DRAFT — review it before publishing.';
+
+  @override
+  String get suggestEmployees => 'Suggested employees for this slot';
+
+  @override
+  String get noSuggestions => 'No eligible employees for this slot.';
+
+  @override
+  String get chooseTemplate => 'Choose a saved template';
+
+  @override
+  String get noSavedTemplates =>
+      'No saved templates yet. Save one from the menu.';
+
+  @override
+  String requiredAssignedLabel(String required, String assigned) {
+    return 'Req $required / Asg $assigned';
+  }
+
+  @override
+  String get templateSaved => 'Template saved';
+
+  @override
+  String get filterAllStatuses => 'All statuses';
+
+  @override
+  String get filterByArea => 'All areas';
+
+  @override
+  String get employeeDetailsTitle => 'Employee Details';
+
+  @override
+  String get sectionProfile => 'Profile';
+
+  @override
+  String get sectionPermissions => 'Work Permissions';
+
+  @override
+  String get sectionStats => 'Schedule Statistics';
+
+  @override
+  String get allowedLabel => 'Allowed';
+
+  @override
+  String get notAllowedLabel => 'Not Allowed';
+
+  @override
+  String get hoursThisWeek => 'Hours this week';
+
+  @override
+  String get hoursThisMonth => 'Hours this month';
+
+  @override
+  String get totalShifts => 'Total shifts';
+
+  @override
+  String get nightShiftsCount => 'Night shifts';
+
+  @override
+  String get weekendShiftsCount => 'Weekend shifts';
+
+  @override
+  String get upcomingShifts => 'Upcoming shifts';
+
+  @override
+  String get accountStatusLabel => 'Account status';
+
+  @override
+  String get myProfile => 'My Profile';
+
+  @override
+  String get sectionAccountInfo => 'Account Information';
+
+  @override
+  String get permissionsNote =>
+      'Work permissions are managed by the administrator.';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String get areaNotAllowedSuffix => 'not allowed for this employee';
+
+  @override
+  String areaNotAllowedWarning(String name) {
+    return '$name is not in this employee\'s allowed areas. The conflict detector will flag it and you can override explicitly.';
+  }
+
+  @override
+  String get leaveRequested => 'Leave requested';
+
+  @override
+  String alreadyAssigned(String shift, String area) {
+    return 'Already assigned to $shift — $area';
+  }
+
+  @override
+  String get selectEmployee => 'Select employee...';
+
+  @override
+  String get removeEmployee => 'Remove';
+
+  @override
+  String get suitableEmployees => 'Suitable employees';
+
+  @override
+  String get unsuitableEmployees => 'Unsuitable employees';
+
+  @override
+  String get reasonOverloaded => 'Overloaded';
+
+  @override
+  String get reasonNotAllowed => 'Not allowed in area';
+
+  @override
+  String get reasonConflict => 'Shift conflict';
+
+  @override
+  String get reasonLeave => 'On leave';
+
+  @override
+  String get reasonUnavailable => 'Unavailable';
+
+  @override
+  String get weeklyHours => 'Weekly hours';
+
+  @override
+  String get allowedInArea => 'Allowed in area';
+
+  @override
+  String get notAllowedInArea => 'Not allowed in area';
+
+  @override
+  String get availabilityStatus => 'Availability';
+
+  @override
+  String get leaveStatus => 'Leave status';
+
+  @override
+  String get preferredAreas => 'Preferred areas (priority order)';
+
+  @override
+  String get preferredAreasHint =>
+      'Drag to reorder. The scheduler assigns the highest listed area first when the employee is eligible and the slot would not leave another area understaffed.';
+
+  @override
+  String get preferredAreasEmpty =>
+      'No preference order yet — the scheduler treats all allowed areas equally.';
+
+  @override
+  String get addPreferredArea => 'Add area to preference list';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get cannotRemoveOwnAdminRole =>
+      'You cannot remove your own admin role.';
+
+  @override
+  String get firebaseOfflineBanner =>
+      'Firebase is not configured. Running in offline mode.';
+
+  @override
+  String get navHelp => 'Help & guide';
+
+  @override
+  String get groupOverview => 'Overview';
+
+  @override
+  String get groupScheduling => 'Scheduling';
+
+  @override
+  String get groupTeam => 'Team';
+
+  @override
+  String get groupRequests => 'Requests';
+
+  @override
+  String get groupSetup => 'Setup';
+
+  @override
+  String get groupMySchedule => 'My work';
+
+  @override
+  String get groupMyRequests => 'My requests';
+
+  @override
+  String get groupMyAccount => 'My account';
+
+  @override
+  String get boardTabDay => 'Day';
+
+  @override
+  String get boardTabWeek => 'Week';
+
+  @override
+  String get boardThisWeek => 'This week';
+
+  @override
+  String get boardAddPerson => 'Add person';
+
+  @override
+  String get boardNobodyYet => 'Nobody is scheduled in this area on this day.';
+
+  @override
+  String get boardCoverageNone => 'No staffing need';
+
+  @override
+  String get boardCoverageOk => 'Covered';
+
+  @override
+  String boardCoverageMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Needs $count more',
+      one: 'Needs 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardCoverageExtra(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count extra',
+      one: '1 extra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMoreActions => 'More';
+
+  @override
+  String get boardAreaView => 'Area & shift view';
+
+  @override
+  String get boardSetupMissingTitle => 'Finish the setup first';
+
+  @override
+  String get boardSetupMissingBody =>
+      'A schedule needs areas, shift templates, staffing needs and employees.';
+
+  @override
+  String get boardSetupAction => 'Open the checklist';
+
+  @override
+  String get boardEmptyTitle => 'This week is empty';
+
+  @override
+  String get boardEmptyBody =>
+      'Press \"Auto-generate\" and the system fills the week from your staffing needs.';
+
+  @override
+  String boardIssuesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alerts to review',
+      one: '1 alert to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardIssuesBody =>
+      'Open the alerts list below and fix the red ones first, then save.';
+
+  @override
+  String get boardReadyTitle => 'Looks good';
+
+  @override
+  String get boardReadyBody =>
+      'No alerts. Save the draft, then publish it so employees can see it.';
+
+  @override
+  String get boardPublishedTitle => 'Published';
+
+  @override
+  String get boardPublishedBody =>
+      'Employees can see this week. Unpublish to edit freely.';
+
+  @override
+  String get boardWeekHint => 'Tap any cell to open that day.';
+
+  @override
+  String get boardShiftDeleted => 'Shift deleted';
+
+  @override
+  String get boardUndo => 'Undo';
+
+  @override
+  String boardHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get boardDayEmpty => 'empty';
+
+  @override
+  String get boardDayOk => 'covered';
+
+  @override
+  String get boardDayShort => 'short of staff';
+
+  @override
+  String get boardDayIssues => 'has alerts';
+
+  @override
+  String get boardGenerateConfirmTitle => 'Replace the current draft?';
+
+  @override
+  String get boardGenerateConfirmBody =>
+      'Auto-generate rebuilds this week. Nothing is saved until you press Save.';
+
+  @override
+  String get boardUnsavedBar => 'You have unsaved changes';
+
+  @override
+  String get boardAlertsSection => 'Alerts';
+
+  @override
+  String get boardNoShiftDay => 'No shifts on this day yet.';
+
+  @override
+  String get checklistTitle => 'Get started';
+
+  @override
+  String get checklistSubtitle =>
+      'Do these steps in order. The highlighted one is next.';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get ckAreas => 'Add reception areas';
+
+  @override
+  String get ckAreasHint => 'Where people work, e.g. the Emergency window.';
+
+  @override
+  String get ckShifts => 'Define shift templates';
+
+  @override
+  String get ckShiftsHint => 'Work blocks like Morning 08:00–16:00.';
+
+  @override
+  String get ckStaffing => 'Set staffing needs';
+
+  @override
+  String get ckStaffingHint =>
+      'How many people each area needs, per shift and day.';
+
+  @override
+  String get ckEmployees => 'Add employees';
+
+  @override
+  String get ckEmployeesHint =>
+      'Everyone who will be scheduled; each gets a login.';
+
+  @override
+  String get ckGenerate => 'Build this week\'s schedule';
+
+  @override
+  String get ckGenerateHint => 'Press Auto-generate, then review.';
+
+  @override
+  String get ckPublish => 'Publish the schedule';
+
+  @override
+  String get ckPublishHint => 'So employees can see their shifts.';
+
+  @override
+  String get ckOpen => 'Open';
+
+  @override
+  String get attnTitle => 'Needs your attention';
+
+  @override
+  String get attnAllGood => 'Nothing needs your attention right now.';
+
+  @override
+  String get attnReview => 'Review';
+
+  @override
+  String attnPendingLeaves(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leave requests are waiting',
+      one: '1 leave request is waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attnPendingSwaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count swap requests are waiting',
+      one: '1 swap request is waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attnScheduleErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors in this week\'s schedule',
+      one: '1 error in this week\'s schedule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attnShortToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count areas are short of staff today',
+      one: '1 area is short of staff today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreNumbers => 'More numbers';
+
+  @override
+  String get loginHelp => 'No account yet? Your manager creates it for you.';
+
+  @override
+  String get emptyAttendanceHint =>
+      'Records appear when employees check in to published shifts.';
+
+  @override
+  String get emptyEmployeesHint =>
+      'Press \"Add employee\" to create the first one.';
+
+  @override
+  String get emptyLeavesHint =>
+      'Leave requests from employees will appear here.';
+
+  @override
+  String get emptyMyLeavesHint =>
+      'Press \"Request leave\" to ask for time off.';
+
+  @override
+  String get emptyRequirementsHint =>
+      'Tell the system how many people each area needs. Auto-generate relies on it.';
+
+  @override
+  String get emptySwapsHint => 'Swap requests from employees will appear here.';
+
+  @override
+  String get emptyMySwapsHint =>
+      'Press \"Request swap\" to trade a shift with a colleague.';
+}

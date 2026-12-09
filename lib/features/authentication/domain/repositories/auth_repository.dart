@@ -45,10 +45,6 @@ class AuthRepositoryImpl implements AuthRepository {
 
       final userDoc = await remoteDataSource.getUserById(uid);
       await remoteDataSource.updateUserLastLogin(uid);
-      // Link auth account -> employee record (by email) so employee-scoped
-      // features resolve the correct employeeId.
-      await remoteDataSource.linkEmployeeRecord(uid, userCredential.user!.email);
-
       return userDoc.toDomain();
     } on FirebaseAuthException catch (e) {
       throw AppException(_friendlyAuthError(e));
@@ -120,9 +116,4 @@ class AuthRepositoryImpl implements AuthRepository {
       isActive: true,
     );
   }
-}
-
-class AuthException implements Exception {
-  final String message;
-  AuthException(this.message);
 }

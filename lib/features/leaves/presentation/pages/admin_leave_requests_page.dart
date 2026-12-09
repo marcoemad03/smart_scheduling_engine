@@ -1,5 +1,8 @@
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/features/employees/data/employees_repository.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/features/leaves/data/leaves_repository.dart';
@@ -12,6 +15,7 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(adminLeavesViewModelProvider);
+    final names = ref.watch(employeeNamesProvider);
     final notifier = ref.read(adminLeavesViewModelProvider.notifier);
     final notifications = ref.watch(notificationRepositoryProvider);
     final l10n = AppLocalizations.of(context)!;
@@ -29,13 +33,16 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.leaveRequestsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.leaveRequestsTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
         data: (list) {
           if (list.isEmpty) {
-            return Center(child: Text(l10n.noLeaveRequests));
+            return EmptyState(icon: Icons.event_available_outlined, title: l10n.noLeaveRequests, message: l10n.emptyLeavesHint);
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
@@ -47,7 +54,7 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   leading: const Icon(Icons.event_busy_outlined),
-                  title: Text('${l10n.employeeIdLabel(r.employeeId.substring(0, 8))} • '
+                  title: Text('${l10n.employeeIdLabel(employeeLabel(names, r.employeeId))} • '
                       '${DateFormat('MMM d').format(r.startDateTime)} → ${DateFormat('MMM d').format(r.endDateTime)}'),
                   subtitle: Text('${typeNames[r.type] ?? r.type.name} • ${r.notes.isEmpty ? l10n.noNotes : r.notes}'),
                   trailing: pending

@@ -1,7 +1,9 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
@@ -17,17 +19,23 @@ class AvailabilityPage extends ConsumerStatefulWidget {
 
 class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
   Stream<List<AvailabilityBlock>>? _myBlocks;
+  String _blocksFor = '';
 
-  @override
-  void initState() {
-    super.initState();
-    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-    _myBlocks = ref
-        .read(firebaseFirestoreProvider)
-        .collection('availability')
-        .where('employeeId', isEqualTo: uid)
-        .snapshots()
-        .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
+  /// (Re)creates the stream when the resolved employee id changes.
+  Stream<List<AvailabilityBlock>> _blocksStream(String employeeId) {
+    if (_myBlocks == null || _blocksFor != employeeId) {
+      _blocksFor = employeeId;
+      _myBlocks = employeeId.isEmpty
+          ? Stream.value(const <AvailabilityBlock>[])
+          : ref
+              .read(firebaseFirestoreProvider)
+              .collection('availability')
+              .where('employeeId', isEqualTo: employeeId)
+              .snapshots()
+              .map((s) =>
+                  s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
+    }
+    return _myBlocks!;
   }
 
   AvailabilityBlock _fromDoc(String id, Map<String, dynamic> d) {
@@ -51,10 +59,11 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
     bool recurring = false,
     List<int> recurrenceDays = const [],
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final employeeId = ref.read(currentEmployeeIdProvider);
+    if (employeeId.isEmpty) return;
     await ref.read(firebaseFirestoreProvider).collection('availability').add({
       'availabilityId': const Uuid().v4(),
-      'employeeId': uid,
+      'employeeId': employeeId,
       'startDateTime': Timestamp.fromDate(start),
       'endDateTime': Timestamp.fromDate(end),
       'isAvailable': isAvailable,
@@ -76,14 +85,17 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myAvailabilityTitle)),
+      appBar: AppBar(
+        title: Text(l10n.myAvailabilityTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(l10n.addLabel),
         onPressed: () => _showDialog(context, defaultAvailable: true),
       ),
       body: StreamBuilder<List<AvailabilityBlock>>(
-        stream: _myBlocks,
+        stream: _blocksStream(ref.watch(currentEmployeeIdProvider)),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(child: Text(l10n.errorPrefix('${snapshot.error}')));

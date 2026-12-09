@@ -1,8 +1,9 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
@@ -33,7 +34,7 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
 
   void _watch() {
     ref.read(myAttendanceProvider.notifier).watch(
-          employeeId: FirebaseAuth.instance.currentUser?.uid ?? '',
+          employeeId: ref.read(currentEmployeeIdProvider),
           from: _weekStart.subtract(const Duration(days: 1)),
           to: _weekStart.add(const Duration(days: 8)),
         );
@@ -52,6 +53,8 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Re-subscribe once the signed-in employee's id is resolved/changes.
+    ref.listen<String>(currentEmployeeIdProvider, (_, __) => _watch());
     final async = ref.watch(myAttendanceProvider);
     final vm = ref.read(myAttendanceProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
@@ -61,6 +64,7 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
         title: Text(
             '${l10n.myAttendanceTitle} • ${DateFormat('MMM d').format(_weekStart)} - ${DateFormat('MMM d').format(_weekStart.add(const Duration(days: 6)))}'),
         actions: [
+          const PageHelpButton(),
           IconButton(
               icon: Icon(DirectionalIcons.chevronBackward(context)),
               onPressed: () => _changeWeek(-1)),

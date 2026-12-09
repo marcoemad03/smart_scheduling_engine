@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
@@ -24,6 +26,7 @@ class BulkAssignDialog extends ConsumerStatefulWidget {
 class _BulkAssignDialogState extends ConsumerState<BulkAssignDialog> {
   final Set<String> selectedEmployeeIds = {};
   String? areaId;
+  late DateTime selectedDate = widget.date;
   TimeOfDay startTime = const TimeOfDay(hour: 8, minute: 0);
   TimeOfDay endTime = const TimeOfDay(hour: 16, minute: 0);
 
@@ -45,6 +48,24 @@ class _BulkAssignDialogState extends ConsumerState<BulkAssignDialog> {
                         value: a.areaId, child: Text(a.name)))
                   .toList(),
               onChanged: (v) => setState(() => areaId = v),
+            ),
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: () async {
+                final weekStart = DateTime(widget.date.year, widget.date.month,
+                    widget.date.day - (widget.date.weekday - 1));
+                final d = await showDatePicker(
+                  context: context,
+                  initialDate: selectedDate,
+                  firstDate: weekStart,
+                  lastDate: weekStart.add(const Duration(days: 6)),
+                );
+                if (d != null) setState(() => selectedDate = d);
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(labelText: l10n.colDate),
+                child: Text(DateFormat('EEE, MMM d').format(selectedDate)),
+              ),
             ),
             const SizedBox(height: 8),
             Row(
@@ -122,7 +143,7 @@ class _BulkAssignDialogState extends ConsumerState<BulkAssignDialog> {
             ref.read(schedulerViewModelProvider.notifier).bulkAssign(
                   employeeIds: selectedEmployeeIds.toList(),
                   areaId: areaId!,
-                  date: widget.date,
+                  date: selectedDate,
                   startTime: startTime,
                   endTime: endTime,
                 );
@@ -152,6 +173,24 @@ class TemplateDialog extends ConsumerStatefulWidget {
 class _TemplateDialogState extends ConsumerState<TemplateDialog> {
   final TextEditingController nameController = TextEditingController();
   bool saveMode = true;
+  List<WeeklySchedule>? _templates;
+  WeeklySchedule? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(scheduleRepositoryProvider).getScheduleTemplates().then((t) {
+      if (mounted) setState(() => _templates = t);
+    }).catchError((_) {
+      if (mounted) setState(() => _templates = const []);
+    });
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -178,8 +217,33 @@ class _TemplateDialogState extends ConsumerState<TemplateDialog> {
                 decoration:
                     InputDecoration(labelText: l10n.templateName),
               )
-            else
+            else if (_templates == null)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: CircularProgressIndicator(),
+              )
+            else if (_templates!.isEmpty)
+              Text(l10n.noSavedTemplates)
+            else ...[
               Text(l10n.applyTemplateQuestion),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 200,
+                child: ListView(
+                  children: [
+                    for (final t in _templates!)
+                      RadioListTile<WeeklySchedule>(
+                        dense: true,
+                        value: t,
+                        groupValue: _selected,
+                        title: Text(
+                            '${DateFormat('MMM d, yyyy').format(t.weekStartDate)} • ${t.assignments.length}'),
+                        onChanged: (v) => setState(() => _selected = v),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -195,6 +259,12 @@ class _TemplateDialogState extends ConsumerState<TemplateDialog> {
               ref
                   .read(schedulerViewModelProvider.notifier)
                   .saveAsTemplate(nameController.text);
+            } else {
+              final picked = _selected;
+              if (picked == null) return;
+              ref
+                  .read(schedulerViewModelProvider.notifier)
+                  .applyTemplate(picked);
             }
             Navigator.of(context).pop();
           },

@@ -1,0 +1,1892 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'مجدول الاستقبال';
+
+  @override
+  String get startingApp => 'جارٍ تشغيل مجدول الاستقبال…';
+
+  @override
+  String get firebaseInitFailed => 'فشل في تهيئة Firebase';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get submit => 'إرسال';
+
+  @override
+  String get yes => 'نعم';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String get required => 'مطلوب';
+
+  @override
+  String errorPrefix(String error) {
+    return 'خطأ: $error';
+  }
+
+  @override
+  String operationFailed(String error) {
+    return 'فشلت العملية: $error';
+  }
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get loginToContinue => 'سجّل الدخول للمتابعة';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get emailRequired => 'البريد الإلكتروني مطلوب';
+
+  @override
+  String get passwordRequired => 'كلمة المرور مطلوبة';
+
+  @override
+  String get invalidEmail => 'بريد إلكتروني غير صالح';
+
+  @override
+  String get passwordTooShort => 'كلمة المرور قصيرة جداً';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get logoutConfirm => 'هل أنت متأكد أنك تريد تسجيل الخروج؟';
+
+  @override
+  String get authWrongEmailOrPassword =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة. حاول مرة أخرى.';
+
+  @override
+  String get authInvalidEmail => 'عنوان البريد الإلكتروني غير صالح.';
+
+  @override
+  String get authAccountDisabled => 'تم تعطيل هذا الحساب.';
+
+  @override
+  String get authTooManyAttempts =>
+      'محاولات كثيرة جداً. انتظر قليلاً ثم حاول مرة أخرى.';
+
+  @override
+  String get authNetworkError =>
+      'خطأ في الشبكة. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get authEmailSigninDisabled =>
+      'تسجيل الدخول بالبريد الإلكتروني غير مُفعّل في مشروع Firebase هذا.';
+
+  @override
+  String get authSigninFailedGeneric =>
+      'فشل تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور ثم حاول مرة أخرى.';
+
+  @override
+  String authSigninFailedCode(String code) {
+    return 'فشل تسجيل الدخول ($code).';
+  }
+
+  @override
+  String authFailed(String error) {
+    return 'فشلت المصادقة: $error';
+  }
+
+  @override
+  String get navDashboard => 'الرئيسية';
+
+  @override
+  String get navEmployees => 'الموظفون';
+
+  @override
+  String get navAreas => 'المناطق';
+
+  @override
+  String get navShifts => 'الورديات';
+
+  @override
+  String get navStaffing => 'احتياجات الموظفين';
+
+  @override
+  String get navSchedules => 'الجداول';
+
+  @override
+  String get navAiAssistant => 'المساعد الذكي';
+
+  @override
+  String get navLeaves => 'الإجازات';
+
+  @override
+  String get navSwaps => 'تبديل الورديات';
+
+  @override
+  String get navAttendance => 'الحضور';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get navMySchedule => 'جدولي';
+
+  @override
+  String get navAvailability => 'التوفر';
+
+  @override
+  String get navNotifications => 'الإشعارات';
+
+  @override
+  String get adminDashboardTitle => 'لوحة تحكم المسؤول';
+
+  @override
+  String get keyMetrics => 'المؤشرات الرئيسية';
+
+  @override
+  String get quickActions => 'إجراءات سريعة';
+
+  @override
+  String get activeEmployees => 'الموظفون النشطون';
+
+  @override
+  String get scheduledToday => 'المجدولون اليوم';
+
+  @override
+  String get requiredToday => 'المطلوب اليوم';
+
+  @override
+  String get coverage => 'نسبة التغطية';
+
+  @override
+  String get understaffedAreas => 'مناطق ناقصة الموظفين';
+
+  @override
+  String get overstaffedAreas => 'مناطق فائضة الموظفين';
+
+  @override
+  String get scheduleConflicts => 'تعارضات الجدول';
+
+  @override
+  String get pendingRequests => 'طلبات معلقة';
+
+  @override
+  String get totalWeeklyHours => 'إجمالي الساعات الأسبوعية';
+
+  @override
+  String get overtime => 'الساعات الإضافية';
+
+  @override
+  String get lateToday => 'تأخير اليوم';
+
+  @override
+  String get absences => 'الغيابات';
+
+  @override
+  String todaysCoverage(String date) {
+    return 'تغطية اليوم — $date';
+  }
+
+  @override
+  String get noRequirementsToday => 'لا توجد احتياجات موظفين محددة لليوم.';
+
+  @override
+  String get colArea => 'المنطقة';
+
+  @override
+  String get colRequired => 'المطلوب';
+
+  @override
+  String get colScheduled => 'المجدول';
+
+  @override
+  String get colStatus => 'الحالة';
+
+  @override
+  String get statusCovered => 'مغطاة';
+
+  @override
+  String get statusOverstaffed => 'فائضة';
+
+  @override
+  String get statusUnderstaffed => 'ناقصة';
+
+  @override
+  String weeklyWorkload(String date) {
+    return 'حجم العمل الأسبوعي ($date)';
+  }
+
+  @override
+  String teamAverage(String hours) {
+    return 'متوسط الفريق: $hours س';
+  }
+
+  @override
+  String get redRowsNote =>
+      'الصفوف الحمراء بها حمل أعلى بكثير من متوسط الفريق (أكثر من 30% فوق المتوسط) أو ساعات إضافية أو حمل متواصل مفرط.';
+
+  @override
+  String get noScheduleDataWeek => 'لا توجد بيانات جدول لهذا الأسبوع.';
+
+  @override
+  String get colHours => 'ساعات';
+
+  @override
+  String get colDays => 'أيام';
+
+  @override
+  String get colNights => 'ليالٍ';
+
+  @override
+  String get colWeekend => 'عطلة';
+
+  @override
+  String get colLong => 'طويلة';
+
+  @override
+  String get colOvertime => 'إضافي';
+
+  @override
+  String get myDashboardTitle => 'لوحتي';
+
+  @override
+  String get welcomeBack => 'مرحباً بعودتك!';
+
+  @override
+  String get noPublishedWeek => 'لم يتم نشر جدول لهذا الأسبوع بعد.';
+
+  @override
+  String get mySchedule => 'جدولي';
+
+  @override
+  String get setAvailability => 'تحديد التوفر';
+
+  @override
+  String get leaveDayOff => 'إجازة / يوم راحة';
+
+  @override
+  String get swapShift => 'تبديل وردية';
+
+  @override
+  String get myAttendance => 'حضوري';
+
+  @override
+  String get employeesTitle => 'الموظفون';
+
+  @override
+  String get searchEmployeesHint => 'ابحث عن الموظفين...';
+
+  @override
+  String get hideInactive => 'إخفاء غير النشطين';
+
+  @override
+  String get showInactive => 'إظهار غير النشطين';
+
+  @override
+  String get addEmployee => 'إضافة موظف';
+
+  @override
+  String get noEmployeesFound => 'لا يوجد موظفون';
+
+  @override
+  String get colCode => 'الكود';
+
+  @override
+  String get colName => 'الاسم';
+
+  @override
+  String get colEmail => 'البريد الإلكتروني';
+
+  @override
+  String get colMaxHours => 'أقصى ساعات';
+
+  @override
+  String get colAllowedAreas => 'المناطق المسموحة';
+
+  @override
+  String get colActions => 'إجراءات';
+
+  @override
+  String get allAreas => 'كل المناطق';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get inactive => 'غير نشط';
+
+  @override
+  String get deactivate => 'إيقاف';
+
+  @override
+  String get activate => 'تنشيط';
+
+  @override
+  String get editEmployee => 'تعديل الموظف';
+
+  @override
+  String get firstName => 'الاسم الأول *';
+
+  @override
+  String get lastName => 'اسم العائلة *';
+
+  @override
+  String get employeeCode => 'كود الموظف';
+
+  @override
+  String get phone => 'الهاتف';
+
+  @override
+  String get maxWeeklyHours => 'أقصى ساعات أسبوعية';
+
+  @override
+  String get hireDate => 'تاريخ التعيين';
+
+  @override
+  String get allowedAreas => 'المناطق المسموحة';
+
+  @override
+  String get allowedAreasHint => 'اتركها جميعاً بدون تحديد للسماح بكل المناطق.';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String get shiftTemplatesTitle => 'قوالب الورديات';
+
+  @override
+  String get noTemplatesYet =>
+      'لا توجد قوالب ورديات بعد.\nالقوالب اختصارات — الجداول تخزن دائماً أوقات البداية والنهاية الفعلية.';
+
+  @override
+  String get colStart => 'البداية';
+
+  @override
+  String get colEnd => 'النهاية';
+
+  @override
+  String get colDuration => 'المدة';
+
+  @override
+  String get colOvernight => 'ليلية';
+
+  @override
+  String get colActive => 'نشط';
+
+  @override
+  String get plusOneDay => '(+يوم)';
+
+  @override
+  String get deleteTemplateTitle => 'حذف القالب؟';
+
+  @override
+  String deleteTemplateBody(String name) {
+    return 'سيتم إزالة \"$name\". الجداول الحالية لن تتأثر.';
+  }
+
+  @override
+  String get addShiftTemplate => 'إضافة قالب وردية';
+
+  @override
+  String get editShiftTemplate => 'تعديل قالب الوردية';
+
+  @override
+  String get templateName => 'اسم القالب *';
+
+  @override
+  String get startTime => 'وقت البداية';
+
+  @override
+  String get endTime => 'وقت النهاية';
+
+  @override
+  String get durationHours => 'المدة (ساعات)';
+
+  @override
+  String endsAt(String time) {
+    return 'تنتهي في $time';
+  }
+
+  @override
+  String get nextDay => '(اليوم التالي)';
+
+  @override
+  String get overnightShift => 'وردية ليلية';
+
+  @override
+  String get color => 'اللون';
+
+  @override
+  String get staffingTitle => 'احتياجات الموظفين';
+
+  @override
+  String get addRequirement => 'إضافة احتياج';
+
+  @override
+  String get noRequirements =>
+      'لا توجد احتياجات محددة. أضف احتياجات التغطية لكل منطقة ويوم ونطاق زمني.';
+
+  @override
+  String get colDay => 'اليوم';
+
+  @override
+  String get colTimeWindow => 'النطاق الزمني';
+
+  @override
+  String get duplicate => 'نسخ';
+
+  @override
+  String get deleteRequirementTitle => 'حذف الاحتياج؟';
+
+  @override
+  String get deleteRequirementBody => 'سيتم إزالة احتياج الموظفين هذا.';
+
+  @override
+  String get editRequirement => 'تعديل الاحتياج';
+
+  @override
+  String get dayOfWeek => 'يوم الأسبوع';
+
+  @override
+  String get windowStart => 'بداية النطاق';
+
+  @override
+  String get windowEnd => 'نهاية النطاق';
+
+  @override
+  String get midnightNote =>
+      'إذا كانت النهاية قبل البداية أو مساوية لها، يمتد النطاق عبر منتصف الليل (مثال: 22:00 → 06:00).';
+
+  @override
+  String get requiredEmployees => 'عدد الموظفين المطلوب';
+
+  @override
+  String requiredCountLabel(String count) {
+    return 'المطلوب: $count';
+  }
+
+  @override
+  String get aiAssistantTitle => 'المساعد الذكي للجدولة';
+
+  @override
+  String get suggestion1 => 'اجعل أحمد في إجازة يوم الثلاثاء.';
+
+  @override
+  String get suggestion2 => 'انقل محمد إلى العيادات يوم الأربعاء.';
+
+  @override
+  String get suggestion3 =>
+      'أحتاج موظفين إضافيين من 8 صباحاً إلى 3 عصراً يوم الجمعة.';
+
+  @override
+  String get suggestion4 => 'لا تعيين مينا في الورديات الليلية هذا الأسبوع.';
+
+  @override
+  String get suggestion5 => 'أنشئ أفضل جدول لهذا الأسبوع.';
+
+  @override
+  String get assistantHint => 'مثال: اجعل أحمد في إجازة يوم الثلاثاء';
+
+  @override
+  String get assistantEmptyState =>
+      'اطلب مني تعديل الجدول.\nكل تعديل يتم التحقق منه ولا يُطبق إلا بعد موافقتك.';
+
+  @override
+  String get loadWeekFirst => 'حمّل أسبوعاً في الجدول أولاً.';
+
+  @override
+  String get iUnderstood => 'فهمت:';
+
+  @override
+  String get validationLabel => 'التحقق';
+
+  @override
+  String get noBlockingConflicts => 'لا توجد تعارضات مانعة';
+
+  @override
+  String issuesFound(String count) {
+    return '$count مشكلة/مشاكل';
+  }
+
+  @override
+  String coveragePercent(String percent) {
+    return 'التغطية $percent%';
+  }
+
+  @override
+  String get preview => 'معاينة';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get discardedMsg => 'تم التجاهل — لم يتم تطبيق أي تغييرات.';
+
+  @override
+  String get proposedChanges => 'التغييرات المقترحة';
+
+  @override
+  String get coverageAfterChange => 'التغطية بعد التغيير';
+
+  @override
+  String get valid => 'صالح';
+
+  @override
+  String get needsReview => 'يحتاج مراجعة';
+
+  @override
+  String addedCount(String count) {
+    return 'مضاف ($count)';
+  }
+
+  @override
+  String removedCount(String count) {
+    return 'محذوف ($count)';
+  }
+
+  @override
+  String modifiedCount(String count) {
+    return 'معدّل ($count)';
+  }
+
+  @override
+  String get validationFindings => 'نتائج التحقق';
+
+  @override
+  String get noConflicts => 'لا توجد تعارضات.';
+
+  @override
+  String get approveApplyDraft => 'موافقة وتطبيق كمسودة';
+
+  @override
+  String get appliedToDraft =>
+      'تم تطبيق التغييرات على المسودة. راجعها في الجدول واحفظ/انشر عندما تكون جاهزاً.';
+
+  @override
+  String get areasTitle => 'إدارة المناطق';
+
+  @override
+  String get noAreasYet => 'لا توجد مناطق محددة بعد';
+
+  @override
+  String get addFirstArea => 'أضف أول منطقة استقبال';
+
+  @override
+  String get noDescription => 'لا يوجد وصف';
+
+  @override
+  String get addArea => 'إضافة منطقة';
+
+  @override
+  String get editArea => 'تعديل المنطقة';
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get iconOptional => 'الأيقونة (اختياري)';
+
+  @override
+  String get deleteAreaTitle => 'حذف المنطقة';
+
+  @override
+  String deleteAreaConfirm(String name) {
+    return 'هل أنت متأكد أنك تريد حذف \"$name\"؟';
+  }
+
+  @override
+  String get schedulingRulesTitle => 'قواعد الجدولة';
+
+  @override
+  String get settingsSaved => 'تم حفظ الإعدادات';
+
+  @override
+  String get sectionHoursLimits => 'الساعات والحدود';
+
+  @override
+  String get maxWeeklyHoursDefault => 'أقصى ساعات أسبوعية (افتراضي)';
+
+  @override
+  String get maxOvertimePerWeek => 'أقصى ساعات إضافية أسبوعياً';
+
+  @override
+  String get minRestHours => 'أقل ساعات راحة بين الورديات';
+
+  @override
+  String get maxConsecutiveDays => 'أقصى أيام عمل متتالية';
+
+  @override
+  String get sectionPractices => 'ممارسات الجدولة المسموحة';
+
+  @override
+  String get allowOverride => 'السماح بالتجاوز';
+
+  @override
+  String get allowOverrideDesc =>
+      'يجوز للمسؤول الاحتفاظ بتعيينات تخالف التحذيرات';
+
+  @override
+  String get allowLongShifts => 'السماح بالورديات الطويلة (≥ 12 ساعة)';
+
+  @override
+  String get allowSplitShifts => 'السماح بالورديات المجزأة';
+
+  @override
+  String get allowCustomSchedules => 'السماح بالجداول المخصصة';
+
+  @override
+  String get allowCustomSchedulesDesc =>
+      'أوقات بداية/نهاية مخصصة خارج قوالب الورديات';
+
+  @override
+  String get sectionGeneral => 'عام';
+
+  @override
+  String get workingHoursStart => 'بداية ساعات العمل';
+
+  @override
+  String get workingHoursEnd => 'نهاية ساعات العمل';
+
+  @override
+  String get timezone => 'المنطقة الزمنية';
+
+  @override
+  String get weekStartsOn => 'يبدأ الأسبوع في';
+
+  @override
+  String get monday => 'الاثنين';
+
+  @override
+  String get sunday => 'الأحد';
+
+  @override
+  String get enableAttendanceTracking => 'تفعيل تتبع الحضور';
+
+  @override
+  String get languageSection => 'اللغة';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get weeklyScheduleTitle => 'الجدول الأسبوعي';
+
+  @override
+  String get addShift => 'إضافة وردية';
+
+  @override
+  String get unsavedChanges => 'تغييرات غير محفوظة';
+
+  @override
+  String get employee => 'الموظف';
+
+  @override
+  String get copyDayTooltip => 'انسخ هذا اليوم إلى يوم آخر';
+
+  @override
+  String get longShift => 'وردية طويلة';
+
+  @override
+  String get splitShift => 'تقسيم الوردية';
+
+  @override
+  String get draftGeneratedValid => 'تم إنشاء المسودة — تم التحقق بدون تعارضات';
+
+  @override
+  String get draftGeneratedReview =>
+      'تم إنشاء المسودة — راجع التقرير للمتطلبات غير المستوفاة';
+
+  @override
+  String get concurrentModification =>
+      'مسؤول آخر عدّل هذا الجدول. أعد تحميل الأسبوع للحصول على تغييراته.';
+
+  @override
+  String get generate => 'إنشاء';
+
+  @override
+  String get copyPrevWeek => 'نسخ الأسبوع السابق';
+
+  @override
+  String get bulkAssign => 'تعيين جماعي';
+
+  @override
+  String get saveDraft => 'حفظ المسودة';
+
+  @override
+  String get draftSaved => 'تم حفظ المسودة';
+
+  @override
+  String get validate => 'تحقق';
+
+  @override
+  String get noConflictsFound => 'لا توجد تعارضات';
+
+  @override
+  String conflictCount(String count) {
+    return 'تم اكتشاف $count تعارض/تعارضات';
+  }
+
+  @override
+  String get unpublish => 'إلغاء النشر';
+
+  @override
+  String get publish => 'نشر';
+
+  @override
+  String get newVersion => 'إصدار جديد';
+
+  @override
+  String get templates => 'قوالب';
+
+  @override
+  String get splitTheShiftAt => 'قسّم الوردية عند:';
+
+  @override
+  String get splitTime => 'وقت التقسيم';
+
+  @override
+  String get split => 'تقسيم';
+
+  @override
+  String get copyDay => 'نسخ اليوم';
+
+  @override
+  String get copyAllShiftsFrom => 'انسخ كل ورديات هذا اليوم إلى:';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get statusDraft => 'مسودة';
+
+  @override
+  String get statusPublished => 'منشور';
+
+  @override
+  String get statusArchived => 'مؤرشف';
+
+  @override
+  String get statusOverridden => 'متجاوز';
+
+  @override
+  String get nightShift => 'وردية ليلية';
+
+  @override
+  String get morningShift => 'وردية صباحية';
+
+  @override
+  String get eveningShift => 'وردية مسائية';
+
+  @override
+  String get lateShift => 'وردية متأخرة';
+
+  @override
+  String get noPublishedWeekYet => 'لا يوجد جدول منشور لهذا الأسبوع بعد.';
+
+  @override
+  String get noShiftsWeek => 'لا ورديات مسندة هذا الأسبوع.';
+
+  @override
+  String get colShift => 'الوردية';
+
+  @override
+  String get colDate => 'التاريخ';
+
+  @override
+  String get dayMon => 'الاثنين';
+
+  @override
+  String get dayTue => 'الثلاثاء';
+
+  @override
+  String get dayWed => 'الأربعاء';
+
+  @override
+  String get dayThu => 'الخميس';
+
+  @override
+  String get dayFri => 'الجمعة';
+
+  @override
+  String get daySat => 'السبت';
+
+  @override
+  String get daySun => 'الأحد';
+
+  @override
+  String get dayShortMon => 'اثنين';
+
+  @override
+  String get dayShortTue => 'ثلاثاء';
+
+  @override
+  String get dayShortWed => 'أربعاء';
+
+  @override
+  String get dayShortThu => 'خميس';
+
+  @override
+  String get dayShortFri => 'جمعة';
+
+  @override
+  String get dayShortSat => 'سبت';
+
+  @override
+  String get dayShortSun => 'أحد';
+
+  @override
+  String get leaveTitle => 'الإجازة وراحة اليوم';
+
+  @override
+  String get newRequest => 'طلب جديد';
+
+  @override
+  String get requestDayOff => 'طلب يوم راحة';
+
+  @override
+  String get noRequestsYet => 'لا توجد طلبات بعد.';
+
+  @override
+  String get vacation => 'إجازة سنوية';
+
+  @override
+  String get sickLeave => 'إجازة مرضية';
+
+  @override
+  String get personal => 'إجازة شخصية';
+
+  @override
+  String get leaveTypeOther => 'إجازة';
+
+  @override
+  String get statusPending => 'معلق';
+
+  @override
+  String get statusApproved => 'مقبول';
+
+  @override
+  String get statusRejected => 'مرفوض';
+
+  @override
+  String get statusCancelled => 'ملغي';
+
+  @override
+  String get requestDayOffTitle => 'طلب يوم راحة';
+
+  @override
+  String get requestLeaveTitle => 'طلب إجازة';
+
+  @override
+  String get type => 'النوع';
+
+  @override
+  String get dayOffNote =>
+      'سيتم اعتبار يومك المطلوب غير متاح حتى يوافق المسؤول.';
+
+  @override
+  String get day => 'اليوم';
+
+  @override
+  String get from => 'من';
+
+  @override
+  String get to => 'إلى';
+
+  @override
+  String get notesOptional => 'ملاحظات (اختياري)';
+
+  @override
+  String get leaveRequestsTitle => 'طلبات الإجازة';
+
+  @override
+  String get noLeaveRequests => 'لا توجد طلبات إجازة.';
+
+  @override
+  String employeeIdLabel(String id) {
+    return 'الموظف $id';
+  }
+
+  @override
+  String get noNotes => 'لا ملاحظات';
+
+  @override
+  String get approve => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get leaveApprovedTitle => 'تم قبول الإجازة';
+
+  @override
+  String get leaveRejectedTitle => 'تم رفض الإجازة';
+
+  @override
+  String leaveApprovedBody(String type, String date) {
+    return 'تم قبول طلب $type الخاص بك بدءاً من $date.';
+  }
+
+  @override
+  String leaveRejectedBody(String type, String date) {
+    return 'تم رفض طلب $type الخاص بك بدءاً من $date.';
+  }
+
+  @override
+  String get requestSwap => 'طلب تبديل';
+
+  @override
+  String get noUpcomingShiftsSwap => 'لا توجد ورديات قادمة لتبديلها.';
+
+  @override
+  String get noSwapRequestsYet => 'لا توجد طلبات تبديل بعد.';
+
+  @override
+  String shiftOn(String datetime) {
+    return 'وردية يوم $datetime';
+  }
+
+  @override
+  String requestedOn(String date) {
+    return 'تم الطلب في $date';
+  }
+
+  @override
+  String get requestShiftSwap => 'طلب تبديل وردية';
+
+  @override
+  String get selectYourShift => 'اختر وردیتك:';
+
+  @override
+  String get reasonColleague => 'السبب / الزميل المفضل (اختياري)';
+
+  @override
+  String get swapApprovalNote => 'لا يسري التبديل إلا بعد موافقة المسؤول.';
+
+  @override
+  String get swapRequestsTitle => 'طلبات التبديل';
+
+  @override
+  String get noSwapRequests => 'لا توجد طلبات تبديل.';
+
+  @override
+  String employeeShiftLabel(String id, String datetime) {
+    return 'الموظف $id • وردية $datetime';
+  }
+
+  @override
+  String get swapApprovedTitle => 'تم قبول التبديل';
+
+  @override
+  String get swapRejectedTitle => 'تم رفض التبديل';
+
+  @override
+  String swapApprovedBody(String date) {
+    return 'تم قبول تبديل وردیتك في $date.';
+  }
+
+  @override
+  String swapRejectedBody(String date) {
+    return 'تم رفض تبديل وردیتك في $date.';
+  }
+
+  @override
+  String get myAvailabilityTitle => 'توفري';
+
+  @override
+  String get addLabel => 'إضافة';
+
+  @override
+  String get noAvailabilityEntries =>
+      'لا توجد إدخالات توفر. أضف أوقات عدم التوفر أو التوفر.';
+
+  @override
+  String get available => 'متاح';
+
+  @override
+  String get unavailable => 'غير متاح';
+
+  @override
+  String get recurringLabel => '(متكرر)';
+
+  @override
+  String get setAvailabilityTitle => 'تحديد التوفر';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get repeatWeeklyOn => 'تكرار أسبوعياً في:';
+
+  @override
+  String get myAttendanceTitle => 'حضوري';
+
+  @override
+  String workingSince(String time) {
+    return 'يعمل منذ $time';
+  }
+
+  @override
+  String lateMinutesLabel(String minutes) {
+    return '($minutes د تأخير)';
+  }
+
+  @override
+  String plannedEnd(String time) {
+    return 'النهاية المخططة $time';
+  }
+
+  @override
+  String get checkOut => 'تسجيل الخروج';
+
+  @override
+  String get noAttendanceRecords =>
+      'لا توجد سجلات حضور.\nيتم إنشاء السجلات تلقائياً من الجداول المنشورة.';
+
+  @override
+  String lateChip(String minutes) {
+    return 'تأخير $minutes د';
+  }
+
+  @override
+  String earlyLeaveChip(String minutes) {
+    return 'انصراف مبكر $minutes د';
+  }
+
+  @override
+  String overtimeChip(String minutes) {
+    return 'وقت إضافي +$minutes د';
+  }
+
+  @override
+  String get checkIn => 'تسجيل الحضور';
+
+  @override
+  String get planned => 'مخطط';
+
+  @override
+  String get actual => 'فعلي';
+
+  @override
+  String noteLabel(String notes) {
+    return 'ملاحظة: $notes';
+  }
+
+  @override
+  String get statusPresent => 'حاضر';
+
+  @override
+  String get statusLate => 'متأخر';
+
+  @override
+  String get statusEarlyLeave => 'انصراف مبكر';
+
+  @override
+  String get statusAbsent => 'غائب';
+
+  @override
+  String get statusScheduled => 'مجدول';
+
+  @override
+  String get summaryEarly => 'مبكر';
+
+  @override
+  String get attendanceTitle => 'الحضور';
+
+  @override
+  String get syncFromSchedule => 'مزامنة من الجدول المنشور';
+
+  @override
+  String get noRecordsWeek => 'لا توجد سجلات حضور هذا الأسبوع.';
+
+  @override
+  String get colPlanned => 'مخطط';
+
+  @override
+  String get colActual => 'فعلي';
+
+  @override
+  String get colEarly => 'مبكر';
+
+  @override
+  String get markAbsent => 'تعيين كغائب';
+
+  @override
+  String get addNote => 'إضافة ملاحظة';
+
+  @override
+  String get markedAbsentNote => 'تم التعيين كغائب بواسطة المسؤول';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get noConflictsDetected => 'لا توجد تعارضات';
+
+  @override
+  String get conflictsDetected => 'تعارضات مكتشفة';
+
+  @override
+  String get overridden => 'متجاوز';
+
+  @override
+  String employeeColon(String name) {
+    return 'الموظف: $name';
+  }
+
+  @override
+  String areaColon(String name) {
+    return 'المنطقة: $name';
+  }
+
+  @override
+  String get draftGeneratedTitle => 'تم إنشاء المسودة — مسودة فقط';
+
+  @override
+  String get couldNotSatisfy => 'لم يتمكن من تلبية';
+
+  @override
+  String get noBlockingIssues => 'لا مشاكل مانعة؛ راجع التحذيرات أدناه.';
+
+  @override
+  String missingCount(String count) {
+    return 'ينقص $count';
+  }
+
+  @override
+  String get warnings => 'تحذيرات';
+
+  @override
+  String get perEmployeeStats => 'إحصائيات كل موظف';
+
+  @override
+  String get colShifts => 'ورديات';
+
+  @override
+  String get reviewDraft => 'مراجعة المسودة';
+
+  @override
+  String get missingLabel => 'الناقص';
+
+  @override
+  String get extraLabel => 'الزائد';
+
+  @override
+  String get bulkAssignTitle => 'تعيين جماعي للموظفين';
+
+  @override
+  String get selectEmployees => 'اختر الموظفين:';
+
+  @override
+  String get assign => 'تعيين';
+
+  @override
+  String get scheduleTemplate => 'قالب الجدول';
+
+  @override
+  String get saveTemplate => 'حفظ قالب';
+
+  @override
+  String get applyTemplate => 'تطبيق قالب';
+
+  @override
+  String get applyTemplateQuestion =>
+      'تطبيق القالب المحفوظ حالياً على هذا الأسبوع؟ (من القوالب المحفوظة)';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get editShift => 'تعديل الوردية';
+
+  @override
+  String get inactiveArea => '(غير نشطة)';
+
+  @override
+  String get overnightNote =>
+      'إذا كان وقت النهاية قبل وقت البداية، تُعامل الوردية كليلية (اليوم التالي).';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get currentArea => 'المنطقة الحالية';
+
+  @override
+  String timeRemaining(String time) {
+    return 'الوقت المتبقي: $time';
+  }
+
+  @override
+  String get noPublishedShiftNow => 'لا توجد وردية منشورة الآن.';
+
+  @override
+  String get notWorkingNow => 'لا تعمل في هذه اللحظة.';
+
+  @override
+  String get noUpcomingPublishedShifts => 'لا ورديات منشورة قادمة';
+
+  @override
+  String get scheduleWillAppear => 'سيظهر جدولك هنا بمجرد نشر المسؤول له.';
+
+  @override
+  String nextShiftLabel(String day, String time) {
+    return 'التالي: $day • $time';
+  }
+
+  @override
+  String get workingNow => 'يعمل الآن';
+
+  @override
+  String get notStartedYet => 'لم تبدأ بعد';
+
+  @override
+  String get finishedForToday => 'انتهى لليوم';
+
+  @override
+  String get dayOff => 'يوم راحة';
+
+  @override
+  String get noUpcomingShifts => 'لا ورديات قادمة';
+
+  @override
+  String hoursShort(String hours) {
+    return '$hours س';
+  }
+
+  @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get generateAccount => 'إنشاء حساب دخول';
+
+  @override
+  String get generateAccountDesc =>
+      'سيتم إنشاء حساب دخول بالبريد الإلكتروني وكلمة المرور في Firebase Authentication.';
+
+  @override
+  String get temporaryPassword => 'كلمة مرور مؤقتة';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get generatePassword => 'توليد';
+
+  @override
+  String get passwordMismatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get passwordMinLength => '6 أحرف على الأقل';
+
+  @override
+  String get passwordNeverStored =>
+      'كلمة المرور بيانات مصادقة Firebase فقط — لا تُخزَّن أبداً في Firestore.';
+
+  @override
+  String get colAccount => 'الحساب';
+
+  @override
+  String get colShiftsWeek => 'الورديات';
+
+  @override
+  String get accountLinked => 'مرتبط';
+
+  @override
+  String get accountNotLinked => 'بدون حساب';
+
+  @override
+  String get viewDetails => 'التفاصيل';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String resetPasswordSent(String email) {
+    return 'تم إرسال بريد إعادة تعيين كلمة المرور إلى $email';
+  }
+
+  @override
+  String get deleteEmployeeTitle => 'حذف الموظف؟';
+
+  @override
+  String deleteEmployeeBody(String name) {
+    return 'سيتم حذف $name نهائياً مع ملف الدخول الخاص به. يُفضَّل استخدام الإيقاف بدلاً من الحذف للاحتفاظ بالسجل.';
+  }
+
+  @override
+  String get employeeSaved => 'تم حفظ الموظف';
+
+  @override
+  String accountCreatedFor(String email) {
+    return 'تم إنشاء حساب دخول لـ $email';
+  }
+
+  @override
+  String accountReused(String email) {
+    return 'تم ربط الحساب الموجود لـ $email';
+  }
+
+  @override
+  String get authErrEmailInUse => 'هذا البريد الإلكتروني له حساب بالفعل.';
+
+  @override
+  String get authErrWeakPassword => 'كلمة المرور ضعيفة جداً.';
+
+  @override
+  String get accountUnknownError => 'تعذر إنشاء حساب الدخول. حاول مرة أخرى.';
+
+  @override
+  String shiftsThisWeek(String count) {
+    return '$count هذا الأسبوع';
+  }
+
+  @override
+  String get everyDay => 'كل الأيام';
+
+  @override
+  String get roleLabel => 'الدور';
+
+  @override
+  String get roleEmployee => 'موظف';
+
+  @override
+  String get roleAdmin => 'مسؤول';
+
+  @override
+  String get roleAdminHint =>
+      'المسؤول ينشئ ويعدل وينشر الجداول ويدير الموظفين.';
+
+  @override
+  String get roleNeedsAccount => 'اربط حساب دخول لتعيين دور.';
+
+  @override
+  String get builderTitle => 'منشئ الجدول الذكي';
+
+  @override
+  String get smartBuilderNav => 'المنشئ';
+
+  @override
+  String get employeePool => 'الموظفون';
+
+  @override
+  String get autoFill => 'تعبئة تلقائية';
+
+  @override
+  String get autoFillDone =>
+      'أنشأت التعبئة التلقائية مسودة — راجعها قبل النشر.';
+
+  @override
+  String get suggestEmployees => 'موظفون مقترحون لهذا الورد';
+
+  @override
+  String get noSuggestions => 'لا يوجد موظفون مؤهلون لهذا الورد.';
+
+  @override
+  String get chooseTemplate => 'اختر قالباً محفوظاً';
+
+  @override
+  String get noSavedTemplates =>
+      'لا توجد قوالب محفوظة. احفظ قالباً من القائمة أولاً.';
+
+  @override
+  String requiredAssignedLabel(String required, String assigned) {
+    return 'مطلوب $required / معين $assigned';
+  }
+
+  @override
+  String get templateSaved => 'تم حفظ القالب';
+
+  @override
+  String get filterAllStatuses => 'كل الحالات';
+
+  @override
+  String get filterByArea => 'كل المناطق';
+
+  @override
+  String get employeeDetailsTitle => 'تفاصيل الموظف';
+
+  @override
+  String get sectionProfile => 'الملف الشخصي';
+
+  @override
+  String get sectionPermissions => 'صلاحيات العمل';
+
+  @override
+  String get sectionStats => 'إحصائيات الجدول';
+
+  @override
+  String get allowedLabel => 'مسموح';
+
+  @override
+  String get notAllowedLabel => 'غير مسموح';
+
+  @override
+  String get hoursThisWeek => 'ساعات هذا الأسبوع';
+
+  @override
+  String get hoursThisMonth => 'ساعات هذا الشهر';
+
+  @override
+  String get totalShifts => 'إجمالي الورديات';
+
+  @override
+  String get nightShiftsCount => 'ورديات ليلية';
+
+  @override
+  String get weekendShiftsCount => 'ورديات العطلة';
+
+  @override
+  String get upcomingShifts => 'ورديات قادمة';
+
+  @override
+  String get accountStatusLabel => 'حالة الحساب';
+
+  @override
+  String get myProfile => 'ملفي الشخصي';
+
+  @override
+  String get sectionAccountInfo => 'بيانات الحساب';
+
+  @override
+  String get permissionsNote => 'تتم إدارة صلاحيات العمل من قبل المسؤول.';
+
+  @override
+  String get notSet => 'غير محدد';
+
+  @override
+  String get areaNotAllowedSuffix => 'غير مسموحة لهذا الموظف';
+
+  @override
+  String areaNotAllowedWarning(String name) {
+    return 'المنطقة $name ليست ضمن المناطق المسموحة لهذا الموظف. سيكتشفها محرك التحقق ويمكنك تجاوز ذلك صراحة.';
+  }
+
+  @override
+  String get leaveRequested => 'تم طلب إجازة';
+
+  @override
+  String alreadyAssigned(String shift, String area) {
+    return 'مُعين بالفعل إلى $shift — $area';
+  }
+
+  @override
+  String get selectEmployee => 'اختر موظف...';
+
+  @override
+  String get removeEmployee => 'إزالة';
+
+  @override
+  String get suitableEmployees => 'موظفون مناسبون';
+
+  @override
+  String get unsuitableEmployees => 'موظفون غير مناسبون';
+
+  @override
+  String get reasonOverloaded => 'حمول زائد';
+
+  @override
+  String get reasonNotAllowed => 'غير مسموح في المنطقة';
+
+  @override
+  String get reasonConflict => 'تعارض وردية';
+
+  @override
+  String get reasonLeave => 'في إجازة';
+
+  @override
+  String get reasonUnavailable => 'غير متاح';
+
+  @override
+  String get weeklyHours => 'ساعات أسبوعية';
+
+  @override
+  String get allowedInArea => 'مسموح في المنطقة';
+
+  @override
+  String get notAllowedInArea => 'غير مسموح في المنطقة';
+
+  @override
+  String get availabilityStatus => 'حالة التوفر';
+
+  @override
+  String get leaveStatus => 'حالة الإجازة';
+
+  @override
+  String get preferredAreas => 'المناطق المفضلة (حسب الأولوية)';
+
+  @override
+  String get preferredAreasHint =>
+      'اسحب لإعادة الترتيب. المحرك يعيّن أعلى منطقة في القائمة أولاً عندما يكون الموظف مؤهلاً ولن يترك منطقة أخرى بدون تغطية.';
+
+  @override
+  String get preferredAreasEmpty =>
+      'لا يوجد ترتيب تفضيل بعد — يعامل المحرك كل المناطق المسموحة بالتساوي.';
+
+  @override
+  String get addPreferredArea => 'إضافة منطقة لقائمة التفضيل';
+
+  @override
+  String get more => 'المزيد';
+
+  @override
+  String get cannotRemoveOwnAdminRole =>
+      'لا يمكنك إزالة صلاحية المدير من حسابك.';
+
+  @override
+  String get firebaseOfflineBanner =>
+      'Firebase غير مُعدّ. التطبيق يعمل بدون اتصال.';
+
+  @override
+  String get navHelp => 'مركز الشرح';
+
+  @override
+  String get groupOverview => 'نظرة عامة';
+
+  @override
+  String get groupScheduling => 'الجدولة';
+
+  @override
+  String get groupTeam => 'الفريق';
+
+  @override
+  String get groupRequests => 'الطلبات';
+
+  @override
+  String get groupSetup => 'إعداد النظام';
+
+  @override
+  String get groupMySchedule => 'عملي';
+
+  @override
+  String get groupMyRequests => 'طلباتي';
+
+  @override
+  String get groupMyAccount => 'حسابي';
+
+  @override
+  String get boardTabDay => 'اليوم';
+
+  @override
+  String get boardTabWeek => 'الأسبوع';
+
+  @override
+  String get boardThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get boardAddPerson => 'إضافة موظف';
+
+  @override
+  String get boardNobodyYet => 'لا أحد مجدول في هذه المنطقة في هذا اليوم.';
+
+  @override
+  String get boardCoverageNone => 'لا احتياج';
+
+  @override
+  String get boardCoverageOk => 'مكتمل';
+
+  @override
+  String boardCoverageMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ينقص $count موظفاً',
+      few: 'ينقص $count موظفين',
+      two: 'ينقص موظفان',
+      one: 'ينقص موظف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardCoverageExtra(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'زيادة $count موظفاً',
+      few: 'زيادة $count موظفين',
+      two: 'زيادة موظفين',
+      one: 'زيادة موظف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMoreActions => 'المزيد';
+
+  @override
+  String get boardAreaView => 'العرض حسب المنطقة والوردية';
+
+  @override
+  String get boardSetupMissingTitle => 'أكمل الإعداد أولاً';
+
+  @override
+  String get boardSetupMissingBody =>
+      'الجدول يحتاج مناطق وقوالب ورديات واحتياجات وموظفين.';
+
+  @override
+  String get boardSetupAction => 'افتح قائمة البدء';
+
+  @override
+  String get boardEmptyTitle => 'هذا الأسبوع فارغ';
+
+  @override
+  String get boardEmptyBody =>
+      'اضغط «توليد تلقائي» ويملأ النظام الأسبوع حسب الاحتياج.';
+
+  @override
+  String boardIssuesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تنبيهاً يحتاج مراجعة',
+      few: '$count تنبيهات تحتاج مراجعة',
+      two: 'تنبيهان يحتاجان مراجعة',
+      one: 'تنبيه واحد يحتاج مراجعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardIssuesBody =>
+      'افتح قائمة التنبيهات بالأسفل وأصلح الحمراء أولاً ثم احفظ.';
+
+  @override
+  String get boardReadyTitle => 'الجدول جاهز';
+
+  @override
+  String get boardReadyBody =>
+      'لا توجد تنبيهات. احفظ المسودة ثم انشرها ليراها الموظفون.';
+
+  @override
+  String get boardPublishedTitle => 'الجدول منشور';
+
+  @override
+  String get boardPublishedBody =>
+      'الموظفون يرون هذا الأسبوع. ألغِ النشر لتعدّل بحرية.';
+
+  @override
+  String get boardWeekHint => 'اضغط على أي خانة لفتح اليوم.';
+
+  @override
+  String get boardShiftDeleted => 'تم حذف الوردية';
+
+  @override
+  String get boardUndo => 'تراجع';
+
+  @override
+  String boardHours(String hours) {
+    return '$hours س';
+  }
+
+  @override
+  String get boardDayEmpty => 'فارغ';
+
+  @override
+  String get boardDayOk => 'مكتمل';
+
+  @override
+  String get boardDayShort => 'ناقص';
+
+  @override
+  String get boardDayIssues => 'به تنبيهات';
+
+  @override
+  String get boardGenerateConfirmTitle => 'استبدال المسودة الحالية؟';
+
+  @override
+  String get boardGenerateConfirmBody =>
+      'التوليد التلقائي يعيد بناء هذا الأسبوع. لا يُحفظ شيء حتى تضغط «حفظ».';
+
+  @override
+  String get boardUnsavedBar => 'لديك تغييرات غير محفوظة';
+
+  @override
+  String get boardAlertsSection => 'التنبيهات';
+
+  @override
+  String get boardNoShiftDay => 'لا توجد ورديات في هذا اليوم بعد.';
+
+  @override
+  String get checklistTitle => 'ابدأ من هنا';
+
+  @override
+  String get checklistSubtitle =>
+      'نفّذ الخطوات بالترتيب. الخطوة المميّزة هي التالية.';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return 'تم $done من $total';
+  }
+
+  @override
+  String get ckAreas => 'أضف مناطق الاستقبال';
+
+  @override
+  String get ckAreasHint => 'أماكن العمل، مثل شباك الطوارئ.';
+
+  @override
+  String get ckShifts => 'عرّف قوالب الورديات';
+
+  @override
+  String get ckShiftsHint => 'فترات عمل مثل صباحي 08:00–16:00.';
+
+  @override
+  String get ckStaffing => 'حدّد الاحتياج من الموظفين';
+
+  @override
+  String get ckStaffingHint => 'كم موظفاً تحتاج كل منطقة، لكل وردية ويوم.';
+
+  @override
+  String get ckEmployees => 'أضف الموظفين';
+
+  @override
+  String get ckEmployeesHint => 'كل من سيدخل الجدول؛ ولكلٍّ حساب دخول.';
+
+  @override
+  String get ckGenerate => 'ابنِ جدول هذا الأسبوع';
+
+  @override
+  String get ckGenerateHint => 'اضغط «توليد تلقائي» ثم راجع النتيجة.';
+
+  @override
+  String get ckPublish => 'انشر الجدول';
+
+  @override
+  String get ckPublishHint => 'ليرى الموظفون ورديّاتهم.';
+
+  @override
+  String get ckOpen => 'افتح';
+
+  @override
+  String get attnTitle => 'محتاج انتباهك';
+
+  @override
+  String get attnAllGood => 'لا يوجد ما يحتاج انتباهك الآن.';
+
+  @override
+  String get attnReview => 'مراجعة';
+
+  @override
+  String attnPendingLeaves(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب إجازة ينتظر ردّك',
+      few: '$count طلبات إجازة تنتظر ردّك',
+      two: 'طلبا إجازة ينتظران ردّك',
+      one: 'طلب إجازة واحد ينتظر ردّك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attnPendingSwaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب تبديل ينتظر ردّك',
+      few: '$count طلبات تبديل تنتظر ردّك',
+      two: 'طلبا تبديل ينتظران ردّك',
+      one: 'طلب تبديل واحد ينتظر ردّك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attnScheduleErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطأً في جدول هذا الأسبوع',
+      few: '$count أخطاء في جدول هذا الأسبوع',
+      two: 'خطآن في جدول هذا الأسبوع',
+      one: 'خطأ واحد في جدول هذا الأسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attnShortToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة ناقصة اليوم',
+      few: '$count مناطق ناقصة اليوم',
+      two: 'منطقتان ناقصتان اليوم',
+      one: 'منطقة واحدة ناقصة اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreNumbers => 'المزيد من الأرقام';
+
+  @override
+  String get loginHelp => 'ليس لديك حساب؟ مديرك هو من ينشئه لك.';
+
+  @override
+  String get emptyAttendanceHint =>
+      'تظهر السجلات عندما يسجّل الموظفون حضورهم في ورديات منشورة.';
+
+  @override
+  String get emptyEmployeesHint => 'اضغط «إضافة موظف» لإنشاء أول موظف.';
+
+  @override
+  String get emptyLeavesHint => 'ستظهر هنا طلبات الإجازة من الموظفين.';
+
+  @override
+  String get emptyMyLeavesHint => 'اضغط «طلب إجازة» لتطلب إجازة.';
+
+  @override
+  String get emptyRequirementsHint =>
+      'أخبر النظام بعدد الموظفين الذي تحتاجه كل منطقة؛ التوليد التلقائي يعتمد عليه.';
+
+  @override
+  String get emptySwapsHint => 'ستظهر هنا طلبات التبديل من الموظفين.';
+
+  @override
+  String get emptyMySwapsHint => 'اضغط «طلب تبديل» لتبادل وردية مع زميل.';
+}

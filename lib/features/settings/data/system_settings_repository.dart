@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,27 +43,22 @@ class SystemSettingsViewModel
     extends StateNotifier<AsyncValue<SystemSettings>> {
   final SystemSettingsRemoteDataSource dataSource;
   final String currentUserId;
+  StreamSubscription<SystemSettings?>? _sub;
 
   SystemSettingsViewModel(this.dataSource, this.currentUserId)
       : super(const AsyncValue.loading()) {
-    dataSource.watch().listen((s) {
+    _sub = dataSource.watch().listen((s) {
       state = AsyncValue.data(s ?? _defaults());
     }, onError: (e) => state = AsyncValue.error(e, StackTrace.current));
   }
 
-  SystemSettings _defaults() => SystemSettings(
-        settingsId: 'default',
-        maxWeeklyHours: 48,
-        minRestPeriodMinutes: 480,
-        workingHoursStart: 480,
-        workingHoursEnd: 1320,
-        allowCustomSchedules: true,
-        enableAttendanceTracking: false,
-        timezone: 'UTC',
-        weekStartDay: 1,
-        updatedAt: DateTime.now(),
-        updatedBy: '',
-      );
+  SystemSettings _defaults() => SystemSettings.defaults();
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
 
   Future<void> save(SystemSettings settings) async {
     await dataSource.save(SystemSettings(

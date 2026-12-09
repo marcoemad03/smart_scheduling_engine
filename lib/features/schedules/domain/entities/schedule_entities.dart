@@ -34,8 +34,13 @@ class ScheduleAssignment {
 
   Duration get duration => endDateTime.difference(startDateTime);
 
-  bool get isOvernight => endDateTime.day != startDateTime.day ||
-      endDateTime.isBefore(startDateTime);
+  /// True when the shift runs PAST midnight. A shift that ends exactly at
+  /// 00:00 is not overnight.
+  bool get isOvernight {
+    final midnight = DateTime(
+        startDateTime.year, startDateTime.month, startDateTime.day + 1);
+    return endDateTime.isAfter(midnight);
+  }
 
   bool get isLongShift => duration.inHours >= 12;
 
@@ -133,6 +138,7 @@ class WeeklySchedule {
     int? version,
     ScheduleStatus? status,
     DateTime? publishedAt,
+    bool clearPublishedAt = false,
     DateTime? updatedAt,
     List<ScheduleAssignment>? assignments,
   }) {
@@ -143,7 +149,7 @@ class WeeklySchedule {
       version: version ?? this.version,
       status: status ?? this.status,
       createdBy: createdBy,
-      publishedAt: publishedAt ?? this.publishedAt,
+      publishedAt: clearPublishedAt ? null : (publishedAt ?? this.publishedAt),
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       assignments: assignments ?? this.assignments,

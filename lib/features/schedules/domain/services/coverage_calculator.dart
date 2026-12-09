@@ -74,8 +74,11 @@ class CoverageCalculator {
         if (relevant.isEmpty) {
           scheduledMin = 0;
         } else {
-          scheduledMin =
+          // The guaranteed headcount of the whole requirement is the lowest
+          // value over ALL its pieces (an overnight window has two).
+          final pieceMin =
               relevant.map((p) => p.count).reduce((a, b) => a < b ? a : b);
+          if (pieceMin < scheduledMin) scheduledMin = pieceMin;
           final piecePeak =
               relevant.map((p) => p.count).reduce((a, b) => a > b ? a : b);
           if (piecePeak > peakMax) peakMax = piecePeak;

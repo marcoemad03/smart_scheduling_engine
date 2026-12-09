@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
 /// Maps known English error messages emitted by the auth repository to
 /// localized strings. Returns null when the message is unknown.

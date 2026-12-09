@@ -1,5 +1,7 @@
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/features/shifts/data/shift_templates_repository.dart';
@@ -40,7 +42,10 @@ class _StaffingRequirementsPageState
     final templates = templatesAsync.asData?.value ?? const [];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.staffingTitle)),
+      appBar: AppBar(
+        title: Text(l10n.staffingTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: (state.areas.isEmpty || templates.isEmpty)
             ? null
@@ -53,7 +58,7 @@ class _StaffingRequirementsPageState
           : state.error != null
               ? Center(child: Text(l10n.errorPrefix(state.error!)))
               : state.requirements.isEmpty
-                  ? Center(child: Text(l10n.noRequirements))
+                  ? EmptyState(icon: Icons.badge_outlined, title: l10n.noRequirements, message: l10n.emptyRequirementsHint)
                   : isDesktop
                       ? _buildTable(state, templates)
                       : _buildList(state, templates),

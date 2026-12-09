@@ -43,3 +43,16 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local / generated
+/firebase_sdk/
+/firebase_sdk_12/
+firebase-debug.log
+run_error.txt
+run_output.txt
+hs_err_pid*.log
+*.iml
+
+# Build / tool caches
+android/build/
+.firebase/

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/locale/locale_providers.dart';
@@ -46,7 +46,7 @@ class ReceptionSchedulerApp extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Firebase not configured. Running in offline mode.',
+                            AppLocalizations.of(context)!.firebaseOfflineBanner,
                             style: TextStyle(color: Colors.orange.shade900, fontSize: 13),
                           ),
                         ),

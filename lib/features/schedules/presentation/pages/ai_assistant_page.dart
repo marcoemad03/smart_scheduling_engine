@@ -1,5 +1,6 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
@@ -106,7 +107,10 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiAssistantTitle)),
+      appBar: AppBar(
+        title: Text(l10n.aiAssistantTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       body: Column(children: [
         Expanded(
           child: _messages.isEmpty
@@ -313,17 +317,5 @@ extension on StringBuffer {
 }
 
 SystemSettings _defaultSettings() {
-  return SystemSettings(
-    settingsId: 'default',
-    maxWeeklyHours: 48,
-    minRestPeriodMinutes: 480,
-    workingHoursStart: 480,
-    workingHoursEnd: 1320,
-    allowCustomSchedules: true,
-    enableAttendanceTracking: false,
-    timezone: 'UTC',
-    weekStartDay: 1,
-    updatedAt: DateTime.now(),
-    updatedBy: '',
-  );
+  return SystemSettings.defaults();
 }

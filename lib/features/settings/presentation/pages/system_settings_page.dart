@@ -1,5 +1,6 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/locale/locale_providers.dart';
 import 'package:reception_workforce_scheduler/features/settings/data/system_settings_repository.dart';
@@ -124,6 +125,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
       appBar: AppBar(
         title: Text(l10n.schedulingRulesTitle),
         actions: [
+          const PageHelpButton(),
           IconButton(icon: const Icon(Icons.save), onPressed: _save),
         ],
       ),

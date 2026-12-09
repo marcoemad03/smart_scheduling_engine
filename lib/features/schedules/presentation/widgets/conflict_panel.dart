@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/conflict_detector.dart';
@@ -25,26 +27,17 @@ class ConflictPanel extends ConsumerWidget {
 
     if (conflicts.isEmpty) {
       final l10n = AppLocalizations.of(context)!;
-      return Card(
-        color: Colors.green,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              const Icon(Icons.check_circle, color: Colors.white),
-              const SizedBox(width: 8),
-              Text(l10n.noConflictsDetected,
-                  style: const TextStyle(color: Colors.white)),
-            ],
-          ),
-        ),
-      );
+      return InfoBanner(tone: Tone.success, message: l10n.noConflictsDetected);
     }
 
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final warn = AppColors.of(context).warning;
     return Card(
-      color: Colors.orange.shade50,
+      color: AppColors.of(context).warningContainer,
       child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
         leading: Badge(
           label: Text('${conflicts.length}'),
           child: const Icon(Icons.warning_amber_rounded),
@@ -58,9 +51,7 @@ class ConflictPanel extends ConsumerWidget {
               c.severity == ConflictSeverity.error
                   ? Icons.error
                   : Icons.warning,
-              color: c.severity == ConflictSeverity.error
-                  ? Colors.red
-                  : Colors.orange,
+              color: c.severity == ConflictSeverity.error ? scheme.error : warn,
             ),
             title: Text(c.message),
             subtitle: Text(
@@ -70,7 +61,7 @@ class ConflictPanel extends ConsumerWidget {
             trailing: isOverridden
                 ? Chip(
                     label: Text(l10n.overridden),
-                    backgroundColor: Colors.green,
+                    backgroundColor: AppColors.of(context).successContainer,
                   )
                 : c.isOverrideAllowed
                     ? TextButton(

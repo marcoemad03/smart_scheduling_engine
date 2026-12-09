@@ -204,13 +204,16 @@ class ConflictDetector {
               .isBefore(weekStart.add(const Duration(days: 7))),
     );
     final totalHours = employeeAssignments.fold<double>(
-            0, (sum, a) => sum + a.duration.inHours.toDouble()) +
-        newAssignment.duration.inHours.toDouble();
+            0, (sum, a) => sum + a.duration.inMinutes / 60.0) +
+        newAssignment.duration.inMinutes / 60.0;
 
     final employee = _getEmployee(newAssignment.employeeId);
-    final limit = employee?.maxWeeklyHours ?? settings.maxWeeklyHours;
+    final limit = (employee != null && employee.maxWeeklyHours > 0)
+        ? employee.maxWeeklyHours
+        : settings.maxWeeklyHours;
+    final overtime = settings.maxOvertimeHoursPerWeek;
 
-    if (totalHours > limit) {
+    if (totalHours > limit + overtime + 0.001) {
       conflicts.add(ScheduleConflict(
         id: const Uuid().v4(),
         type: ConflictType.maxHoursExceeded,
@@ -218,7 +221,18 @@ class ConflictDetector {
         employeeId: newAssignment.employeeId,
         assignmentId1: newAssignment.id,
         message:
-            'Exceeds maximum weekly hours ($totalHours > ${limit.toStringAsFixed(1)})',
+            'Exceeds maximum weekly hours (${totalHours.toStringAsFixed(1)} > ${(limit + overtime).toStringAsFixed(1)})',
+      ));
+    } else if (totalHours > limit + 0.001) {
+      // Inside the configured overtime allowance: warn, do not block.
+      conflicts.add(ScheduleConflict(
+        id: const Uuid().v4(),
+        type: ConflictType.maxHoursExceeded,
+        severity: ConflictSeverity.warning,
+        employeeId: newAssignment.employeeId,
+        assignmentId1: newAssignment.id,
+        message:
+            'Overtime: ${totalHours.toStringAsFixed(1)} h > ${limit.toStringAsFixed(1)} h regular limit',
       ));
     }
     return conflicts;
@@ -232,8 +246,7 @@ class ConflictDetector {
       (a) =>
           a.employeeId == newAssignment.employeeId &&
           a.isAvailable == false &&
-          newAssignment.startDateTime.isAfter(a.startDateTime) &&
-          newAssignment.endDateTime.isBefore(a.endDateTime),
+          a.overlaps(newAssignment.startDateTime, newAssignment.endDateTime),
     );
     if (employeeUnavailable.isNotEmpty) {
       conflicts.add(ScheduleConflict(
@@ -256,8 +269,9 @@ class ConflictDetector {
       (l) =>
           l.employeeId == newAssignment.employeeId &&
           l.status == LeaveStatus.approved &&
-          newAssignment.startDateTime.isAfter(l.startDateTime) &&
-          newAssignment.endDateTime.isBefore(l.endDateTime),
+          // Any overlap counts, not only full containment.
+          newAssignment.startDateTime.isBefore(l.endDateTime) &&
+          l.startDateTime.isBefore(newAssignment.endDateTime),
     );
     if (overlappingLeaves.isNotEmpty) {
       conflicts.add(ScheduleConflict(
@@ -306,6 +320,12 @@ class ConflictDetector {
     final dateSet = dates.toSet();
     while (dateSet.contains(cursor.subtract(const Duration(days: 1)))) {
       cursor = cursor.subtract(const Duration(days: 1));
+      streak++;
+    }
+    // ...and forward: this day may bridge two existing runs.
+    cursor = target;
+    while (dateSet.contains(cursor.add(const Duration(days: 1)))) {
+      cursor = cursor.add(const Duration(days: 1));
       streak++;
     }
 

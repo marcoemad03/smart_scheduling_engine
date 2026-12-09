@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
@@ -12,9 +12,13 @@ class AssignmentDialog extends ConsumerStatefulWidget {
   final List<Employee> employees;
   final List<ReceptionArea> areas;
 
+  /// Area preselected when adding a new shift (ignored when editing).
+  final String? initialAreaId;
+
   const AssignmentDialog({
     Key? key,
     this.assignment,
+    this.initialAreaId,
     required this.initialDate,
     required this.employees,
     required this.areas,
@@ -38,7 +42,10 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
     super.initState();
     final a = widget.assignment;
     employeeId = a?.employeeId ?? (widget.employees.isNotEmpty ? widget.employees.first.id : null);
-    areaId = a?.areaId ?? (widget.areas.isNotEmpty ? widget.areas.first.areaId : null);
+    areaId = a?.areaId ??
+        (widget.areas.any((x) => x.areaId == widget.initialAreaId)
+            ? widget.initialAreaId
+            : (widget.areas.isNotEmpty ? widget.areas.first.areaId : null));
     startTime = a != null
         ? TimeOfDay(hour: a.startDateTime.hour, minute: a.startDateTime.minute)
         : const TimeOfDay(hour: 8, minute: 0);

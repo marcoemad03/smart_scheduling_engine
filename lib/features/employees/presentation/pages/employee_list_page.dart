@@ -1,10 +1,15 @@
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/services/employee_account_service.dart';
@@ -70,6 +75,7 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.employeesTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
       ),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.person_add),
@@ -152,7 +158,7 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                 }).toList();
 
                 if (filtered.isEmpty) {
-                  return Center(child: Text(l10n.noEmployeesFound));
+                  return EmptyState(icon: Icons.people_outline, title: l10n.noEmployeesFound, message: l10n.emptyEmployeesHint);
                 }
 
                 final isDesktop = MediaQuery.of(context).size.width > 900;
@@ -167,12 +173,41 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                 return RefreshIndicator(
                   onRefresh: () async {},
                   child: isDesktop
-                      ? ListView(padding: const EdgeInsets.all(16), children: [
-                          SingleChildScrollView(
+                      ? SingleChildScrollView(
+                          scrollDirection: Axis.vertical,
+                          child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            child: _table(context, filtered, areaNames, counts),
-                          )
-                        ])
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 1200),
+                              child: DataTable(
+                                columns: [
+                                  DataColumn(label: Text(l10n.colName)),
+                                  DataColumn(label: Text(l10n.colCode)),
+                                  DataColumn(label: Text(l10n.colEmail)),
+                                  DataColumn(label: Text(l10n.colAccount)),
+                                  DataColumn(label: Text(l10n.colStatus)),
+                                  DataColumn(label: Text(l10n.colAllowedAreas)),
+                                  DataColumn(label: Text(l10n.colMaxHours), numeric: true),
+                                  DataColumn(label: Text(l10n.colShiftsWeek), numeric: true),
+                                  DataColumn(label: Text(l10n.colActions)),
+                                ],
+                                rows: filtered.map((e) {
+                                  return DataRow(cells: [
+                                    DataCell(Text(e.fullName)),
+                                    DataCell(Text(e.employeeCode.isEmpty ? '-' : e.employeeCode)),
+                                    DataCell(Text(e.email)),
+                                    DataCell(_accountChip(context, e)),
+                                    DataCell(_statusChip(context, e.isActive)),
+                                    DataCell(Text(_areasLabel(e, areaNames, l10n))),
+                                    DataCell(Text('${e.maxWeeklyHours.toStringAsFixed(0)}h')),
+                                    DataCell(Text('${counts[e.id] ?? 0}')),
+                                    DataCell(_actions(context, e)),
+                                  ]);
+                                }).toList(),
+                              ),
+                            ),
+                          ),
+                        )
                       : _mobileList(context, filtered, areaNames, counts),
                 );
               },
@@ -413,12 +448,8 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
 
     String generatePassword() {
       const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
-      final rnd = DateTime.now().microsecondsSinceEpoch;
-      var out = '';
-      for (var i = 0; i < 8; i++) {
-        out += chars[(rnd >> (i * 3)) % chars.length];
-      }
-      return out;
+      final rnd = Random.secure();
+      return List.generate(12, (_) => chars[rnd.nextInt(chars.length)]).join();
     }
 
     await showDialog(
@@ -707,6 +738,21 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                 if (!formKey.currentState!.validate()) return;
                 final navigator = Navigator.of(ctx2);
 
+                final employeeId = employee?.id ?? const Uuid().v4();
+                final myUid = ref.read(currentUidProvider);
+                if (employee != null &&
+                    employee.authUid.isNotEmpty &&
+                    employee.authUid == myUid &&
+                    selectedRole != 'admin') {
+                  // An admin removing their own admin role would lock
+                  // themselves out of the console.
+                  messenger.showSnackBar(SnackBar(
+                    content: Text(l10n.cannotRemoveOwnAdminRole),
+                    backgroundColor: Colors.red,
+                  ));
+                  return;
+                }
+
                 String authUid = employee?.authUid ?? '';
                 if (isCreate || !hasAccount) {
                   if (createAccount) {
@@ -725,7 +771,7 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                         displayName:
                             '${firstNameController.text.trim()} ${lastNameController.text.trim()}'
                                 .trim(),
-                        linkedEmployeeId: employee?.id ?? '',
+                        linkedEmployeeId: employeeId,
                       );
                       messenger.showSnackBar(SnackBar(
                         content: Text(existed
@@ -745,7 +791,7 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                 }
 
                 final saved = Employee(
-                  id: employee?.id ?? const Uuid().v4(),
+                  id: employeeId,
                   firstName: firstNameController.text.trim(),
                   lastName: lastNameController.text.trim(),
                   email: emailController.text.trim(),
@@ -762,6 +808,13 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
                   createdAt: employee?.createdAt ?? DateTime.now(),
                 );
                 await ref.read(employeesViewModelProvider.notifier).save(saved);
+                if (authUid.isNotEmpty) {
+                  try {
+                    await accountService.linkEmployeeToUser(authUid, employeeId);
+                  } catch (_) {
+                    // Non-fatal: syncAccountLinks repairs it on next admin start.
+                  }
+                }
 
                 // Apply role change on the login profile ('admin' grants full
                 // schedule/employee management access, 'employee' revokes it).

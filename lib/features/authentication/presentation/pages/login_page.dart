@@ -1,5 +1,6 @@
+import 'package:reception_workforce_scheduler/core/locale/locale_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reception_workforce_scheduler/core/l10n/error_localizer.dart';
@@ -76,7 +77,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final authState = ref.watch(authViewModelProvider);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -91,6 +91,37 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          icon: const Icon(Icons.translate, size: 18),
+                          label: Text(
+                              Localizations.localeOf(context).languageCode == 'ar'
+                                  ? 'English'
+                                  : 'العربية'),
+                          onPressed: () {
+                            final current =
+                                ref.read(localeControllerProvider).languageCode;
+                            ref
+                                .read(localeControllerProvider.notifier)
+                                .setLocale(Locale(current == 'ar' ? 'en' : 'ar'));
+                          },
+                        ),
+                      ),
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset('assets/images/logo.jpg',
+                              width: 72,
+                              height: 72,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Icon(
+                                  Icons.local_hospital_outlined,
+                                  size: 56,
+                                  color: Theme.of(context).colorScheme.primary)),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       Text(
                         l10n.appName,
                         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -103,7 +134,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       Text(
                         l10n.loginToContinue,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -112,10 +143,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         controller: _emailController,
                         decoration: InputDecoration(
                           labelText: l10n.email,
-                          border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.email_outlined),
                         ),
                         keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.username],
                         validator: (value) {
                           if (value == null || value.isEmpty) return l10n.emailRequired;
                           if (!Validators.isValidEmail(value)) return l10n.invalidEmail;
@@ -127,7 +159,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         controller: _passwordController,
                         decoration: InputDecoration(
                           labelText: l10n.password,
-                          border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -137,6 +168,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ),
                         ),
                         obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.password],
+                        onFieldSubmitted: (_) => _attemptSignIn(),
                         validator: (value) {
                           if (value == null || value.isEmpty) return l10n.passwordRequired;
                           if (value.length < 6) return l10n.passwordTooShort;
@@ -192,6 +226,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                           );
                         },
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.loginHelp,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),

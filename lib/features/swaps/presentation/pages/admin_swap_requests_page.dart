@@ -1,5 +1,8 @@
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/features/employees/data/employees_repository.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
@@ -13,6 +16,7 @@ class AdminSwapRequestsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(adminSwapsViewModelProvider);
     final notifier = ref.read(adminSwapsViewModelProvider.notifier);
+    final names = ref.watch(employeeNamesProvider);
     final notifications = ref.watch(notificationRepositoryProvider);
     final l10n = AppLocalizations.of(context)!;
     final statusNames = {
@@ -23,13 +27,16 @@ class AdminSwapRequestsPage extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.swapRequestsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.swapRequestsTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
         data: (list) {
           if (list.isEmpty) {
-            return Center(child: Text(l10n.noSwapRequests));
+            return EmptyState(icon: Icons.swap_horiz_outlined, title: l10n.noSwapRequests, message: l10n.emptySwapsHint);
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
@@ -42,7 +49,7 @@ class AdminSwapRequestsPage extends ConsumerWidget {
                 child: ListTile(
                   leading: const Icon(Icons.swap_horiz_outlined),
                   title: Text(l10n.employeeShiftLabel(
-                      r.requestingEmployeeId.substring(0, 8),
+                      employeeLabel(names, r.requestingEmployeeId),
                       DateFormat('EEE, MMM d • HH:mm').format(r.preferredDatetime))),
                   subtitle: Text(r.notes.isEmpty ? l10n.noNotes : r.notes),
                   trailing: pending

@@ -1,16 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/features/notifications/domain/entities/app_notification.dart';
 
 final myNotificationsProvider =
     StreamProvider<List<AppNotification>>((ref) {
-  final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+  // Notifications are addressed to the Employee.id.
+  final employeeId = ref.watch(currentEmployeeIdProvider);
+  if (employeeId.isEmpty) return Stream.value(const <AppNotification>[]);
   return ref
       .watch(firebaseFirestoreProvider)
       .collection('notifications')
-      .where('userId', isEqualTo: uid)
+      .where('userId', isEqualTo: employeeId)
       .orderBy('createdAt', descending: true)
       .limit(50)
       .snapshots()

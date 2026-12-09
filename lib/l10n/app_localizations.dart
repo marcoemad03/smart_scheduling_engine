@@ -1,0 +1,3487 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en')
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reception Scheduler'**
+  String get appName;
+
+  /// No description provided for @startingApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Reception Schedulerâ€¦'**
+  String get startingApp;
+
+  /// No description provided for @firebaseInitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to initialize Firebase'**
+  String get firebaseInitFailed;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @errorPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String errorPrefix(String error);
+
+  /// No description provided for @operationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation failed: {error}'**
+  String operationFailed(String error);
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @loginToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Login to continue'**
+  String get loginToContinue;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email required'**
+  String get emailRequired;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password required'**
+  String get passwordRequired;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email'**
+  String get invalidEmail;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password too short'**
+  String get passwordTooShort;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get signIn;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out?'**
+  String get logoutConfirm;
+
+  /// No description provided for @authWrongEmailOrPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password. Please try again.'**
+  String get authWrongEmailOrPassword;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'That email address is not valid.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled.'**
+  String get authAccountDisabled;
+
+  /// No description provided for @authTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get authTooManyAttempts;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error. Check your connection and try again.'**
+  String get authNetworkError;
+
+  /// No description provided for @authEmailSigninDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Email/password sign-in is not enabled for this Firebase project.'**
+  String get authEmailSigninDisabled;
+
+  /// No description provided for @authSigninFailedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed. Check your email and password, then try again.'**
+  String get authSigninFailedGeneric;
+
+  /// No description provided for @authSigninFailedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed ({code}).'**
+  String authSigninFailedCode(String code);
+
+  /// No description provided for @authFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed: {error}'**
+  String authFailed(String error);
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// No description provided for @navEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get navEmployees;
+
+  /// No description provided for @navAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get navAreas;
+
+  /// No description provided for @navShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts'**
+  String get navShifts;
+
+  /// No description provided for @navStaffing.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing'**
+  String get navStaffing;
+
+  /// No description provided for @navSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedules'**
+  String get navSchedules;
+
+  /// No description provided for @navAiAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Assistant'**
+  String get navAiAssistant;
+
+  /// No description provided for @navLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves'**
+  String get navLeaves;
+
+  /// No description provided for @navSwaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Swaps'**
+  String get navSwaps;
+
+  /// No description provided for @navAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get navAttendance;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @navMySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get navMySchedule;
+
+  /// No description provided for @navAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get navAvailability;
+
+  /// No description provided for @navNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get navNotifications;
+
+  /// No description provided for @adminDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Dashboard'**
+  String get adminDashboardTitle;
+
+  /// No description provided for @keyMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Key Metrics'**
+  String get keyMetrics;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get quickActions;
+
+  /// No description provided for @activeEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Employees'**
+  String get activeEmployees;
+
+  /// No description provided for @scheduledToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled Today'**
+  String get scheduledToday;
+
+  /// No description provided for @requiredToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Required Today'**
+  String get requiredToday;
+
+  /// No description provided for @coverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage'**
+  String get coverage;
+
+  /// No description provided for @understaffedAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Understaffed Areas'**
+  String get understaffedAreas;
+
+  /// No description provided for @overstaffedAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Overstaffed Areas'**
+  String get overstaffedAreas;
+
+  /// No description provided for @scheduleConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Conflicts'**
+  String get scheduleConflicts;
+
+  /// No description provided for @pendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Requests'**
+  String get pendingRequests;
+
+  /// No description provided for @totalWeeklyHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Weekly Hours'**
+  String get totalWeeklyHours;
+
+  /// No description provided for @overtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get overtime;
+
+  /// No description provided for @lateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Late Today'**
+  String get lateToday;
+
+  /// No description provided for @absences.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences'**
+  String get absences;
+
+  /// No description provided for @todaysCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Coverage â€” {date}'**
+  String todaysCoverage(String date);
+
+  /// No description provided for @noRequirementsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No staffing requirements defined for today.'**
+  String get noRequirementsToday;
+
+  /// No description provided for @colArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get colArea;
+
+  /// No description provided for @colRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get colRequired;
+
+  /// No description provided for @colScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get colScheduled;
+
+  /// No description provided for @colStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get colStatus;
+
+  /// No description provided for @statusCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'COVERED'**
+  String get statusCovered;
+
+  /// No description provided for @statusOverstaffed.
+  ///
+  /// In en, this message translates to:
+  /// **'OVERSTAFFED'**
+  String get statusOverstaffed;
+
+  /// No description provided for @statusUnderstaffed.
+  ///
+  /// In en, this message translates to:
+  /// **'UNDERSTAFFED'**
+  String get statusUnderstaffed;
+
+  /// No description provided for @weeklyWorkload.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Workload ({date})'**
+  String weeklyWorkload(String date);
+
+  /// No description provided for @teamAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Team average: {hours}h'**
+  String teamAverage(String hours);
+
+  /// No description provided for @redRowsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Red rows are significantly overloaded vs the team (>30% above average), have overtime, or excessive consecutive load.'**
+  String get redRowsNote;
+
+  /// No description provided for @noScheduleDataWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule data for this week.'**
+  String get noScheduleDataWeek;
+
+  /// No description provided for @colHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get colHours;
+
+  /// No description provided for @colDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get colDays;
+
+  /// No description provided for @colNights.
+  ///
+  /// In en, this message translates to:
+  /// **'Nights'**
+  String get colNights;
+
+  /// No description provided for @colWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend'**
+  String get colWeekend;
+
+  /// No description provided for @colLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long'**
+  String get colLong;
+
+  /// No description provided for @colOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get colOvertime;
+
+  /// No description provided for @myDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Dashboard'**
+  String get myDashboardTitle;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back!'**
+  String get welcomeBack;
+
+  /// No description provided for @noPublishedWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule has been published for this week yet.'**
+  String get noPublishedWeek;
+
+  /// No description provided for @mySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'My Schedule'**
+  String get mySchedule;
+
+  /// No description provided for @setAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Availability'**
+  String get setAvailability;
+
+  /// No description provided for @leaveDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave / Day Off'**
+  String get leaveDayOff;
+
+  /// No description provided for @swapShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap Shift'**
+  String get swapShift;
+
+  /// No description provided for @myAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'My Attendance'**
+  String get myAttendance;
+
+  /// No description provided for @employeesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get employeesTitle;
+
+  /// No description provided for @searchEmployeesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employees...'**
+  String get searchEmployeesHint;
+
+  /// No description provided for @hideInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide inactive'**
+  String get hideInactive;
+
+  /// No description provided for @showInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Show inactive'**
+  String get showInactive;
+
+  /// No description provided for @addEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Employee'**
+  String get addEmployee;
+
+  /// No description provided for @noEmployeesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No employees found'**
+  String get noEmployeesFound;
+
+  /// No description provided for @colCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get colCode;
+
+  /// No description provided for @colName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get colName;
+
+  /// No description provided for @colEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get colEmail;
+
+  /// No description provided for @colMaxHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Hours'**
+  String get colMaxHours;
+
+  /// No description provided for @colAllowedAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed Areas'**
+  String get colAllowedAreas;
+
+  /// No description provided for @colActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get colActions;
+
+  /// No description provided for @allAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'All areas'**
+  String get allAreas;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactive;
+
+  /// No description provided for @deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get deactivate;
+
+  /// No description provided for @activate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get activate;
+
+  /// No description provided for @editEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Employee'**
+  String get editEmployee;
+
+  /// No description provided for @firstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First Name *'**
+  String get firstName;
+
+  /// No description provided for @lastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Name *'**
+  String get lastName;
+
+  /// No description provided for @employeeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Code'**
+  String get employeeCode;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phone;
+
+  /// No description provided for @maxWeeklyHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Weekly Hours'**
+  String get maxWeeklyHours;
+
+  /// No description provided for @hireDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hire Date'**
+  String get hireDate;
+
+  /// No description provided for @allowedAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed Areas'**
+  String get allowedAreas;
+
+  /// No description provided for @allowedAreasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave all unchecked to allow every area.'**
+  String get allowedAreasHint;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @shiftTemplatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift Templates'**
+  String get shiftTemplatesTitle;
+
+  /// No description provided for @noTemplatesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No shift templates yet.\nTemplates are shortcuts â€” schedules always store actual start/end times.'**
+  String get noTemplatesYet;
+
+  /// No description provided for @colStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get colStart;
+
+  /// No description provided for @colEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get colEnd;
+
+  /// No description provided for @colDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get colDuration;
+
+  /// No description provided for @colOvernight.
+  ///
+  /// In en, this message translates to:
+  /// **'Overnight'**
+  String get colOvernight;
+
+  /// No description provided for @colActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get colActive;
+
+  /// No description provided for @plusOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'(+1 day)'**
+  String get plusOneDay;
+
+  /// No description provided for @deleteTemplateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template?'**
+  String get deleteTemplateTitle;
+
+  /// No description provided for @deleteTemplateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed. Existing schedules are not affected.'**
+  String deleteTemplateBody(String name);
+
+  /// No description provided for @addShiftTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Shift Template'**
+  String get addShiftTemplate;
+
+  /// No description provided for @editShiftTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Shift Template'**
+  String get editShiftTemplate;
+
+  /// No description provided for @templateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template Name *'**
+  String get templateName;
+
+  /// No description provided for @startTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Time'**
+  String get startTime;
+
+  /// No description provided for @endTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End Time'**
+  String get endTime;
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (hours)'**
+  String get durationHours;
+
+  /// No description provided for @endsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends at {time}'**
+  String endsAt(String time);
+
+  /// No description provided for @nextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'(next day)'**
+  String get nextDay;
+
+  /// No description provided for @overnightShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Overnight shift'**
+  String get overnightShift;
+
+  /// No description provided for @color.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color;
+
+  /// No description provided for @staffingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing Requirements'**
+  String get staffingTitle;
+
+  /// No description provided for @addRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Requirement'**
+  String get addRequirement;
+
+  /// No description provided for @noRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'No requirements defined. Add coverage requirements per area, day and time window.'**
+  String get noRequirements;
+
+  /// No description provided for @colDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get colDay;
+
+  /// No description provided for @colTimeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Window'**
+  String get colTimeWindow;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @deleteRequirementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete requirement?'**
+  String get deleteRequirementTitle;
+
+  /// No description provided for @deleteRequirementBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This staffing requirement will be removed.'**
+  String get deleteRequirementBody;
+
+  /// No description provided for @editRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Requirement'**
+  String get editRequirement;
+
+  /// No description provided for @dayOfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Week'**
+  String get dayOfWeek;
+
+  /// No description provided for @windowStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Window Start'**
+  String get windowStart;
+
+  /// No description provided for @windowEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Window End'**
+  String get windowEnd;
+
+  /// No description provided for @midnightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If End is before or equal to Start, the window spans midnight (e.g. 22:00 â†’ 06:00).'**
+  String get midnightNote;
+
+  /// No description provided for @requiredEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Required Employees'**
+  String get requiredEmployees;
+
+  /// No description provided for @requiredCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Required: {count}'**
+  String requiredCountLabel(String count);
+
+  /// No description provided for @aiAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Scheduling Assistant'**
+  String get aiAssistantTitle;
+
+  /// No description provided for @suggestion1.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Ahmed off on Tuesday.'**
+  String get suggestion1;
+
+  /// No description provided for @suggestion2.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Mohamed to Clinics on Wednesday.'**
+  String get suggestion2;
+
+  /// No description provided for @suggestion3.
+  ///
+  /// In en, this message translates to:
+  /// **'I need two additional employees from 8 AM to 3 PM on Friday.'**
+  String get suggestion3;
+
+  /// No description provided for @suggestion4.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not assign Mina to night shifts this week.'**
+  String get suggestion4;
+
+  /// No description provided for @suggestion5.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate the best schedule for this week.'**
+  String get suggestion5;
+
+  /// No description provided for @assistantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Make Ahmed off on Tuesday'**
+  String get assistantHint;
+
+  /// No description provided for @assistantEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me to change the schedule.\nEvery change is validated and applied only after your approval.'**
+  String get assistantEmptyState;
+
+  /// No description provided for @loadWeekFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Load a week in the scheduler first.'**
+  String get loadWeekFirst;
+
+  /// No description provided for @iUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I understood:'**
+  String get iUnderstood;
+
+  /// No description provided for @validationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation'**
+  String get validationLabel;
+
+  /// No description provided for @noBlockingConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'no blocking conflicts'**
+  String get noBlockingConflicts;
+
+  /// No description provided for @issuesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} issue(s) found'**
+  String issuesFound(String count);
+
+  /// No description provided for @coveragePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage {percent}%'**
+  String coveragePercent(String percent);
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @discardedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Discarded â€” no changes applied.'**
+  String get discardedMsg;
+
+  /// No description provided for @proposedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed Changes'**
+  String get proposedChanges;
+
+  /// No description provided for @coverageAfterChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage after change'**
+  String get coverageAfterChange;
+
+  /// No description provided for @valid.
+  ///
+  /// In en, this message translates to:
+  /// **'VALID'**
+  String get valid;
+
+  /// No description provided for @needsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'NEEDS REVIEW'**
+  String get needsReview;
+
+  /// No description provided for @addedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Added ({count})'**
+  String addedCount(String count);
+
+  /// No description provided for @removedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed ({count})'**
+  String removedCount(String count);
+
+  /// No description provided for @modifiedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified ({count})'**
+  String modifiedCount(String count);
+
+  /// No description provided for @validationFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation findings'**
+  String get validationFindings;
+
+  /// No description provided for @noConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'No conflicts.'**
+  String get noConflicts;
+
+  /// No description provided for @approveApplyDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve & Apply as Draft'**
+  String get approveApplyDraft;
+
+  /// No description provided for @appliedToDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes applied to the DRAFT. Review them in the scheduler and save/publish when ready.'**
+  String get appliedToDraft;
+
+  /// No description provided for @areasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas Management'**
+  String get areasTitle;
+
+  /// No description provided for @noAreasYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No areas defined yet'**
+  String get noAreasYet;
+
+  /// No description provided for @addFirstArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first reception area'**
+  String get addFirstArea;
+
+  /// No description provided for @noDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description'**
+  String get noDescription;
+
+  /// No description provided for @addArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Area'**
+  String get addArea;
+
+  /// No description provided for @editArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Area'**
+  String get editArea;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @iconOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon (optional)'**
+  String get iconOptional;
+
+  /// No description provided for @deleteAreaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Area'**
+  String get deleteAreaTitle;
+
+  /// No description provided for @deleteAreaConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{name}\"?'**
+  String deleteAreaConfirm(String name);
+
+  /// No description provided for @schedulingRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling Rules'**
+  String get schedulingRulesTitle;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved'**
+  String get settingsSaved;
+
+  /// No description provided for @sectionHoursLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours & Limits'**
+  String get sectionHoursLimits;
+
+  /// No description provided for @maxWeeklyHoursDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum weekly hours (default)'**
+  String get maxWeeklyHoursDefault;
+
+  /// No description provided for @maxOvertimePerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum overtime hours per week'**
+  String get maxOvertimePerWeek;
+
+  /// No description provided for @minRestHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum rest hours between shifts'**
+  String get minRestHours;
+
+  /// No description provided for @maxConsecutiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum consecutive working days'**
+  String get maxConsecutiveDays;
+
+  /// No description provided for @sectionPractices.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed Scheduling Practices'**
+  String get sectionPractices;
+
+  /// No description provided for @allowOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Override'**
+  String get allowOverride;
+
+  /// No description provided for @allowOverrideDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin may keep assignments that violate warnings'**
+  String get allowOverrideDesc;
+
+  /// No description provided for @allowLongShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow long shifts (â‰¥ 12h)'**
+  String get allowLongShifts;
+
+  /// No description provided for @allowSplitShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow split shifts'**
+  String get allowSplitShifts;
+
+  /// No description provided for @allowCustomSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow custom schedules'**
+  String get allowCustomSchedules;
+
+  /// No description provided for @allowCustomSchedulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom start/end times beyond shift templates'**
+  String get allowCustomSchedulesDesc;
+
+  /// No description provided for @sectionGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get sectionGeneral;
+
+  /// No description provided for @workingHoursStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Working hours start'**
+  String get workingHoursStart;
+
+  /// No description provided for @workingHoursEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Working hours end'**
+  String get workingHoursEnd;
+
+  /// No description provided for @timezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Timezone'**
+  String get timezone;
+
+  /// No description provided for @weekStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Week starts on'**
+  String get weekStartsOn;
+
+  /// No description provided for @monday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get monday;
+
+  /// No description provided for @sunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get sunday;
+
+  /// No description provided for @enableAttendanceTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable attendance tracking'**
+  String get enableAttendanceTracking;
+
+  /// No description provided for @languageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageSection;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @arabic.
+  ///
+  /// In en, this message translates to:
+  /// **'ط§ظ„ط¹ط±ط¨ظٹط©'**
+  String get arabic;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @weeklyScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Schedule'**
+  String get weeklyScheduleTitle;
+
+  /// No description provided for @addShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Shift'**
+  String get addShift;
+
+  /// No description provided for @unsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get unsavedChanges;
+
+  /// No description provided for @employee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get employee;
+
+  /// No description provided for @copyDayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this day to another'**
+  String get copyDayTooltip;
+
+  /// No description provided for @longShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Long shift'**
+  String get longShift;
+
+  /// No description provided for @splitShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Split Shift'**
+  String get splitShift;
+
+  /// No description provided for @draftGeneratedValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft generated â€” validated with no conflicts'**
+  String get draftGeneratedValid;
+
+  /// No description provided for @draftGeneratedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft generated â€” review the report for unmet requirements'**
+  String get draftGeneratedReview;
+
+  /// No description provided for @concurrentModification.
+  ///
+  /// In en, this message translates to:
+  /// **'Another admin changed this schedule. Reload the week to get their changes.'**
+  String get concurrentModification;
+
+  /// No description provided for @generate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get generate;
+
+  /// No description provided for @copyPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Prev Week'**
+  String get copyPrevWeek;
+
+  /// No description provided for @bulkAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk Assign'**
+  String get bulkAssign;
+
+  /// No description provided for @saveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Draft'**
+  String get saveDraft;
+
+  /// No description provided for @draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get draftSaved;
+
+  /// No description provided for @validate.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate'**
+  String get validate;
+
+  /// No description provided for @noConflictsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No conflicts found'**
+  String get noConflictsFound;
+
+  /// No description provided for @conflictCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} conflict(s) detected'**
+  String conflictCount(String count);
+
+  /// No description provided for @unpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublish'**
+  String get unpublish;
+
+  /// No description provided for @publish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get publish;
+
+  /// No description provided for @newVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New Version'**
+  String get newVersion;
+
+  /// No description provided for @templates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get templates;
+
+  /// No description provided for @splitTheShiftAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Split the shift at:'**
+  String get splitTheShiftAt;
+
+  /// No description provided for @splitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Split Time'**
+  String get splitTime;
+
+  /// No description provided for @split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get split;
+
+  /// No description provided for @copyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Day'**
+  String get copyDay;
+
+  /// No description provided for @copyAllShiftsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all shifts from this day to:'**
+  String get copyAllShiftsFrom;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT'**
+  String get statusDraft;
+
+  /// No description provided for @statusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'PUBLISHED'**
+  String get statusPublished;
+
+  /// No description provided for @statusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'ARCHIVED'**
+  String get statusArchived;
+
+  /// No description provided for @statusOverridden.
+  ///
+  /// In en, this message translates to:
+  /// **'OVERRIDDEN'**
+  String get statusOverridden;
+
+  /// No description provided for @nightShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Night shift'**
+  String get nightShift;
+
+  /// No description provided for @morningShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning shift'**
+  String get morningShift;
+
+  /// No description provided for @eveningShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening shift'**
+  String get eveningShift;
+
+  /// No description provided for @lateShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Late shift'**
+  String get lateShift;
+
+  /// No description provided for @noPublishedWeekYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No published schedule for this week yet.'**
+  String get noPublishedWeekYet;
+
+  /// No description provided for @noShiftsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts assigned this week.'**
+  String get noShiftsWeek;
+
+  /// No description provided for @colShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get colShift;
+
+  /// No description provided for @colDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get colDate;
+
+  /// No description provided for @dayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get dayMon;
+
+  /// No description provided for @dayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get dayTue;
+
+  /// No description provided for @dayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get dayWed;
+
+  /// No description provided for @dayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get dayThu;
+
+  /// No description provided for @dayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get dayFri;
+
+  /// No description provided for @daySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get daySat;
+
+  /// No description provided for @daySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get daySun;
+
+  /// No description provided for @dayShortMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get dayShortMon;
+
+  /// No description provided for @dayShortTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get dayShortTue;
+
+  /// No description provided for @dayShortWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get dayShortWed;
+
+  /// No description provided for @dayShortThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get dayShortThu;
+
+  /// No description provided for @dayShortFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get dayShortFri;
+
+  /// No description provided for @dayShortSat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get dayShortSat;
+
+  /// No description provided for @dayShortSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get dayShortSun;
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave & Day Off'**
+  String get leaveTitle;
+
+  /// No description provided for @newRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'New Request'**
+  String get newRequest;
+
+  /// No description provided for @requestDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a Day Off'**
+  String get requestDayOff;
+
+  /// No description provided for @noRequestsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet.'**
+  String get noRequestsYet;
+
+  /// No description provided for @vacation.
+  ///
+  /// In en, this message translates to:
+  /// **'Vacation'**
+  String get vacation;
+
+  /// No description provided for @sickLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Sick leave'**
+  String get sickLeave;
+
+  /// No description provided for @personal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get personal;
+
+  /// No description provided for @leaveTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveTypeOther;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get statusPending;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'approved'**
+  String get statusApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'rejected'**
+  String get statusRejected;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @requestDayOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a Day Off'**
+  String get requestDayOffTitle;
+
+  /// No description provided for @requestLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Leave'**
+  String get requestLeaveTitle;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @dayOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requested day will be marked as unavailable until the admin approves.'**
+  String get dayOffNote;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get day;
+
+  /// No description provided for @from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from;
+
+  /// No description provided for @to.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get to;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get notesOptional;
+
+  /// No description provided for @leaveRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Requests'**
+  String get leaveRequestsTitle;
+
+  /// No description provided for @noLeaveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No leave requests.'**
+  String get noLeaveRequests;
+
+  /// No description provided for @employeeIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee {id}'**
+  String employeeIdLabel(String id);
+
+  /// No description provided for @noNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes'**
+  String get noNotes;
+
+  /// No description provided for @approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @leaveApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave approved'**
+  String get leaveApprovedTitle;
+
+  /// No description provided for @leaveRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave rejected'**
+  String get leaveRejectedTitle;
+
+  /// No description provided for @leaveApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {type} request starting {date} was approved.'**
+  String leaveApprovedBody(String type, String date);
+
+  /// No description provided for @leaveRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {type} request starting {date} was rejected.'**
+  String leaveRejectedBody(String type, String date);
+
+  /// No description provided for @requestSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Swap'**
+  String get requestSwap;
+
+  /// No description provided for @noUpcomingShiftsSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no upcoming shifts to swap.'**
+  String get noUpcomingShiftsSwap;
+
+  /// No description provided for @noSwapRequestsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No swap requests yet.'**
+  String get noSwapRequestsYet;
+
+  /// No description provided for @shiftOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift on {datetime}'**
+  String shiftOn(String datetime);
+
+  /// No description provided for @requestedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested {date}'**
+  String requestedOn(String date);
+
+  /// No description provided for @requestShiftSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Shift Swap'**
+  String get requestShiftSwap;
+
+  /// No description provided for @selectYourShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your shift:'**
+  String get selectYourShift;
+
+  /// No description provided for @reasonColleague.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason / preferred colleague (optional)'**
+  String get reasonColleague;
+
+  /// No description provided for @swapApprovalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The swap takes effect only after admin approval.'**
+  String get swapApprovalNote;
+
+  /// No description provided for @swapRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap Requests'**
+  String get swapRequestsTitle;
+
+  /// No description provided for @noSwapRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No swap requests.'**
+  String get noSwapRequests;
+
+  /// No description provided for @employeeShiftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee {id} â€¢ shift {datetime}'**
+  String employeeShiftLabel(String id, String datetime);
+
+  /// No description provided for @swapApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap approved'**
+  String get swapApprovedTitle;
+
+  /// No description provided for @swapRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap rejected'**
+  String get swapRejectedTitle;
+
+  /// No description provided for @swapApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shift swap for {date} was approved.'**
+  String swapApprovedBody(String date);
+
+  /// No description provided for @swapRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shift swap for {date} was rejected.'**
+  String swapRejectedBody(String date);
+
+  /// No description provided for @myAvailabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Availability'**
+  String get myAvailabilityTitle;
+
+  /// No description provided for @addLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addLabel;
+
+  /// No description provided for @noAvailabilityEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No availability entries. Add when you are unavailable or available.'**
+  String get noAvailabilityEntries;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get available;
+
+  /// No description provided for @unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get unavailable;
+
+  /// No description provided for @recurringLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'(recurring)'**
+  String get recurringLabel;
+
+  /// No description provided for @setAvailabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Availability'**
+  String get setAvailabilityTitle;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @repeatWeeklyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat weekly on:'**
+  String get repeatWeeklyOn;
+
+  /// No description provided for @myAttendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Attendance'**
+  String get myAttendanceTitle;
+
+  /// No description provided for @workingSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Working since {time}'**
+  String workingSince(String time);
+
+  /// No description provided for @lateMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'({minutes}m late)'**
+  String lateMinutesLabel(String minutes);
+
+  /// No description provided for @plannedEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned end {time}'**
+  String plannedEnd(String time);
+
+  /// No description provided for @checkOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Out'**
+  String get checkOut;
+
+  /// No description provided for @noAttendanceRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance records.\nRecords are generated automatically from published schedules.'**
+  String get noAttendanceRecords;
+
+  /// No description provided for @lateChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Late {minutes}m'**
+  String lateChip(String minutes);
+
+  /// No description provided for @earlyLeaveChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Early leave {minutes}m'**
+  String earlyLeaveChip(String minutes);
+
+  /// No description provided for @overtimeChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime +{minutes}m'**
+  String overtimeChip(String minutes);
+
+  /// No description provided for @checkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check In'**
+  String get checkIn;
+
+  /// No description provided for @planned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get planned;
+
+  /// No description provided for @actual.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual'**
+  String get actual;
+
+  /// No description provided for @noteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: {notes}'**
+  String noteLabel(String notes);
+
+  /// No description provided for @statusPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get statusPresent;
+
+  /// No description provided for @statusLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get statusLate;
+
+  /// No description provided for @statusEarlyLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Leave'**
+  String get statusEarlyLeave;
+
+  /// No description provided for @statusAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get statusAbsent;
+
+  /// No description provided for @statusScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get statusScheduled;
+
+  /// No description provided for @summaryEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Early'**
+  String get summaryEarly;
+
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendanceTitle;
+
+  /// No description provided for @syncFromSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync from published schedule'**
+  String get syncFromSchedule;
+
+  /// No description provided for @noRecordsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance records this week.'**
+  String get noRecordsWeek;
+
+  /// No description provided for @colPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get colPlanned;
+
+  /// No description provided for @colActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual'**
+  String get colActual;
+
+  /// No description provided for @colEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Early'**
+  String get colEarly;
+
+  /// No description provided for @markAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark absent'**
+  String get markAbsent;
+
+  /// No description provided for @addNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Note'**
+  String get addNote;
+
+  /// No description provided for @markedAbsentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked absent by admin'**
+  String get markedAbsentNote;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get noNotificationsYet;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @noConflictsDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'No conflicts detected'**
+  String get noConflictsDetected;
+
+  /// No description provided for @conflictsDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts Detected'**
+  String get conflictsDetected;
+
+  /// No description provided for @overridden.
+  ///
+  /// In en, this message translates to:
+  /// **'Overridden'**
+  String get overridden;
+
+  /// No description provided for @employeeColon.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee: {name}'**
+  String employeeColon(String name);
+
+  /// No description provided for @areaColon.
+  ///
+  /// In en, this message translates to:
+  /// **'Area: {name}'**
+  String areaColon(String name);
+
+  /// No description provided for @draftGeneratedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft Generated â€” DRAFT only'**
+  String get draftGeneratedTitle;
+
+  /// No description provided for @couldNotSatisfy.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be satisfied'**
+  String get couldNotSatisfy;
+
+  /// No description provided for @noBlockingIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocking issues; review warnings below.'**
+  String get noBlockingIssues;
+
+  /// No description provided for @missingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'missing {count}'**
+  String missingCount(String count);
+
+  /// No description provided for @warnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get warnings;
+
+  /// No description provided for @perEmployeeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-employee statistics'**
+  String get perEmployeeStats;
+
+  /// No description provided for @colShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts'**
+  String get colShifts;
+
+  /// No description provided for @reviewDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Draft'**
+  String get reviewDraft;
+
+  /// No description provided for @missingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get missingLabel;
+
+  /// No description provided for @extraLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra'**
+  String get extraLabel;
+
+  /// No description provided for @bulkAssignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk Assign Employees'**
+  String get bulkAssignTitle;
+
+  /// No description provided for @selectEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Employees:'**
+  String get selectEmployees;
+
+  /// No description provided for @assign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign'**
+  String get assign;
+
+  /// No description provided for @scheduleTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Template'**
+  String get scheduleTemplate;
+
+  /// No description provided for @saveTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Template'**
+  String get saveTemplate;
+
+  /// No description provided for @applyTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Template'**
+  String get applyTemplate;
+
+  /// No description provided for @applyTemplateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply the currently saved template to this week? (Coming from saved templates)'**
+  String get applyTemplateQuestion;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @editShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Shift'**
+  String get editShift;
+
+  /// No description provided for @inactiveArea.
+  ///
+  /// In en, this message translates to:
+  /// **'(inactive)'**
+  String get inactiveArea;
+
+  /// No description provided for @overnightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If End Time is before Start Time, the shift is treated as overnight (next day).'**
+  String get overnightNote;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @currentArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Current area'**
+  String get currentArea;
+
+  /// No description provided for @timeRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Time remaining: {time}'**
+  String timeRemaining(String time);
+
+  /// No description provided for @noPublishedShiftNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No published shift right now.'**
+  String get noPublishedShiftNow;
+
+  /// No description provided for @notWorkingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not working at this moment.'**
+  String get notWorkingNow;
+
+  /// No description provided for @noUpcomingPublishedShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming published shifts'**
+  String get noUpcomingPublishedShifts;
+
+  /// No description provided for @scheduleWillAppear.
+  ///
+  /// In en, this message translates to:
+  /// **'Your schedule will appear here once admin publishes it.'**
+  String get scheduleWillAppear;
+
+  /// No description provided for @nextShiftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {day} â€¢ {time}'**
+  String nextShiftLabel(String day, String time);
+
+  /// No description provided for @workingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Working now'**
+  String get workingNow;
+
+  /// No description provided for @notStartedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get notStartedYet;
+
+  /// No description provided for @finishedForToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished for today'**
+  String get finishedForToday;
+
+  /// No description provided for @dayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get dayOff;
+
+  /// No description provided for @noUpcomingShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming shifts'**
+  String get noUpcomingShifts;
+
+  /// No description provided for @hoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String hoursShort(String hours);
+
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// No description provided for @generateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create login account'**
+  String get generateAccount;
+
+  /// No description provided for @generateAccountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'An email/password sign-in account will be created in Firebase Authentication.'**
+  String get generateAccountDesc;
+
+  /// No description provided for @temporaryPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary password'**
+  String get temporaryPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// No description provided for @generatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get generatePassword;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get passwordMinLength;
+
+  /// No description provided for @passwordNeverStored.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is a Firebase Authentication credential only - it is never stored in Firestore.'**
+  String get passwordNeverStored;
+
+  /// No description provided for @colAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get colAccount;
+
+  /// No description provided for @colShiftsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts'**
+  String get colShiftsWeek;
+
+  /// No description provided for @accountLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get accountLinked;
+
+  /// No description provided for @accountNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'No login'**
+  String get accountNotLinked;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get viewDetails;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset email sent to {email}'**
+  String resetPasswordSent(String email);
+
+  /// No description provided for @deleteEmployeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete employee?'**
+  String get deleteEmployeeTitle;
+
+  /// No description provided for @deleteEmployeeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be removed permanently, including their login profile. Consider deactivating instead to keep history.'**
+  String deleteEmployeeBody(String name);
+
+  /// No description provided for @employeeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee saved'**
+  String get employeeSaved;
+
+  /// No description provided for @accountCreatedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Login account created for {email}'**
+  String accountCreatedFor(String email);
+
+  /// No description provided for @accountReused.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing account linked for {email}'**
+  String accountReused(String email);
+
+  /// No description provided for @authErrEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account.'**
+  String get authErrEmailInUse;
+
+  /// No description provided for @authErrWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak.'**
+  String get authErrWeakPassword;
+
+  /// No description provided for @accountUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the login account. Please try again.'**
+  String get accountUnknownError;
+
+  /// No description provided for @shiftsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} this week'**
+  String shiftsThisWeek(String count);
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get everyDay;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get roleLabel;
+
+  /// No description provided for @roleEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get roleEmployee;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @roleAdminHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins can create, edit and publish schedules and manage employees.'**
+  String get roleAdminHint;
+
+  /// No description provided for @roleNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a login account to assign a role.'**
+  String get roleNeedsAccount;
+
+  /// No description provided for @builderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Schedule Builder'**
+  String get builderTitle;
+
+  /// No description provided for @smartBuilderNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Builder'**
+  String get smartBuilderNav;
+
+  /// No description provided for @employeePool.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get employeePool;
+
+  /// No description provided for @autoFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Fill'**
+  String get autoFill;
+
+  /// No description provided for @autoFillDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Fill created a DRAFT — review it before publishing.'**
+  String get autoFillDone;
+
+  /// No description provided for @suggestEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested employees for this slot'**
+  String get suggestEmployees;
+
+  /// No description provided for @noSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No eligible employees for this slot.'**
+  String get noSuggestions;
+
+  /// No description provided for @chooseTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a saved template'**
+  String get chooseTemplate;
+
+  /// No description provided for @noSavedTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved templates yet. Save one from the menu.'**
+  String get noSavedTemplates;
+
+  /// No description provided for @requiredAssignedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Req {required} / Asg {assigned}'**
+  String requiredAssignedLabel(String required, String assigned);
+
+  /// No description provided for @templateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Template saved'**
+  String get templateSaved;
+
+  /// No description provided for @filterAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get filterAllStatuses;
+
+  /// No description provided for @filterByArea.
+  ///
+  /// In en, this message translates to:
+  /// **'All areas'**
+  String get filterByArea;
+
+  /// No description provided for @employeeDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Details'**
+  String get employeeDetailsTitle;
+
+  /// No description provided for @sectionProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get sectionProfile;
+
+  /// No description provided for @sectionPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Work Permissions'**
+  String get sectionPermissions;
+
+  /// No description provided for @sectionStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Statistics'**
+  String get sectionStats;
+
+  /// No description provided for @allowedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get allowedLabel;
+
+  /// No description provided for @notAllowedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Allowed'**
+  String get notAllowedLabel;
+
+  /// No description provided for @hoursThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours this week'**
+  String get hoursThisWeek;
+
+  /// No description provided for @hoursThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours this month'**
+  String get hoursThisMonth;
+
+  /// No description provided for @totalShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Total shifts'**
+  String get totalShifts;
+
+  /// No description provided for @nightShiftsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Night shifts'**
+  String get nightShiftsCount;
+
+  /// No description provided for @weekendShiftsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend shifts'**
+  String get weekendShiftsCount;
+
+  /// No description provided for @upcomingShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming shifts'**
+  String get upcomingShifts;
+
+  /// No description provided for @accountStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account status'**
+  String get accountStatusLabel;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get myProfile;
+
+  /// No description provided for @sectionAccountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Information'**
+  String get sectionAccountInfo;
+
+  /// No description provided for @permissionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Work permissions are managed by the administrator.'**
+  String get permissionsNote;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @areaNotAllowedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'not allowed for this employee'**
+  String get areaNotAllowedSuffix;
+
+  /// No description provided for @areaNotAllowedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not in this employee\'s allowed areas. The conflict detector will flag it and you can override explicitly.'**
+  String areaNotAllowedWarning(String name);
+
+  /// No description provided for @leaveRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave requested'**
+  String get leaveRequested;
+
+  /// No description provided for @alreadyAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Already assigned to {shift} — {area}'**
+  String alreadyAssigned(String shift, String area);
+
+  /// No description provided for @selectEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Select employee...'**
+  String get selectEmployee;
+
+  /// No description provided for @removeEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeEmployee;
+
+  /// No description provided for @suitableEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Suitable employees'**
+  String get suitableEmployees;
+
+  /// No description provided for @unsuitableEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsuitable employees'**
+  String get unsuitableEmployees;
+
+  /// No description provided for @reasonOverloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Overloaded'**
+  String get reasonOverloaded;
+
+  /// No description provided for @reasonNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed in area'**
+  String get reasonNotAllowed;
+
+  /// No description provided for @reasonConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift conflict'**
+  String get reasonConflict;
+
+  /// No description provided for @reasonLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get reasonLeave;
+
+  /// No description provided for @reasonUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get reasonUnavailable;
+
+  /// No description provided for @weeklyHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly hours'**
+  String get weeklyHours;
+
+  /// No description provided for @allowedInArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed in area'**
+  String get allowedInArea;
+
+  /// No description provided for @notAllowedInArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed in area'**
+  String get notAllowedInArea;
+
+  /// No description provided for @availabilityStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get availabilityStatus;
+
+  /// No description provided for @leaveStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave status'**
+  String get leaveStatus;
+
+  /// No description provided for @preferredAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred areas (priority order)'**
+  String get preferredAreas;
+
+  /// No description provided for @preferredAreasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder. The scheduler assigns the highest listed area first when the employee is eligible and the slot would not leave another area understaffed.'**
+  String get preferredAreasHint;
+
+  /// No description provided for @preferredAreasEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No preference order yet — the scheduler treats all allowed areas equally.'**
+  String get preferredAreasEmpty;
+
+  /// No description provided for @addPreferredArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add area to preference list'**
+  String get addPreferredArea;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @cannotRemoveOwnAdminRole.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot remove your own admin role.'**
+  String get cannotRemoveOwnAdminRole;
+
+  /// No description provided for @firebaseOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase is not configured. Running in offline mode.'**
+  String get firebaseOfflineBanner;
+
+  /// No description provided for @navHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & guide'**
+  String get navHelp;
+
+  /// No description provided for @groupOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get groupOverview;
+
+  /// No description provided for @groupScheduling.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling'**
+  String get groupScheduling;
+
+  /// No description provided for @groupTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get groupTeam;
+
+  /// No description provided for @groupRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get groupRequests;
+
+  /// No description provided for @groupSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup'**
+  String get groupSetup;
+
+  /// No description provided for @groupMySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'My work'**
+  String get groupMySchedule;
+
+  /// No description provided for @groupMyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get groupMyRequests;
+
+  /// No description provided for @groupMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get groupMyAccount;
+
+  /// No description provided for @boardTabDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get boardTabDay;
+
+  /// No description provided for @boardTabWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get boardTabWeek;
+
+  /// No description provided for @boardThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get boardThisWeek;
+
+  /// No description provided for @boardAddPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get boardAddPerson;
+
+  /// No description provided for @boardNobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is scheduled in this area on this day.'**
+  String get boardNobodyYet;
+
+  /// No description provided for @boardCoverageNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No staffing need'**
+  String get boardCoverageNone;
+
+  /// No description provided for @boardCoverageOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered'**
+  String get boardCoverageOk;
+
+  /// No description provided for @boardCoverageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Needs 1 more} other{Needs {count} more}}'**
+  String boardCoverageMissing(int count);
+
+  /// No description provided for @boardCoverageExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 extra} other{{count} extra}}'**
+  String boardCoverageExtra(int count);
+
+  /// No description provided for @boardMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get boardMoreActions;
+
+  /// No description provided for @boardAreaView.
+  ///
+  /// In en, this message translates to:
+  /// **'Area & shift view'**
+  String get boardAreaView;
+
+  /// No description provided for @boardSetupMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the setup first'**
+  String get boardSetupMissingTitle;
+
+  /// No description provided for @boardSetupMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A schedule needs areas, shift templates, staffing needs and employees.'**
+  String get boardSetupMissingBody;
+
+  /// No description provided for @boardSetupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the checklist'**
+  String get boardSetupAction;
+
+  /// No description provided for @boardEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This week is empty'**
+  String get boardEmptyTitle;
+
+  /// No description provided for @boardEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Press \"Auto-generate\" and the system fills the week from your staffing needs.'**
+  String get boardEmptyBody;
+
+  /// No description provided for @boardIssuesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 alert to review} other{{count} alerts to review}}'**
+  String boardIssuesTitle(int count);
+
+  /// No description provided for @boardIssuesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the alerts list below and fix the red ones first, then save.'**
+  String get boardIssuesBody;
+
+  /// No description provided for @boardReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks good'**
+  String get boardReadyTitle;
+
+  /// No description provided for @boardReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts. Save the draft, then publish it so employees can see it.'**
+  String get boardReadyBody;
+
+  /// No description provided for @boardPublishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get boardPublishedTitle;
+
+  /// No description provided for @boardPublishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees can see this week. Unpublish to edit freely.'**
+  String get boardPublishedBody;
+
+  /// No description provided for @boardWeekHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any cell to open that day.'**
+  String get boardWeekHint;
+
+  /// No description provided for @boardShiftDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift deleted'**
+  String get boardShiftDeleted;
+
+  /// No description provided for @boardUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get boardUndo;
+
+  /// No description provided for @boardHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String boardHours(String hours);
+
+  /// No description provided for @boardDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get boardDayEmpty;
+
+  /// No description provided for @boardDayOk.
+  ///
+  /// In en, this message translates to:
+  /// **'covered'**
+  String get boardDayOk;
+
+  /// No description provided for @boardDayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'short of staff'**
+  String get boardDayShort;
+
+  /// No description provided for @boardDayIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'has alerts'**
+  String get boardDayIssues;
+
+  /// No description provided for @boardGenerateConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the current draft?'**
+  String get boardGenerateConfirmTitle;
+
+  /// No description provided for @boardGenerateConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-generate rebuilds this week. Nothing is saved until you press Save.'**
+  String get boardGenerateConfirmBody;
+
+  /// No description provided for @boardUnsavedBar.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes'**
+  String get boardUnsavedBar;
+
+  /// No description provided for @boardAlertsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get boardAlertsSection;
+
+  /// No description provided for @boardNoShiftDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts on this day yet.'**
+  String get boardNoShiftDay;
+
+  /// No description provided for @checklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get checklistTitle;
+
+  /// No description provided for @checklistSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do these steps in order. The highlighted one is next.'**
+  String get checklistSubtitle;
+
+  /// No description provided for @checklistProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String checklistProgress(int done, int total);
+
+  /// No description provided for @ckAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reception areas'**
+  String get ckAreas;
+
+  /// No description provided for @ckAreasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where people work, e.g. the Emergency window.'**
+  String get ckAreasHint;
+
+  /// No description provided for @ckShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Define shift templates'**
+  String get ckShifts;
+
+  /// No description provided for @ckShiftsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Work blocks like Morning 08:00–16:00.'**
+  String get ckShiftsHint;
+
+  /// No description provided for @ckStaffing.
+  ///
+  /// In en, this message translates to:
+  /// **'Set staffing needs'**
+  String get ckStaffing;
+
+  /// No description provided for @ckStaffingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many people each area needs, per shift and day.'**
+  String get ckStaffingHint;
+
+  /// No description provided for @ckEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Add employees'**
+  String get ckEmployees;
+
+  /// No description provided for @ckEmployeesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who will be scheduled; each gets a login.'**
+  String get ckEmployeesHint;
+
+  /// No description provided for @ckGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Build this week\'s schedule'**
+  String get ckGenerate;
+
+  /// No description provided for @ckGenerateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Auto-generate, then review.'**
+  String get ckGenerateHint;
+
+  /// No description provided for @ckPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish the schedule'**
+  String get ckPublish;
+
+  /// No description provided for @ckPublishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'So employees can see their shifts.'**
+  String get ckPublishHint;
+
+  /// No description provided for @ckOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ckOpen;
+
+  /// No description provided for @attnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get attnTitle;
+
+  /// No description provided for @attnAllGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs your attention right now.'**
+  String get attnAllGood;
+
+  /// No description provided for @attnReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get attnReview;
+
+  /// No description provided for @attnPendingLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 leave request is waiting} other{{count} leave requests are waiting}}'**
+  String attnPendingLeaves(int count);
+
+  /// No description provided for @attnPendingSwaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 swap request is waiting} other{{count} swap requests are waiting}}'**
+  String attnPendingSwaps(int count);
+
+  /// No description provided for @attnScheduleErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 error in this week\'s schedule} other{{count} errors in this week\'s schedule}}'**
+  String attnScheduleErrors(int count);
+
+  /// No description provided for @attnShortToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 area is short of staff today} other{{count} areas are short of staff today}}'**
+  String attnShortToday(int count);
+
+  /// No description provided for @moreNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'More numbers'**
+  String get moreNumbers;
+
+  /// No description provided for @loginHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Your manager creates it for you.'**
+  String get loginHelp;
+
+  /// No description provided for @emptyAttendanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Records appear when employees check in to published shifts.'**
+  String get emptyAttendanceHint;
+
+  /// No description provided for @emptyEmployeesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press \"Add employee\" to create the first one.'**
+  String get emptyEmployeesHint;
+
+  /// No description provided for @emptyLeavesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave requests from employees will appear here.'**
+  String get emptyLeavesHint;
+
+  /// No description provided for @emptyMyLeavesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press \"Request leave\" to ask for time off.'**
+  String get emptyMyLeavesHint;
+
+  /// No description provided for @emptyRequirementsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the system how many people each area needs. Auto-generate relies on it.'**
+  String get emptyRequirementsHint;
+
+  /// No description provided for @emptySwapsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap requests from employees will appear here.'**
+  String get emptySwapsHint;
+
+  /// No description provided for @emptyMySwapsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press \"Request swap\" to trade a shift with a colleague.'**
+  String get emptyMySwapsHint;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
+}

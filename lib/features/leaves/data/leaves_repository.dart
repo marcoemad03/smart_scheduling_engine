@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -143,7 +144,7 @@ final myLeavesViewModelProvider =
     StateNotifierProvider<LeaveViewModel, AsyncValue<List<LeaveRequest>>>((ref) {
   return LeaveViewModel(
     LeaveRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
-    employeeId: FirebaseAuth.instance.currentUser?.uid ?? '',
+    employeeId: ref.watch(currentEmployeeIdProvider),
     adminMode: false,
   );
 });

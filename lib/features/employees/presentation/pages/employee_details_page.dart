@@ -1,5 +1,6 @@
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -35,6 +36,7 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.employeeDetailsTitle),
+        actions: const [PageHelpButton(), SizedBox(width: 8)],
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/admin/employees'),

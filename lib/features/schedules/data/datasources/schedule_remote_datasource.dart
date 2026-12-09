@@ -35,7 +35,7 @@ class ScheduleRemoteDataSource {
         .toList();
   }
 
-  Future<void> saveSchedule(WeeklyScheduleModel schedule) async {
+  Future<DateTime?> saveSchedule(WeeklyScheduleModel schedule) async {
     final docId = _docId(schedule.weekStartDate);
     final docRef = firestore.collection('weeklySchedules').doc(docId);
 
@@ -61,6 +61,20 @@ class ScheduleRemoteDataSource {
       data['updatedAt'] = FieldValue.serverTimestamp();
       tx.set(docRef, data, SetOptions(merge: true));
     });
+    // The server timestamp is only known after commit: read it back so the
+    // editor's next save compares against the real value.
+    final saved = await docRef.get(const GetOptions(source: Source.server));
+    return (saved.data()?['updatedAt'] as Timestamp?)?.toDate();
+  }
+
+  Future<void> archiveVersion(WeeklyScheduleModel schedule) async {
+    final docId = _docId(schedule.weekStartDate);
+    await firestore
+        .collection('weeklySchedules')
+        .doc(docId)
+        .collection('versions')
+        .doc('v${schedule.version}')
+        .set(schedule.toJson());
   }
 
   Future<void> deleteSchedule(String scheduleId) async {

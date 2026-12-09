@@ -353,18 +353,8 @@ class ScheduleGenerator {
     return score;
   }
 
-  bool _overlapsBlock(_TimeWindow slot, AvailabilityBlock block) {
-    if (block.isRecurring) {
-      if (!(block.recurrenceDays.contains(slot.start.weekday))) return false;
-      final blockStart = slot.start.add(Duration(
-          minutes: block.startDateTime.hour * 60 + block.startDateTime.minute));
-      final blockEnd = slot.start.add(Duration(
-          minutes: block.endDateTime.hour * 60 + block.endDateTime.minute));
-      return slot.start.isBefore(blockEnd) && blockStart.isBefore(slot.end);
-    }
-    return slot.start.isBefore(block.endDateTime) &&
-        block.startDateTime.isBefore(slot.end);
-  }
+  bool _overlapsBlock(_TimeWindow slot, AvailabilityBlock block) =>
+      block.overlaps(slot.start, slot.end);
 
   bool _isNight(ScheduleAssignment a) =>
       a.isOvernight || a.startDateTime.hour >= 21;

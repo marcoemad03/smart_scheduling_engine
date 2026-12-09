@@ -52,17 +52,22 @@ class AssistantEngine {
     for (final command in commands) {
       switch (command) {
         case SetDayOffCommand c:
-          removed.addAll(assignments.where((a) =>
-              a.employeeId == c.employeeId && _sameDay(a.scheduledDate, c.date)));
+          final dayOff = assignments
+              .where((a) =>
+                  a.employeeId == c.employeeId &&
+                  _sameDay(a.scheduledDate, c.date))
+              .toList();
+          removed.addAll(dayOff);
           assignments = assignments
               .where((a) =>
                   !(a.employeeId == c.employeeId &&
                       _sameDay(a.scheduledDate, c.date)))
               .toList();
           explanations.add(
-              '${removed.length} assignment(s) removed for ${c.employeeName} on ${_d(c.date)}');
+              '${dayOff.length} assignment(s) removed for ${c.employeeName} on ${_d(c.date)}');
 
         case MoveAssignmentAreaCommand c:
+          var movedCount = 0;
           for (var i = 0; i < assignments.length; i++) {
             final a = assignments[i];
             if (a.employeeId == c.employeeId &&
@@ -71,9 +76,10 @@ class AssistantEngine {
               final updated = a.copyWith(areaId: c.newAreaId);
               modified.add((a, updated));
               assignments[i] = updated;
+              movedCount++;
             }
           }
-          if (modified.isEmpty) {
+          if (movedCount == 0) {
             explanations.add(
                 'No matching assignment found for ${c.employeeName} on ${_d(c.date)}.');
           }

@@ -109,6 +109,36 @@ class EmployeeAccountService {
     }, SetOptions(merge: true));
   }
 
+  /// Stores which `Employee.id` belongs to the login [uid]. Security rules and
+  /// the app both resolve "who am I" through this link, and verify it against
+  /// `employees/{id}.authUid` (which only admins can write).
+  Future<void> linkEmployeeToUser(String uid, String employeeId) async {
+    await firestore
+        .collection('users')
+        .doc(uid)
+        .set({'linkedEmployeeId': employeeId}, SetOptions(merge: true));
+  }
+
+  /// Repairs missing/outdated links for every employee that has an account.
+  /// Safe to run repeatedly; only writes where the stored link differs.
+  Future<int> syncAccountLinks() async {
+    final employees = await firestore.collection('employees').get();
+    var fixed = 0;
+    for (final doc in employees.docs) {
+      final data = doc.data();
+      final uid = data['authUid'] as String? ?? '';
+      if (uid.isEmpty) continue;
+      final employeeId = data['employeeId'] as String? ?? doc.id;
+      final user = await firestore.collection('users').doc(uid).get();
+      if (!user.exists) continue;
+      if ((user.data()?['linkedEmployeeId'] as String? ?? '') != employeeId) {
+        await linkEmployeeToUser(uid, employeeId);
+        fixed++;
+      }
+    }
+    return fixed;
+  }
+
   /// Sends a password reset email for an employee's account.
   Future<void> sendPasswordReset(String email) async {
     await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
@@ -130,6 +160,11 @@ class EmployeeAccountService {
         .set({'role': role}, SetOptions(merge: true));
   }
 }
+
+/// Runs [EmployeeAccountService.syncAccountLinks] once per admin session.
+final accountLinksSyncProvider = FutureProvider<int>((ref) async {
+  return ref.read(employeeAccountServiceProvider).syncAccountLinks();
+});
 
 final employeeAccountServiceProvider = Provider<EmployeeAccountService>((ref) {
   return EmployeeAccountService(

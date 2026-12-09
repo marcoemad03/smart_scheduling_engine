@@ -1,6 +1,6 @@
 ﻿import 'dart:async';
 
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,6 +8,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
+import 'package:reception_workforce_scheduler/app/app_shell.dart';
+import 'package:reception_workforce_scheduler/features/employees/domain/services/employee_account_service.dart';
+import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
 
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/dashboard/presentation/pages/admin_dashboard_page.dart';
@@ -31,6 +34,8 @@ import '../features/attendance/presentation/pages/admin_attendance_page.dart';
 import '../features/employees/presentation/pages/employee_details_page.dart';
 import '../features/employees/presentation/pages/employee_list_page.dart';
 import '../features/employees/presentation/pages/employee_profile_page.dart';
+import '../features/help/help_content.dart';
+import '../features/help/help_page.dart';
 
 class AppRoutes {
   static final _authNotifier = AuthRoleNotifier();
@@ -87,6 +92,7 @@ class AppRoutes {
           GoRoute(path: '/admin/swaps', name: 'swaps', builder: (context, state) => const AdminSwapRequestsPage()),
           GoRoute(path: '/admin/attendance', name: 'attendance', builder: (context, state) => const AdminAttendancePage()),
           GoRoute(path: '/admin/settings', name: 'settings', builder: (context, state) => const SystemSettingsPage()),
+          GoRoute(path: '/admin/help', name: 'adminHelp', builder: (context, state) => const HelpPage(audience: HelpAudience.admin)),
         ],
       ),
       ShellRoute(
@@ -100,6 +106,7 @@ class AppRoutes {
           GoRoute(path: '/employee/attendance', name: 'my_attendance', builder: (context, state) => const MyAttendancePage()),
           GoRoute(path: '/employee/notifications', name: 'notifications', builder: (context, state) => const NotificationsPage()),
           GoRoute(path: '/employee/profile', name: 'my_profile', builder: (context, state) => const EmployeeProfilePage()),
+          GoRoute(path: '/employee/help', name: 'employeeHelp', builder: (context, state) => const HelpPage(audience: HelpAudience.employee)),
         ],
       ),
     ],
@@ -165,52 +172,34 @@ class AdminDashboardShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final List<Map<String, dynamic>> items = [
-      {'icon': Icons.dashboard_outlined, 'label': l10n.navDashboard, 'route': '/admin'},
-      {'icon': Icons.people_outline, 'label': l10n.navEmployees, 'route': '/admin/employees'},
-      {'icon': Icons.room_outlined, 'label': l10n.navAreas, 'route': '/admin/areas'},
-      {'icon': Icons.schedule_outlined, 'label': l10n.navShifts, 'route': '/admin/shifts'},
-      {'icon': Icons.badge_outlined, 'label': l10n.navStaffing, 'route': '/admin/staffing'},
-      {'icon': Icons.calendar_today_outlined, 'label': l10n.navSchedules, 'route': '/admin/schedules'},
-      {'icon': Icons.grid_view_outlined, 'label': l10n.smartBuilderNav, 'route': '/admin/builder'},
-      {'icon': Icons.smart_toy_outlined, 'label': l10n.navAiAssistant, 'route': '/admin/assistant'},
-      {'icon': Icons.event_available_outlined, 'label': l10n.navLeaves, 'route': '/admin/leaves'},
-      {'icon': Icons.swap_horiz_outlined, 'label': l10n.navSwaps, 'route': '/admin/swaps'},
-      {'icon': Icons.check_circle_outline, 'label': l10n.navAttendance, 'route': '/admin/attendance'},
-      {'icon': Icons.settings_outlined, 'label': l10n.navSettings, 'route': '/admin/settings'},
-    ];
-
-    int selectedIndex = 0;
-    for (int i = 0; i < items.length; i++) {
-      if ((items[i]['route'] as String) == GoRouterState.of(context).uri.toString()) {
-        selectedIndex = i;
-        break;
-      }
-    }
-
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (index) => context.go(items[index]['route'] as String),
-            destinations: items.map((item) => NavigationRailDestination(
-              icon: Icon(item['icon'] as IconData),
-              label: Text(item['label'] as String),
-            )).toList(),
-            trailing: Expanded(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: _LogoutButton(ref: ref),
-                ),
-              ),
-            ),
-          ),
-          Expanded(child: child),
-        ],
-      ),
+    // Repairs users/{uid}.linkedEmployeeId for existing accounts, once.
+    ref.watch(accountLinksSyncProvider);
+    return AppShell(
+      helpRoute: '/admin/help',
+      groups: [
+        ShellGroup(label: l10n.groupOverview, items: [
+          ShellItem(icon: Icons.dashboard_outlined, label: l10n.navDashboard, route: '/admin', pinned: true),
+        ]),
+        ShellGroup(label: l10n.groupScheduling, items: [
+          ShellItem(icon: Icons.calendar_month_outlined, label: l10n.navSchedules, route: '/admin/schedules', pinned: true, alsoRoutes: const ['/admin/builder']),
+          ShellItem(icon: Icons.smart_toy_outlined, label: l10n.navAiAssistant, route: '/admin/assistant'),
+        ]),
+        ShellGroup(label: l10n.groupTeam, items: [
+          ShellItem(icon: Icons.people_outline, label: l10n.navEmployees, route: '/admin/employees', pinned: true),
+          ShellItem(icon: Icons.check_circle_outline, label: l10n.navAttendance, route: '/admin/attendance'),
+        ]),
+        ShellGroup(label: l10n.groupRequests, items: [
+          ShellItem(icon: Icons.event_available_outlined, label: l10n.navLeaves, route: '/admin/leaves', pinned: true),
+          ShellItem(icon: Icons.swap_horiz_outlined, label: l10n.navSwaps, route: '/admin/swaps'),
+        ]),
+        ShellGroup(label: l10n.groupSetup, items: [
+          ShellItem(icon: Icons.room_outlined, label: l10n.navAreas, route: '/admin/areas'),
+          ShellItem(icon: Icons.schedule_outlined, label: l10n.navShifts, route: '/admin/shifts'),
+          ShellItem(icon: Icons.badge_outlined, label: l10n.navStaffing, route: '/admin/staffing'),
+          ShellItem(icon: Icons.settings_outlined, label: l10n.navSettings, route: '/admin/settings'),
+        ]),
+      ],
+      child: child,
     );
   }
 }
@@ -222,81 +211,26 @@ class EmployeeDashboardShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final List<Map<String, dynamic>> items = [
-      {'icon': Icons.dashboard_outlined, 'label': l10n.navDashboard, 'route': '/employee'},
-      {'icon': Icons.calendar_today_outlined, 'label': l10n.navMySchedule, 'route': '/employee/schedule'},
-      {'icon': Icons.access_time_outlined, 'label': l10n.navAvailability, 'route': '/employee/availability'},
-      {'icon': Icons.event_available_outlined, 'label': l10n.navLeaves, 'route': '/employee/leaves'},
-      {'icon': Icons.swap_horiz_outlined, 'label': l10n.navSwaps, 'route': '/employee/swaps'},
-      {'icon': Icons.fact_check_outlined, 'label': l10n.navAttendance, 'route': '/employee/attendance'},
-      {'icon': Icons.person_outline, 'label': l10n.myProfile, 'route': '/employee/profile'},
-    ];
-
-    int selectedIndex = 0;
-    for (int i = 0; i < items.length; i++) {
-      if ((items[i]['route'] as String) == GoRouterState.of(context).uri.toString()) {
-        selectedIndex = i;
-        break;
-      }
-    }
-
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (index) => context.go(items[index]['route'] as String),
-            destinations: items.map((item) => NavigationRailDestination(
-              icon: Icon(item['icon'] as IconData),
-              label: Text(item['label'] as String),
-            )).toList(),
-            trailing: Expanded(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: _LogoutButton(ref: ref),
-                ),
-              ),
-            ),
-          ),
-          Expanded(child: child),
-        ],
-      ),
-    );
-  }
-}
-
-class _LogoutButton extends ConsumerWidget {
-  final WidgetRef ref;
-  const _LogoutButton({required this.ref});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    return IconButton(
-      tooltip: l10n.logout,
-      icon: const Icon(Icons.logout),
-      onPressed: () async {
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l10n.logout),
-            content: Text(l10n.logoutConfirm),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(l10n.cancel)),
-              FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(l10n.logout)),
-            ],
-          ),
-        );
-        if (confirmed == true && context.mounted) {
-          await ref.read(authViewModelProvider.notifier).signOut();
-        }
-      },
+    final unread = ref.watch(unreadNotificationCountProvider);
+    return AppShell(
+      helpRoute: '/employee/help',
+      groups: [
+        ShellGroup(label: l10n.groupMySchedule, items: [
+          ShellItem(icon: Icons.home_outlined, label: l10n.navDashboard, route: '/employee', pinned: true),
+          ShellItem(icon: Icons.calendar_month_outlined, label: l10n.navMySchedule, route: '/employee/schedule', pinned: true),
+          ShellItem(icon: Icons.fact_check_outlined, label: l10n.navAttendance, route: '/employee/attendance', pinned: true),
+        ]),
+        ShellGroup(label: l10n.groupMyRequests, items: [
+          ShellItem(icon: Icons.event_available_outlined, label: l10n.navLeaves, route: '/employee/leaves'),
+          ShellItem(icon: Icons.swap_horiz_outlined, label: l10n.navSwaps, route: '/employee/swaps'),
+          ShellItem(icon: Icons.access_time_outlined, label: l10n.navAvailability, route: '/employee/availability'),
+        ]),
+        ShellGroup(label: l10n.groupMyAccount, items: [
+          ShellItem(icon: Icons.notifications_outlined, label: l10n.navNotifications, route: '/employee/notifications', badge: unread, pinned: true),
+          ShellItem(icon: Icons.person_outline, label: l10n.myProfile, route: '/employee/profile'),
+        ]),
+      ],
+      child: child,
     );
   }
 }

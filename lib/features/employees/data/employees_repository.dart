@@ -96,3 +96,17 @@ final employeesViewModelProvider =
 });
 
 final newEmployeeIdProvider = Provider<String>((ref) => const Uuid().v4());
+
+/// employeeId -> full name, for screens that only hold ids (leaves, swaps,
+/// attendance). Empty until the employee list has loaded.
+final employeeNamesProvider = Provider<Map<String, String>>((ref) {
+  final list = ref.watch(employeesViewModelProvider).valueOrNull ?? const [];
+  return {for (final e in list) e.id: e.fullName};
+});
+
+/// Display name for [employeeId]; falls back to a short, range-safe id.
+String employeeLabel(Map<String, String> names, String employeeId) {
+  final name = names[employeeId];
+  if (name != null && name.trim().isNotEmpty) return name;
+  return employeeId.length <= 8 ? employeeId : employeeId.substring(0, 8);
+}

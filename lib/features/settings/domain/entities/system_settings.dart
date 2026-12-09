@@ -40,6 +40,22 @@ class SystemSettings {
     required this.updatedBy,
   });
 
+  /// Single source of truth for the built-in defaults, used whenever the
+  /// settings document does not exist yet.
+  factory SystemSettings.defaults({String updatedBy = ''}) => SystemSettings(
+        settingsId: 'default',
+        maxWeeklyHours: 48,
+        minRestPeriodMinutes: 480,
+        workingHoursStart: 480,
+        workingHoursEnd: 1320,
+        allowCustomSchedules: true,
+        enableAttendanceTracking: false,
+        timezone: 'UTC',
+        weekStartDay: 1,
+        updatedAt: DateTime.now(),
+        updatedBy: updatedBy,
+      );
+
   factory SystemSettings.fromMap(String id, Map<String, dynamic> d) {
     return SystemSettings(
       settingsId: id,

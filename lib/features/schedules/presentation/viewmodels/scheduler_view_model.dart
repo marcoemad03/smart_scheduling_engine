@@ -74,10 +74,12 @@ class SchedulerState {
     Set<String>? overriddenAssignmentIds,
     bool? hasUnsavedChanges,
     ScheduleAssignment? selectedAssignment,
+    bool clearError = false,
+    bool clearSelectedAssignment = false,
   }) {
     return SchedulerState(
       isLoading: isLoading ?? this.isLoading,
-      error: error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
       weekStart: weekStart ?? this.weekStart,
       schedule: schedule ?? this.schedule,
       employees: employees ?? this.employees,
@@ -93,7 +95,9 @@ class SchedulerState {
       overriddenAssignmentIds:
           overriddenAssignmentIds ?? this.overriddenAssignmentIds,
       hasUnsavedChanges: hasUnsavedChanges ?? this.hasUnsavedChanges,
-      selectedAssignment: selectedAssignment ?? this.selectedAssignment,
+      selectedAssignment: clearSelectedAssignment
+          ? null
+          : (selectedAssignment ?? this.selectedAssignment),
     );
   }
 }
@@ -112,7 +116,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
 
   Future<void> loadWeek(DateTime weekStart) async {
     final token = ++_loadToken;
-    state = state.copyWith(isLoading: true, error: null, weekStart: weekStart);
+    state = state.copyWith(isLoading: true, clearError: true, weekStart: weekStart);
     try {
       final fetchedWeekStart = DateTimeUtils.getStartOfWeek(weekStart);
       final results = await Future.wait([
@@ -202,25 +206,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     final doc =
         await firestore.collection('systemSettings').doc('default').get();
     if (!doc.exists) return null;
-    final data = doc.data()!;
-    return SystemSettings(
-      settingsId: doc.id,
-      maxWeeklyHours: (data['maxWeeklyHours'] as num?)?.toDouble() ?? 48.0,
-      minRestPeriodMinutes: data['minRestPeriodMinutes'] as int? ?? 480,
-      workingHoursStart: data['workingHoursStart'] as int? ?? 480,
-      workingHoursEnd: data['workingHoursEnd'] as int? ?? 1320,
-      allowCustomSchedules: data['allowCustomSchedules'] as bool? ?? true,
-      enableAttendanceTracking:
-          data['enableAttendanceTracking'] as bool? ?? false,
-      timezone: data['timezone'] as String? ?? 'UTC',
-      weekStartDay: data['weekStartDay'] as int? ?? 1,
-      maxConsecutiveWorkingDays:
-          data['maxConsecutiveWorkingDays'] as int? ?? 6,
-      updatedAt: data['updatedAt'] != null
-          ? (data['updatedAt'] as Timestamp).toDate()
-          : DateTime.now(),
-      updatedBy: data['updatedBy'] as String? ?? '',
-    );
+    return SystemSettings.fromMap(doc.id, doc.data()!);
   }
 
   Future<List<StaffingRequirementEntity>> _fetchStaffingRequirements() async {
@@ -243,29 +229,33 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     }).toList();
   }
 
+  /// Loads every availability block that can affect the week: one-off blocks
+  /// overlapping the window, plus all recurring blocks (they repeat weekly).
   Future<List<AvailabilityBlock>> _fetchAvailabilities(DateTime weekStart) async {
     final start = weekStart.subtract(const Duration(days: 1));
     final end = weekStart.add(const Duration(days: 8));
-    final snapshot = await firestore
-        .collection('availability')
-        .where('startDateTime', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('startDateTime', isLessThanOrEqualTo: Timestamp.fromDate(end))
-        .get();
-    return snapshot.docs.map((doc) {
-      final data = doc.data();
-      return AvailabilityBlock(
-        availabilityId: data['availabilityId'] as String? ?? doc.id,
-        employeeId: data['employeeId'] as String? ?? '',
-        startDateTime: (data['startDateTime'] as Timestamp).toDate(),
-        endDateTime: (data['endDateTime'] as Timestamp).toDate(),
-        isAvailable: data['isAvailable'] as bool? ?? true,
-        isRecurring: data['isRecurring'] as bool? ?? false,
-        recurrenceDays: (data['recurrenceDays'] as List?)?.cast<int>() ?? [],
-        createdAt: data['createdAt'] != null
-            ? (data['createdAt'] as Timestamp).toDate()
-            : DateTime.now(),
-      );
-    }).toList();
+    final snapshot = await firestore.collection('availability').get();
+    return snapshot.docs
+        .map((doc) {
+          final data = doc.data();
+          return AvailabilityBlock(
+            availabilityId: data['availabilityId'] as String? ?? doc.id,
+            employeeId: data['employeeId'] as String? ?? '',
+            startDateTime: (data['startDateTime'] as Timestamp).toDate(),
+            endDateTime: (data['endDateTime'] as Timestamp).toDate(),
+            isAvailable: data['isAvailable'] as bool? ?? true,
+            isRecurring: data['isRecurring'] as bool? ?? false,
+            recurrenceDays:
+                (data['recurrenceDays'] as List?)?.cast<int>() ?? [],
+            createdAt: data['createdAt'] != null
+                ? (data['createdAt'] as Timestamp).toDate()
+                : DateTime.now(),
+          );
+        })
+        .where((b) =>
+            b.isRecurring ||
+            (b.startDateTime.isBefore(end) && b.endDateTime.isAfter(start)))
+        .toList();
   }
 
   Future<List<LeaveRequest>> _fetchLeaves(DateTime weekStart) async {
@@ -273,10 +263,14 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     final end = weekStart.add(const Duration(days: 8));
     final snapshot = await firestore
         .collection('leaveRequests')
-        .where('startDateTime', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('startDateTime', isLessThanOrEqualTo: Timestamp.fromDate(end))
+        .where('endDateTime', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
         .get();
-    return snapshot.docs.map((doc) {
+    // Leaves starting after the window are irrelevant; ones that began earlier
+    // but are still running are kept (they pass the endDateTime filter above).
+    return snapshot.docs.where((doc) {
+      final st = (doc.data()['startDateTime'] as Timestamp).toDate();
+      return st.isBefore(end);
+    }).map((doc) {
       final data = doc.data();
       return LeaveRequest(
         requestId: data['requestId'] as String? ?? doc.id,
@@ -307,19 +301,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   ConflictDetector _buildDetector() {
     return ConflictDetector(
       settings: state.settings ??
-          SystemSettings(
-            settingsId: 'default',
-            maxWeeklyHours: 48,
-            minRestPeriodMinutes: 480,
-            workingHoursStart: 480,
-            workingHoursEnd: 1320,
-            allowCustomSchedules: true,
-            enableAttendanceTracking: false,
-            timezone: 'UTC',
-            weekStartDay: 1,
-            updatedAt: DateTime.now(),
-            updatedBy: currentUserId,
-          ),
+          SystemSettings.defaults(updatedBy: currentUserId),
       areas: state.areas,
       employees: state.employees,
       availabilities: state.availabilities,
@@ -449,7 +431,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       conflictsByAssignment: conflicts,
       overriddenAssignmentIds: overridden,
       hasUnsavedChanges: true,
-      selectedAssignment: null,
+      clearSelectedAssignment: true,
     );
     _recomputeConflicts();
   }
@@ -492,12 +474,16 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     final original =
         state.schedule!.assignments.where((a) => a.id == id).firstOrNull;
     if (original == null) return;
-    final splitTime = DateTime(
+    var splitTime = DateTime(
         original.startDateTime.year,
         original.startDateTime.month,
         original.startDateTime.day,
         splitAt.hour,
         splitAt.minute);
+    // Overnight shift: a split time earlier than the start is after midnight.
+    if (!splitTime.isAfter(original.startDateTime)) {
+      splitTime = splitTime.add(const Duration(days: 1));
+    }
     if (splitTime.isBefore(original.startDateTime) ||
         splitTime.isAfter(original.endDateTime)) {
       return;
@@ -567,8 +553,8 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         updatedBy: currentUserId,
       ));
     }
-    final assignments = [...state.schedule!.assignments, ...newAssignments];
-    await _mutateAssignments(assignments, null);
+    // Replace (not append): copying a week must not duplicate shifts.
+    await _mutateAssignments(newAssignments, null);
   }
 
   Future<void> bulkAssign({
@@ -655,8 +641,10 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     if (state.schedule == null) return;
     try {
       final draft = state.schedule!.copyWith(status: ScheduleStatus.draft);
-      await repository.saveSchedule(draft);
-      state = state.copyWith(schedule: draft, hasUnsavedChanges: false);
+      final savedAt = await repository.saveSchedule(draft);
+      state = state.copyWith(
+          schedule: draft.copyWith(updatedAt: savedAt),
+          hasUnsavedChanges: false);
     } catch (e) {
       state = state.copyWith(error: e.toString());
       rethrow;
@@ -683,8 +671,10 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
                 : a.copyWith(status: AssignmentStatus.published))
             .toList(),
       );
-      await repository.saveSchedule(published);
-      state = state.copyWith(schedule: published, hasUnsavedChanges: false);
+      final savedAt = await repository.saveSchedule(published);
+      state = state.copyWith(
+          schedule: published.copyWith(updatedAt: savedAt),
+          hasUnsavedChanges: false);
     } catch (e) {
       state = state.copyWith(error: e.toString());
       rethrow;
@@ -696,10 +686,17 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     try {
       final draft = state.schedule!.copyWith(
         status: ScheduleStatus.draft,
-        publishedAt: null,
+        clearPublishedAt: true,
+        assignments: state.schedule!.assignments
+            .map((a) => a.status == AssignmentStatus.published
+                ? a.copyWith(status: AssignmentStatus.draft)
+                : a)
+            .toList(),
       );
-      await repository.saveSchedule(draft);
-      state = state.copyWith(schedule: draft, hasUnsavedChanges: false);
+      final savedAt = await repository.saveSchedule(draft);
+      state = state.copyWith(
+          schedule: draft.copyWith(updatedAt: savedAt),
+          hasUnsavedChanges: false);
     } catch (e) {
       state = state.copyWith(error: e.toString());
       rethrow;
@@ -709,10 +706,12 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   Future<void> newVersion() async {
     if (state.schedule == null) return;
     try {
+      // Keep the version being replaced so history is not lost.
+      await repository.archiveScheduleVersion(state.schedule!);
       final next = state.schedule!.copyWith(
         version: state.schedule!.version + 1,
         status: ScheduleStatus.draft,
-        publishedAt: null,
+        clearPublishedAt: true,
         assignments:
             state.schedule!.assignments.map((a) => a.copyWith(
               id: const Uuid().v4(),
@@ -720,8 +719,10 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
               updatedBy: currentUserId,
             )).toList(),
       );
-      state = state.copyWith(schedule: next, hasUnsavedChanges: true);
-      await repository.saveSchedule(next);
+      final savedAt = await repository.saveSchedule(next);
+      state = state.copyWith(
+          schedule: next.copyWith(updatedAt: savedAt),
+          hasUnsavedChanges: false);
     } catch (e) {
       state = state.copyWith(error: e.toString());
       rethrow;
@@ -752,8 +753,8 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         updatedBy: currentUserId,
       );
     }).toList();
-    final assignments = [...state.schedule!.assignments, ...newOnes];
-    await _mutateAssignments(assignments, null);
+    // Replace (not append): applying a template must not duplicate shifts.
+    await _mutateAssignments(newOnes, null);
   }
 
   // ---- Smart generation ----
@@ -762,7 +763,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   /// schedule with the produced DRAFT. Never publishes.
   Future<GenerationResult?> generateSchedule() async {
     if (state.schedule == null) return null;
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       final templates = await _fetchShiftTemplates();
       final employees = await _fetchEmployees();
@@ -773,19 +774,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
           .toList();
       final generator = ScheduleGenerator(
         settings: state.settings ??
-            SystemSettings(
-              settingsId: 'default',
-              maxWeeklyHours: 48,
-              minRestPeriodMinutes: 480,
-              workingHoursStart: 480,
-              workingHoursEnd: 1320,
-              allowCustomSchedules: true,
-              enableAttendanceTracking: false,
-              timezone: 'UTC',
-              weekStartDay: 1,
-              updatedAt: DateTime.now(),
-              updatedBy: currentUserId,
-            ),
+            SystemSettings.defaults(updatedBy: currentUserId),
         employees: employees,
         areas: state.areas,
         requirements: state.staffingRequirements,
@@ -806,7 +795,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         employees: employees,
         schedule: draft,
         hasUnsavedChanges: true,
-        selectedAssignment: null,
+        clearSelectedAssignment: true,
         overriddenAssignmentIds: {},
       );
       _recomputeConflicts();
@@ -849,7 +838,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     state = state.copyWith(
       schedule: updated,
       hasUnsavedChanges: true,
-      selectedAssignment: null,
+      clearSelectedAssignment: true,
     );
     _recomputeConflicts();
   }
@@ -909,10 +898,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   bool isEmployeeAvailable(String employeeId, DateTime start, DateTime end) {
     for (final block in state.availabilities) {
       if (block.employeeId != employeeId || block.isAvailable) continue;
-      if (start.isBefore(block.endDateTime) &&
-          block.startDateTime.isBefore(end)) {
-        return false;
-      }
+      if (block.overlaps(start, end)) return false;
     }
     return true;
   }
@@ -945,19 +931,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         template.startMinute ~/ 60, template.startMinute % 60);
     final end = start.add(Duration(minutes: template.durationMinutes));
     final settings = state.settings ??
-        SystemSettings(
-          settingsId: 'default',
-          maxWeeklyHours: 48,
-          minRestPeriodMinutes: 480,
-          workingHoursStart: 480,
-          workingHoursEnd: 1320,
-          allowCustomSchedules: true,
-          enableAttendanceTracking: false,
-          timezone: 'UTC',
-          weekStartDay: 1,
-          updatedAt: DateTime.now(),
-          updatedBy: currentUserId,
-        );
+        SystemSettings.defaults(updatedBy: currentUserId);
 
     for (final e in state.employees) {
       final r = <String>[];

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 
 /// Drag-and-drop editor for [preferredAreaIds]. Area labels come from

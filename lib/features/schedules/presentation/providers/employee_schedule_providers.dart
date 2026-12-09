@@ -1,14 +1,12 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 
-/// The signed-in employee's id. Assignments store employeeId == auth uid.
-final currentEmployeeIdProvider = Provider<String>((ref) {
-  return FirebaseAuth.instance.currentUser?.uid ?? '';
-});
+/// The signed-in employee's `Employee.id` (see core/session_providers.dart).
+export 'package:reception_workforce_scheduler/core/session_providers.dart'
+    show currentEmployeeIdProvider;
 
 class MyWeekData {
   final WeeklySchedule? publishedSchedule;
@@ -29,7 +27,7 @@ class MyWeekData {
 
 /// Loads the PUBLISHED schedule for a week plus area display names.
 final myWeekProvider =
-    FutureProvider.family<MyWeekData, DateTime>((ref, weekStart) async {
+    FutureProvider.autoDispose.family<MyWeekData, DateTime>((ref, weekStart) async {
   final repo = ref.watch(scheduleRepositoryProvider);
   final firestore = ref.watch(firebaseFirestoreProvider);
 

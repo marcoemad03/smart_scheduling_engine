@@ -1,12 +1,12 @@
 {
-    "name": "smart_scheduling_engine",
-    "short_name": "smart_scheduling_engine",
+    "name": "Reception Scheduler",
+    "short_name": "Scheduler",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "description": "Reception workforce scheduling.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
