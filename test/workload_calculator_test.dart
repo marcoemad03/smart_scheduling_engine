@@ -79,8 +79,8 @@ void main() {
       weekStart: weekStart,
       employees: [_emp('e1', maxHours: 40)],
       settings: _settings(),
-      assignments: List.generate(
-          6, (i) => _a('e1', i, 480, 900)), // 6 x 7h = 42h
+      assignments:
+          List.generate(6, (i) => _a('e1', i, 480, 900)), // 6 x 7h = 42h
     );
     expect(workloads.single.overtimeHours, closeTo(2, 0.01));
   });

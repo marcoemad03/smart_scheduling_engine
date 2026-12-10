@@ -92,15 +92,14 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
             if (active != null)
               Card(
                 color: Colors.green.withOpacity(0.08),
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 child: ListTile(
                   leading: const Icon(Icons.timer, color: Colors.green),
                   title: Text(
                       '${l10n.workingSince(DateFormat('HH:mm').format(active.actualCheckIn!))}'
                       '${active.lateMinutes > 0 ? ' ${l10n.lateMinutesLabel('${active.lateMinutes}')}' : ''}'),
-                  subtitle: Text(
-                      l10n.plannedEnd(DateFormat('HH:mm').format(active.scheduledEnd))),
+                  subtitle: Text(l10n.plannedEnd(
+                      DateFormat('HH:mm').format(active.scheduledEnd))),
                   trailing: FilledButton(
                     onPressed: () => vm.checkOut(active, DateTime.now()),
                     child: Text(l10n.checkOut),
@@ -110,8 +109,7 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
             Expanded(
               child: records.isEmpty
                   ? Center(
-                      child: Text(
-                          l10n.noAttendanceRecords,
+                      child: Text(l10n.noAttendanceRecords,
                           textAlign: TextAlign.center))
                   : ListView.builder(
                       padding: const EdgeInsets.all(12),
@@ -187,8 +185,7 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
   Widget _plannedActual(String label, String value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: const TextStyle(fontSize: 10, color: Colors.grey)),
+          Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
           Text(value, style: const TextStyle(fontSize: 13)),
         ],
       );
@@ -234,8 +231,10 @@ class _SummaryRow extends StatelessWidget {
             stat(l10n.statusPresent, '${summary.presentCount}', Colors.green),
             stat(l10n.statusLate, '${summary.lateCount}', Colors.orange),
             stat(l10n.statusAbsent, '${summary.absentCount}', Colors.red),
-            stat(l10n.summaryEarly, '${summary.earlyLeaveCount}', Colors.deepOrange),
-            stat(l10n.colOvertime,
+            stat(l10n.summaryEarly, '${summary.earlyLeaveCount}',
+                Colors.deepOrange),
+            stat(
+                l10n.colOvertime,
                 '${summary.totalOvertimeMinutes > 0 ? "+${(summary.totalOvertimeMinutes / 60).toStringAsFixed(1)}h" : "0"}',
                 Colors.purple),
           ],

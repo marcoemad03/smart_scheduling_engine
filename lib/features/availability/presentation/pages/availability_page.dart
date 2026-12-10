@@ -31,8 +31,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
               .collection('availability')
               .where('employeeId', isEqualTo: employeeId)
               .snapshots()
-              .map((s) =>
-                  s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
+              .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
     }
     return _myBlocks!;
   }
@@ -45,8 +44,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
       endDateTime: (d['endDateTime'] as Timestamp).toDate(),
       isAvailable: d['isAvailable'] as bool? ?? true,
       isRecurring: d['isRecurring'] as bool? ?? false,
-      recurrenceDays:
-          (d['recurrenceDays'] as List?)?.cast<int>() ?? const [],
+      recurrenceDays: (d['recurrenceDays'] as List?)?.cast<int>() ?? const [],
       createdAt: DateTime.now(),
     );
   }
@@ -105,8 +103,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
           final blocks = snapshot.data!
             ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
           if (blocks.isEmpty) {
-            return Center(
-                child: Text(l10n.noAvailabilityEntries));
+            return Center(child: Text(l10n.noAvailabilityEntries));
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
@@ -183,8 +180,8 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                         lastDate:
                             DateTime.now().add(const Duration(days: 365)));
                     if (d != null) {
-                      setDialog(() => start =
-                          DateTime(d.year, d.month, d.day, start.hour, start.minute));
+                      setDialog(() => start = DateTime(
+                          d.year, d.month, d.day, start.hour, start.minute));
                     }
                   },
                   child: InputDecorator(
@@ -199,32 +196,29 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                     onTap: () async {
                       final t = await showTimePicker(
                           context: ctx2,
-                          initialTime:
-                              TimeOfDay.fromDateTime(start));
+                          initialTime: TimeOfDay.fromDateTime(start));
                       if (t != null) {
                         setDialog(() => start = DateTime(start.year,
                             start.month, start.day, t.hour, t.minute));
                       }
                     },
                     child: InputDecorator(
-                      decoration:
-                          InputDecoration(labelText: l10n.from),
+                      decoration: InputDecoration(labelText: l10n.from),
                       child: Text(DateFormat('HH:mm').format(start)),
                     ),
                   )),
                   const Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 8), child: Text('→')),
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('→')),
                   Expanded(
                       child: InkWell(
                     onTap: () async {
                       final t = await showTimePicker(
                           context: ctx2,
-                          initialTime:
-                              TimeOfDay.fromDateTime(end));
+                          initialTime: TimeOfDay.fromDateTime(end));
                       if (t != null) {
-                        setDialog(() => end = DateTime(start.year,
-                            start.month, start.day, t.hour, t.minute));
+                        setDialog(() => end = DateTime(start.year, start.month,
+                            start.day, t.hour, t.minute));
                         if (!end.isAfter(start)) {
                           end = end.add(const Duration(days: 1));
                         }
@@ -263,8 +257,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx2),
-                child: Text(l10n.cancel)),
+                onPressed: () => Navigator.pop(ctx2), child: Text(l10n.cancel)),
             FilledButton(
               onPressed: () {
                 _submit(

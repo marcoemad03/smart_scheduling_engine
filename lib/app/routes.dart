@@ -1,7 +1,11 @@
-﻿import 'dart:async';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
+import 'dart:async';
 
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:reception_workforce_scheduler/features/setup/presentation/setup_wizard_page.dart';
+import 'package:reception_workforce_scheduler/features/responses/presentation/shift_responses_page.dart';
+import 'package:reception_workforce_scheduler/features/insights/presentation/insights_page.dart';
+import 'package:reception_workforce_scheduler/features/audit/presentation/audit_page.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/pages/employee_reports_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -62,6 +66,9 @@ class AppRoutes {
         if (role == 'employee' && path.startsWith('/admin')) {
           return '/employee';
         }
+        if (role == 'supervisor' && !supervisorMayOpen(path)) {
+          return '/admin';
+        }
         if (role == null && path.startsWith('/admin')) {
           return _lastPath ?? '/login';
         }
@@ -83,6 +90,9 @@ class AppRoutes {
           GoRoute(path: '/admin', name: 'admin', builder: (context, state) => const AdminDashboardPage()),
           GoRoute(path: '/admin/employees', name: 'employees', builder: (context, state) => const EmployeeListPage()),
           GoRoute(path: '/admin/employees/:id', name: 'employeeDetails', builder: (context, state) => EmployeeDetailsPage(employeeId: state.pathParameters['id'] ?? '')),
+          GoRoute(path: '/admin/responses', name: 'responses', builder: (context, state) => const ShiftResponsesPage()),
+          GoRoute(path: '/admin/insights', name: 'insights', builder: (context, state) => const InsightsPage()),
+          GoRoute(path: '/admin/audit', name: 'audit', builder: (context, state) => const AuditPage()),
           GoRoute(path: '/admin/setup', name: 'setup', builder: (context, state) => const SetupWizardPage()),
           GoRoute(path: '/admin/areas', name: 'areas', builder: (context, state) => const AreaManagementPage()),
           GoRoute(path: '/admin/shifts', name: 'shifts', builder: (context, state) => const ShiftTemplatePage()),
@@ -102,7 +112,7 @@ class AppRoutes {
         builder: (context, state, child) => EmployeeDashboardShell(child: child),
         routes: [
           GoRoute(path: '/employee', name: 'employee', builder: (context, state) => const EmployeeDashboardPage()),
-          GoRoute(path: '/employee/schedule', name: 'my_schedule', builder: (context, state) => const EmployeeWeeklySchedulePage()),
+          GoRoute(path: '/employee/schedule', name: 'my_schedule', builder: (context, state) => EmployeeWeeklySchedulePage(initialWeek: DateTime.tryParse(state.uri.queryParameters['week'] ?? ''))),
           GoRoute(path: '/employee/availability', name: 'availability', builder: (context, state) => const AvailabilityPage()),
           GoRoute(path: '/employee/leaves', name: 'my_leaves', builder: (context, state) => const MyLeavesPage()),
           GoRoute(path: '/employee/swaps', name: 'my_swaps', builder: (context, state) => const MySwapsPage()),
@@ -175,11 +185,10 @@ class AdminDashboardShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final supervisor = ref.watch(currentRoleProvider).valueOrNull == 'supervisor';
     // Repairs users/{uid}.linkedEmployeeId for existing accounts, once.
-    ref.watch(accountLinksSyncProvider);
-    return AppShell(
-      helpRoute: '/admin/help',
-      groups: [
+    if (!supervisor) ref.watch(accountLinksSyncProvider);
+    final groups = [
         ShellGroup(label: l10n.groupOverview, items: [
           ShellItem(icon: Icons.dashboard_outlined, label: l10n.navDashboard, route: '/admin', pinned: true),
         ]),
@@ -190,17 +199,32 @@ class AdminDashboardShell extends ConsumerWidget {
         ShellGroup(label: l10n.groupTeam, items: [
           ShellItem(icon: Icons.people_outline, label: l10n.navEmployees, route: '/admin/employees', pinned: true),
           ShellItem(icon: Icons.check_circle_outline, label: l10n.navAttendance, route: '/admin/attendance'),
+          ShellItem(icon: Icons.balance, label: l10n.navInsights, route: '/admin/insights'),
         ]),
         ShellGroup(label: l10n.groupRequests, items: [
           ShellItem(icon: Icons.event_available_outlined, label: l10n.navLeaves, route: '/admin/leaves', pinned: true),
           ShellItem(icon: Icons.swap_horiz_outlined, label: l10n.navSwaps, route: '/admin/swaps'),
+          ShellItem(icon: Icons.mark_email_read_outlined, label: l10n.navShiftResponses, route: '/admin/responses'),
         ]),
         ShellGroup(label: l10n.groupSetup, items: [
           ShellItem(icon: Icons.room_outlined, label: l10n.navAreas, route: '/admin/areas'),
           ShellItem(icon: Icons.schedule_outlined, label: l10n.navShifts, route: '/admin/shifts'),
           ShellItem(icon: Icons.badge_outlined, label: l10n.navStaffing, route: '/admin/staffing'),
           ShellItem(icon: Icons.settings_outlined, label: l10n.navSettings, route: '/admin/settings'),
+          ShellItem(icon: Icons.history, label: l10n.navAudit, route: '/admin/audit'),
         ]),
+    ];
+    return AppShell(
+      helpRoute: '/admin/help',
+      groups: [
+        for (final g in groups)
+          if (!supervisor)
+            g
+          else if (g.items.any((i) => supervisorMayOpen(i.route)))
+            ShellGroup(label: g.label, items: [
+              for (final i in g.items)
+                if (supervisorMayOpen(i.route)) i
+            ]),
       ],
       child: child,
     );

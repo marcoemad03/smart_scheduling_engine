@@ -81,8 +81,8 @@ class ScheduleGenerator {
       final openings = <_Opening>[];
       for (final req in resolved) {
         if (req.dayOfWeek != 0 && req.dayOfWeek != day.weekday) continue;
-        final need = req.requiredCount -
-            _coveredCount(req, day, fixedAssignments);
+        final need =
+            req.requiredCount - _coveredCount(req, day, fixedAssignments);
         if (need > 0) {
           openings.add(_Opening(req: req, remaining: need));
         }
@@ -137,9 +137,9 @@ class ScheduleGenerator {
 
     // Warnings about employees who hit their hour cap.
     for (final e in employees) {
-      final limit = e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
-      final hours =
-          _hoursInWeek(e.id, working, start);
+      final limit =
+          e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
+      final hours = _hoursInWeek(e.id, working, start);
       if (hours >= limit - 0.01 && hours > 0) {
         warnings.add(
             '${e.fullName} reached their maximum weekly hours (${_fmt(hours)}h)');
@@ -177,13 +177,12 @@ class ScheduleGenerator {
         coverageReport.totalMissing == 0;
 
     if (!isValid) {
-      warnings.add(_explain(isValid, hasErrors, staffingConflicts, unfilled,
-          coverageReport));
+      warnings.add(_explain(
+          isValid, hasErrors, staffingConflicts, unfilled, coverageReport));
     }
 
     final draft = WeeklySchedule(
-      id:
-          '${start.year}-${start.month}-${start.day}',
+      id: '${start.year}-${start.month}-${start.day}',
       weekStartDate: start,
       weekEndDate: start.add(const Duration(days: 6, hours: 23, minutes: 59)),
       version: 1,
@@ -245,7 +244,8 @@ class ScheduleGenerator {
     Employee? best;
     var bestScore = double.infinity;
 
-    final sortedEmployees = [...employees]..sort((a, b) => a.id.compareTo(b.id));
+    final sortedEmployees = [...employees]
+      ..sort((a, b) => a.id.compareTo(b.id));
     for (final e in sortedEmployees) {
       final score = scoreCandidate(e, slot, areaId, working);
       if (score != null && score < bestScore) {
@@ -266,7 +266,8 @@ class ScheduleGenerator {
     String areaId,
     List<ScheduleAssignment> working,
   ) {
-    return scoreCandidate(e, _TimeWindow(windowStart, windowEnd), areaId, working);
+    return scoreCandidate(
+        e, _TimeWindow(windowStart, windowEnd), areaId, working);
   }
 
   /// Ranks every eligible employee for one concrete window (best first).
@@ -309,7 +310,8 @@ class ScheduleGenerator {
     String areaId,
     List<ScheduleAssignment> working,
   ) {
-    return _hardBlocker(e, _TimeWindow(windowStart, windowEnd), areaId, working);
+    return _hardBlocker(
+        e, _TimeWindow(windowStart, windowEnd), areaId, working);
   }
 
   AssignBlocker? _hardBlocker(Employee e, _TimeWindow slot, String areaId,
@@ -356,8 +358,8 @@ class ScheduleGenerator {
 
     final slotDay = DateTime(slot.start.year, slot.start.month, slot.start.day);
     final dates = <DateTime>{
-      ...mine.map((a) => DateTime(a.startDateTime.year, a.startDateTime.month,
-          a.startDateTime.day)),
+      ...mine.map((a) => DateTime(
+          a.startDateTime.year, a.startDateTime.month, a.startDateTime.day)),
       slotDay,
     };
     var streak = 1;
@@ -389,9 +391,8 @@ class ScheduleGenerator {
 
     // ---------------- soft scoring (lower is better) ----------------
     final nights = mine.where((a) => _isNight(a)).length;
-    final weekendShifts = mine
-        .where((a) => a.startDateTime.weekday >= 6)
-        .length;
+    final weekendShifts =
+        mine.where((a) => a.startDateTime.weekday >= 6).length;
     final isNightSlot = _isNightWindow(slot);
     final isWeekendSlot = slot.start.weekday >= 6;
 
@@ -413,8 +414,10 @@ class ScheduleGenerator {
   bool _isNight(ScheduleAssignment a) =>
       a.isOvernight || a.startDateTime.hour >= 21;
 
-  bool _isNightWindow(_TimeWindow w) => w.end.isBefore(w.start) ||
-      w.start.difference(DateTime(w.start.year, w.start.month, w.start.day))
+  bool _isNightWindow(_TimeWindow w) =>
+      w.end.isBefore(w.start) ||
+      w.start
+              .difference(DateTime(w.start.year, w.start.month, w.start.day))
               .inMinutes >=
           1260;
 
@@ -435,15 +438,13 @@ class ScheduleGenerator {
     final stats = <EmployeeGenerationStats>[];
     final ids = working.map((a) => a.employeeId).toSet();
     for (final id in ids) {
-      final mine =
-          working.where((a) => a.employeeId == id).toList();
+      final mine = working.where((a) => a.employeeId == id).toList();
       stats.add(EmployeeGenerationStats(
         employeeId: id,
         totalHours: mine.fold(0.0, (s, a) => s + a.duration.inMinutes / 60.0),
         shiftCount: mine.length,
         nightShifts: mine.where(_isNight).length,
-        weekendShifts:
-            mine.where((a) => a.startDateTime.weekday >= 6).length,
+        weekendShifts: mine.where((a) => a.startDateTime.weekday >= 6).length,
       ));
     }
     stats.sort((a, b) => a.employeeId.compareTo(b.employeeId));
@@ -578,5 +579,6 @@ class GenerationResult {
     required this.isFullyValid,
   });
 
-  bool get hasErrors => conflicts.any((c) => c.severity == ConflictSeverity.error);
+  bool get hasErrors =>
+      conflicts.any((c) => c.severity == ConflictSeverity.error);
 }

@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
+import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/setup_checklist.dart';
+import 'package:reception_workforce_scheduler/features/responses/data/shift_responses.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/readiness_card.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:reception_workforce_scheduler/features/attendance/data/attendance_repository.dart';
@@ -25,8 +27,7 @@ class AdminDashboardPage extends ConsumerStatefulWidget {
   const AdminDashboardPage({Key? key}) : super(key: key);
 
   @override
-  ConsumerState<AdminDashboardPage> createState() =>
-      _AdminDashboardPageState();
+  ConsumerState<AdminDashboardPage> createState() => _AdminDashboardPageState();
 }
 
 class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
@@ -55,7 +56,16 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final leaves = ref.watch(adminLeavesViewModelProvider).asData?.value ?? [];
     final swaps = ref.watch(adminSwapsViewModelProvider).asData?.value ?? [];
 
+    // Only shifts still ahead need the manager; past ones would nag forever.
+    final declined =
+        (ref.watch(allShiftResponsesProvider).valueOrNull ?? const [])
+            .where((r) =>
+                r.status == ShiftResponseStatus.declined &&
+                (r.shiftStart?.isAfter(DateTime.now()) ?? true))
+            .length;
     final l10n = AppLocalizations.of(context)!;
+    final supervisor =
+        ref.watch(currentRoleProvider).valueOrNull == 'supervisor';
     final todayResult = const CoverageCalculator().calculateForDay(
       day: DateTime.now(),
       assignments: state.schedule?.assignments ?? const [],
@@ -89,7 +99,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
             if (state.isLoading && state.schedule == null)
               const Center(child: CircularProgressIndicator())
             else ...[
-              if (ready && !complete) ...[
+              if (ready && !complete && !supervisor) ...[
                 SetupChecklist(state: state),
                 const SizedBox(height: AppSpacing.xl),
               ],
@@ -103,6 +113,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                   pendingSwaps: pendingSwaps,
                   scheduleErrors: errors,
                   shortAreasToday: shortAreas,
+                  declinedShifts: declined,
                 ),
                 const SizedBox(height: AppSpacing.xl),
               ],
@@ -138,14 +149,17 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final todayResult = const CoverageCalculator().calculateForDay(
       day: today,
       assignments: state.schedule?.assignments ?? const [],
-      requirements: resolveRequirements(state.staffingRequirements, state.shiftTemplates),
+      requirements:
+          resolveRequirements(state.staffingRequirements, state.shiftTemplates),
     );
 
     var understaffedAreas = <String>{};
     var overstaffedAreas = <String>{};
     for (final i in todayResult.intervals) {
-      if (i.status == CoverageStatus.understaffed) understaffedAreas.add(i.areaId);
-      if (i.status == CoverageStatus.overstaffed) overstaffedAreas.add(i.areaId);
+      if (i.status == CoverageStatus.understaffed)
+        understaffedAreas.add(i.areaId);
+      if (i.status == CoverageStatus.overstaffed)
+        overstaffedAreas.add(i.areaId);
     }
 
     final errorConflicts = state.conflictsByAssignment.values
@@ -159,11 +173,9 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       weekStart: state.weekStart,
       assignments: state.schedule?.assignments ?? const [],
       employees: state.employees,
-      settings: state.settings ??
-          _defaultSettings(),
+      settings: state.settings ?? _defaultSettings(),
     );
-    final totalHours =
-        workloads.fold<double>(0, (s, w) => s + w.totalHours);
+    final totalHours = workloads.fold<double>(0, (s, w) => s + w.totalHours);
     final totalOvertime =
         workloads.fold<double>(0, (s, w) => s + w.overtimeHours);
 
@@ -171,8 +183,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         leaves.where((r) => r.status.name == 'pending').length +
             swaps.where((r) => r.status.name == 'pending').length;
 
-    final activeEmployees =
-        state.employees.where((e) => e.isActive).length;
+    final activeEmployees = state.employees.where((e) => e.isActive).length;
     final l10n = AppLocalizations.of(context)!;
 
     return LayoutBuilder(builder: (context, constraints) {
@@ -183,36 +194,44 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
               ? (width - 40) / 3
               : (width - 16) / 2;
       final primary = <Widget>[
-          _kpi(l10n.scheduledToday, '${todayResult.totalScheduled}',
-              Icons.event_available, Colors.indigo, cardWidth),
-          _kpi(l10n.requiredToday, '${todayResult.totalRequired}',
-              Icons.flag_outlined, Colors.teal, cardWidth),
-          _kpi(
-              l10n.coverage,
-              '${todayResult.coveragePercentage.toStringAsFixed(1)}%',
-              Icons.donut_large,
-              statusColorOf(todayResult.status),
-              cardWidth),
-          _kpi(l10n.pendingRequests, '$pendingRequests', Icons.pending_outlined,
-              pendingRequests > 0 ? Colors.amber.shade800 : Colors.grey, cardWidth),
+        _kpi(l10n.scheduledToday, '${todayResult.totalScheduled}',
+            Icons.event_available, Colors.indigo, cardWidth),
+        _kpi(l10n.requiredToday, '${todayResult.totalRequired}',
+            Icons.flag_outlined, Colors.teal, cardWidth),
+        _kpi(
+            l10n.coverage,
+            '${todayResult.coveragePercentage.toStringAsFixed(1)}%',
+            Icons.donut_large,
+            statusColorOf(todayResult.status),
+            cardWidth),
+        _kpi(
+            l10n.pendingRequests,
+            '$pendingRequests',
+            Icons.pending_outlined,
+            pendingRequests > 0 ? Colors.amber.shade800 : Colors.grey,
+            cardWidth),
       ];
       final secondary = <Widget>[
-          _kpi(l10n.activeEmployees, '$activeEmployees', Icons.people_outline,
-              Colors.blue, cardWidth),
-          _kpi(l10n.understaffedAreas, '${understaffedAreas.length}',
-              Icons.trending_down, Colors.red, cardWidth),
-          _kpi(l10n.overstaffedAreas, '${overstaffedAreas.length}',
-              Icons.trending_up, Colors.orange, cardWidth),
-          _kpi(l10n.scheduleConflicts, '$errorConflicts', Icons.warning_amber,
-              errorConflicts > 0 ? Colors.red : Colors.green, cardWidth),
-          _kpi(l10n.totalWeeklyHours, '${totalHours.toStringAsFixed(1)}h',
-              Icons.schedule, Colors.purple, cardWidth),
-          _kpi(l10n.overtime, '${totalOvertime.toStringAsFixed(1)}h',
-              Icons.trending_flat, totalOvertime > 0 ? Colors.deepOrange : Colors.grey, cardWidth),
-          _kpi(l10n.lateToday, '${summary.lateCount}', Icons.access_time,
-              summary.lateCount > 0 ? Colors.orange : Colors.grey, cardWidth),
-          _kpi(l10n.absences, '${summary.absentCount}', Icons.person_off_outlined,
-              summary.absentCount > 0 ? Colors.red : Colors.grey, cardWidth),
+        _kpi(l10n.activeEmployees, '$activeEmployees', Icons.people_outline,
+            Colors.blue, cardWidth),
+        _kpi(l10n.understaffedAreas, '${understaffedAreas.length}',
+            Icons.trending_down, Colors.red, cardWidth),
+        _kpi(l10n.overstaffedAreas, '${overstaffedAreas.length}',
+            Icons.trending_up, Colors.orange, cardWidth),
+        _kpi(l10n.scheduleConflicts, '$errorConflicts', Icons.warning_amber,
+            errorConflicts > 0 ? Colors.red : Colors.green, cardWidth),
+        _kpi(l10n.totalWeeklyHours, '${totalHours.toStringAsFixed(1)}h',
+            Icons.schedule, Colors.purple, cardWidth),
+        _kpi(
+            l10n.overtime,
+            '${totalOvertime.toStringAsFixed(1)}h',
+            Icons.trending_flat,
+            totalOvertime > 0 ? Colors.deepOrange : Colors.grey,
+            cardWidth),
+        _kpi(l10n.lateToday, '${summary.lateCount}', Icons.access_time,
+            summary.lateCount > 0 ? Colors.orange : Colors.grey, cardWidth),
+        _kpi(l10n.absences, '${summary.absentCount}', Icons.person_off_outlined,
+            summary.absentCount > 0 ? Colors.red : Colors.grey, cardWidth),
       ];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,35 +256,41 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     });
   }
 
-  Widget _kpi(String label, String value, IconData icon, Color color,
-      double width) {
-    return Builder(builder: (context) => SizedBox(
-      width: width,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            CircleAvatar(
-              backgroundColor: color.withOpacity(0.12),
-              child: Icon(icon, color: color),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(value,
-                      style: Theme.of(context).textTheme.titleLarge),
-                  Text(label,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                ],
+  Widget _kpi(
+      String label, String value, IconData icon, Color color, double width) {
+    return Builder(
+        builder: (context) => SizedBox(
+              width: width,
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    CircleAvatar(
+                      backgroundColor: color.withOpacity(0.12),
+                      child: Icon(icon, color: color),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(value,
+                              style: Theme.of(context).textTheme.titleLarge),
+                          Text(label,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant)),
+                        ],
+                      ),
+                    ),
+                  ]),
+                ),
               ),
-            ),
-          ]),
-        ),
-      ),
-    ));
+            ));
   }
 
   // ------------------------------------------------- Today's coverage table
@@ -274,7 +299,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final todayResult = const CoverageCalculator().calculateForDay(
       day: DateTime.now(),
       assignments: state.schedule?.assignments ?? const [],
-      requirements: resolveRequirements(state.staffingRequirements, state.shiftTemplates),
+      requirements:
+          resolveRequirements(state.staffingRequirements, state.shiftTemplates),
     );
     final areaNames = {for (final a in state.areas) a.areaId: a.name};
     final l10n = AppLocalizations.of(context)!;
@@ -290,7 +316,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
               child: Text(
                   l10n.todaysCoverage(
                       DateFormat('EEEE, MMM d').format(DateTime.now())),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
             ),
           ]),
           const SizedBox(height: 12),
@@ -325,7 +352,9 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                       Padding(
                           padding: const EdgeInsets.all(6),
                           child: Text('${i.scheduledCount}')),
-                      Padding(padding: const EdgeInsets.all(6), child: _statusChip(i.status)),
+                      Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: _statusChip(i.status)),
                     ])),
               ],
             ),
@@ -391,8 +420,10 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                  l10n.weeklyWorkload(DateFormat('MMM d').format(state.weekStart)),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  l10n.weeklyWorkload(
+                      DateFormat('MMM d').format(state.weekStart)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
             ),
             const Spacer(),
             Text(l10n.teamAverage(avg.toStringAsFixed(1)),
@@ -448,12 +479,10 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                             ? '+${w.overtimeHours.toStringAsFixed(1)}h'
                             : '-',
                         style: TextStyle(
-                            color: w.overtimeHours > 0
-                                ? Colors.deepOrange
-                                : null,
-                            fontWeight: w.overtimeHours > 0
-                                ? FontWeight.bold
-                                : null),
+                            color:
+                                w.overtimeHours > 0 ? Colors.deepOrange : null,
+                            fontWeight:
+                                w.overtimeHours > 0 ? FontWeight.bold : null),
                       )),
                     ],
                   );
@@ -499,4 +528,3 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
 }
 
 SystemSettings _defaultSettings() => SystemSettings.defaults();
-

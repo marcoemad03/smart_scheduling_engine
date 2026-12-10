@@ -112,7 +112,8 @@ List<_AreaPlan> _planDay(SchedulerState state, DateTime day) {
       resolveRequirements(state.staffingRequirements, state.shiftTemplates)
           .where((r) => r.dayOfWeek == 0 || r.dayOfWeek == dayStart.weekday)
           .toList();
-  final dayShifts = (state.schedule?.assignments ?? const <ScheduleAssignment>[])
+  final dayShifts = (state.schedule?.assignments ??
+          const <ScheduleAssignment>[])
       .where((a) =>
           a.scheduledDate.year == day.year &&
           a.scheduledDate.month == day.month &&
@@ -138,7 +139,8 @@ List<_AreaPlan> _planDay(SchedulerState state, DateTime day) {
           : dayStart.add(Duration(minutes: r.endMinute));
       final mine = dayShifts.where((a) {
         if (claimed.contains(a.id) || a.areaId != area.areaId) return false;
-        if (a.shiftTemplateId != null && a.shiftTemplateId == r.shiftTemplateId) {
+        if (a.shiftTemplateId != null &&
+            a.shiftTemplateId == r.shiftTemplateId) {
           return true;
         }
         return a.startDateTime == start && a.endDateTime == end;
@@ -195,8 +197,8 @@ class StudioBoard extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(l10n.studioIntro,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant)),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ),
           ],
         ),
@@ -255,8 +257,8 @@ class _AreaPlanCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final required = plan.blocks.fold<int>(0, (s, b) => s + b.required);
-    final filled =
-        plan.blocks.fold<int>(0, (s, b) => s + b.filled.length.clamp(0, b.required));
+    final filled = plan.blocks
+        .fold<int>(0, (s, b) => s + b.filled.length.clamp(0, b.required));
     final complete = required > 0 && filled >= required;
 
     return Card(
@@ -268,7 +270,8 @@ class _AreaPlanCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(plan.area.name, style: theme.textTheme.titleMedium),
+                  child:
+                      Text(plan.area.name, style: theme.textTheme.titleMedium),
                 ),
                 if (required > 0)
                   StatusPill(
@@ -285,8 +288,8 @@ class _AreaPlanCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: Text(l10n.studioNoBlocks,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ),
             for (final b in plan.blocks) ...[
               _BlockView(
@@ -377,14 +380,18 @@ class _BlockView extends ConsumerWidget {
 
     return DragTarget<StudioPayload>(
       onWillAcceptWithDetails: (d) =>
-          !_alreadyHere(state, d.data) && _blockerFor(vm, state, d.data) == null,
+          !_alreadyHere(state, d.data) &&
+          _blockerFor(vm, state, d.data) == null,
       onAcceptWithDetails: (d) {
         final p = d.data;
         final messenger = ScaffoldMessenger.of(context);
         if (p.isAssignment) {
           final a = state.schedule!.assignments
               .firstWhere((x) => x.id == p.assignmentId);
-          _withUndo(context, container, l10n.studioMoved(names[a.employeeId] ?? ''),
+          _withUndo(
+              context,
+              container,
+              l10n.studioMoved(names[a.employeeId] ?? ''),
               () => vm.relocateAssignment(a.id,
                   areaId: area.areaId,
                   start: block.start,
@@ -429,7 +436,9 @@ class _BlockView extends ConsumerWidget {
                       .employeeId] ??
                   ''
               : names[p.employeeId] ?? '';
-          hint = p.isAssignment ? l10n.studioDropMove(who) : l10n.studioDropAssign(who);
+          hint = p.isAssignment
+              ? l10n.studioDropMove(who)
+              : l10n.studioDropAssign(who);
         } else if (hoverNo) {
           final b = _blockerFor(vm, state, rejected.first!);
           hint = b == null ? null : blockerText(l10n, b);
@@ -445,7 +454,9 @@ class _BlockView extends ConsumerWidget {
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: border,
-              width: (hoverOk || hoverNo || (showLive && liveBlocker == null)) ? 2 : 1,
+              width: (hoverOk || hoverNo || (showLive && liveBlocker == null))
+                  ? 2
+                  : 1,
             ),
           ),
           child: Opacity(
@@ -457,7 +468,8 @@ class _BlockView extends ConsumerWidget {
                   children: [
                     Icon(Icons.schedule, size: 16, color: c.onSurfaceVariant),
                     const SizedBox(width: 6),
-                    Text('${_minuteLabel(block.req.startMinute)}–${_minuteLabel(block.req.endMinute)}',
+                    Text(
+                        '${_minuteLabel(block.req.startMinute)}–${_minuteLabel(block.req.endMinute)}',
                         style: theme.textTheme.titleSmall),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
@@ -637,7 +649,8 @@ class _FilledSeat extends ConsumerWidget {
     final container = ProviderScope.containerOf(context);
     final conflicts = state.conflictsByAssignment[assignment.id] ?? const [];
     final hasError = conflicts.any((k) => k.severity.name == 'error');
-    final time = '${_hm(assignment.startDateTime)}–${_hm(assignment.endDateTime)}';
+    final time =
+        '${_hm(assignment.startDateTime)}–${_hm(assignment.endDateTime)}';
 
     final seat = InkWell(
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -700,8 +713,11 @@ class _FilledSeat extends ConsumerWidget {
         onAcceptWithDetails: (d) {
           final other = state.schedule!.assignments
               .firstWhere((a) => a.id == d.data.assignmentId);
-          final otherName =
-              state.employees.where((e) => e.id == other.employeeId).firstOrNull?.fullName ?? '';
+          final otherName = state.employees
+                  .where((e) => e.id == other.employeeId)
+                  .firstOrNull
+                  ?.fullName ??
+              '';
           _withUndo(context, container, l10n.studioSwapped(otherName, name),
               () => vm.swapAssignmentOwners(other.id, assignment.id));
         },
@@ -709,17 +725,25 @@ class _FilledSeat extends ConsumerWidget {
           final ok = candidate.isNotEmpty;
           final no = rejected.isNotEmpty;
           String? why;
-          if (no && rejected.first!.isAssignment &&
+          if (no &&
+              rejected.first!.isAssignment &&
               rejected.first!.assignmentId != assignment.id) {
-            final b = vm.swapBlocker(rejected.first!.assignmentId!, assignment.id);
+            final b =
+                vm.swapBlocker(rejected.first!.assignmentId!, assignment.id);
             if (b != null) why = blockerText(l10n, b);
           }
           return Container(
             decoration: BoxDecoration(
-              color: ok ? x.infoContainer : (no && why != null ? c.errorContainer : c.surfaceContainerLow),
+              color: ok
+                  ? x.infoContainer
+                  : (no && why != null
+                      ? c.errorContainer
+                      : c.surfaceContainerLow),
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
-                  color: ok ? x.info : (no && why != null ? c.error : Colors.transparent),
+                  color: ok
+                      ? x.info
+                      : (no && why != null ? c.error : Colors.transparent),
                   width: 2),
             ),
             child: Column(
@@ -733,8 +757,7 @@ class _FilledSeat extends ConsumerWidget {
                 if (ok)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                    child: Text(
-                        l10n.studioDropSwap(name),
+                    child: Text(l10n.studioDropSwap(name),
                         style: theme.textTheme.bodySmall
                             ?.copyWith(fontWeight: FontWeight.w700)),
                   ),
@@ -805,8 +828,8 @@ class _DashedRRect extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-          Offset.zero & size, Radius.circular(radius)));
+      ..addRRect(
+          RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)));
     for (final m in path.computeMetrics()) {
       var d = 0.0;
       while (d < m.length) {
@@ -841,28 +864,32 @@ class StudioTray extends ConsumerWidget {
 
     final settingsLimit = state.settings?.maxWeeklyHours ?? 48;
     final people = state.employees.where((e) => e.isActive).toList();
-    final dayShifts = (state.schedule?.assignments ?? const <ScheduleAssignment>[])
-        .where((a) =>
-            a.scheduledDate.year == day.year &&
-            a.scheduledDate.month == day.month &&
-            a.scheduledDate.day == day.day)
-        .toList();
+    final dayShifts =
+        (state.schedule?.assignments ?? const <ScheduleAssignment>[])
+            .where((a) =>
+                a.scheduledDate.year == day.year &&
+                a.scheduledDate.month == day.month &&
+                a.scheduledDate.day == day.day)
+            .toList();
 
     bool onLeave(Employee e) => state.leaves.any((l) =>
         l.employeeId == e.id &&
         l.status == LeaveStatus.approved &&
-        !DateTime(day.year, day.month, day.day)
-            .isBefore(DateTime(l.startDateTime.year, l.startDateTime.month,
-                l.startDateTime.day)) &&
-        !DateTime(day.year, day.month, day.day).isAfter(
-            DateTime(l.endDateTime.year, l.endDateTime.month, l.endDateTime.day)));
+        !DateTime(day.year, day.month, day.day).isBefore(DateTime(
+            l.startDateTime.year,
+            l.startDateTime.month,
+            l.startDateTime.day)) &&
+        !DateTime(day.year, day.month, day.day).isAfter(DateTime(
+            l.endDateTime.year, l.endDateTime.month, l.endDateTime.day)));
 
     // Free people first, then the ones with the fewest hours so far.
     double hoursOf(Employee e) =>
         state.schedule?.getWeeklyHoursForEmployee(e.id) ?? 0;
     people.sort((a, b) {
-      final fa = onLeave(a) || dayShifts.any((s) => s.employeeId == a.id) ? 1 : 0;
-      final fb = onLeave(b) || dayShifts.any((s) => s.employeeId == b.id) ? 1 : 0;
+      final fa =
+          onLeave(a) || dayShifts.any((s) => s.employeeId == a.id) ? 1 : 0;
+      final fb =
+          onLeave(b) || dayShifts.any((s) => s.employeeId == b.id) ? 1 : 0;
       if (fa != fb) return fa.compareTo(fb);
       return hoursOf(a).compareTo(hoursOf(b));
     });
@@ -890,12 +917,14 @@ class StudioTray extends ConsumerWidget {
             decoration: BoxDecoration(
               color: hot ? c.errorContainer : c.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: hot ? c.error : c.outline, width: hot ? 2 : 1),
+              border: Border.all(
+                  color: hot ? c.error : c.outline, width: hot ? 2 : 1),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.delete_outline, color: hot ? c.error : c.onSurfaceVariant),
+                Icon(Icons.delete_outline,
+                    color: hot ? c.error : c.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.sm),
                 Text(l10n.studioDropRemove,
                     style: theme.textTheme.titleSmall?.copyWith(
@@ -914,10 +943,12 @@ class StudioTray extends ConsumerWidget {
           separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
           itemBuilder: (context, i) {
             final e = people[i];
-            final todays = dayShifts.where((s) => s.employeeId == e.id).toList();
+            final todays =
+                dayShifts.where((s) => s.employeeId == e.id).toList();
             final leave = onLeave(e);
             final hours = hoursOf(e);
-            final limit = e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settingsLimit;
+            final limit =
+                e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settingsLimit;
             String status;
             if (leave) {
               status = l10n.studioOnLeave;
@@ -1051,7 +1082,8 @@ class StudioDayDropTarget extends ConsumerWidget {
   final DateTime day;
   final Widget child;
 
-  const StudioDayDropTarget({super.key, required this.day, required this.child});
+  const StudioDayDropTarget(
+      {super.key, required this.day, required this.child});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1063,8 +1095,8 @@ class StudioDayDropTarget extends ConsumerWidget {
     final x = AppColors.of(context);
 
     ({DateTime start, DateTime end})? target(ScheduleAssignment a) {
-      final start = DateTime(day.year, day.month, day.day,
-          a.startDateTime.hour, a.startDateTime.minute);
+      final start = DateTime(day.year, day.month, day.day, a.startDateTime.hour,
+          a.startDateTime.minute);
       return (start: start, end: start.add(a.duration));
     }
 
@@ -1090,8 +1122,11 @@ class StudioDayDropTarget extends ConsumerWidget {
       onAcceptWithDetails: (d) {
         final a = find(d.data)!;
         final t = target(a)!;
-        final who =
-            state.employees.where((e) => e.id == a.employeeId).firstOrNull?.fullName ?? '';
+        final who = state.employees
+                .where((e) => e.id == a.employeeId)
+                .firstOrNull
+                ?.fullName ??
+            '';
         _withUndo(
             context,
             container,

@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -11,8 +12,7 @@ class ShiftTemplatesViewModel
   final FirebaseFirestore firestore;
   StreamSubscription? _sub;
 
-  ShiftTemplatesViewModel(this.firestore)
-      : super(const AsyncValue.loading()) {
+  ShiftTemplatesViewModel(this.firestore) : super(const AsyncValue.loading()) {
     _sub = firestore
         .collection('shiftTemplates')
         .snapshots()
@@ -51,10 +51,14 @@ class ShiftTemplatesViewModel
       'createdAt': Timestamp.fromDate(t.createdAt),
       'updatedAt': Timestamp.fromDate(DateTime.now()),
     }, SetOptions(merge: true));
+    logAudit(firestore, 'save', 'shift', t.name);
   }
 
   Future<void> delete(String templateId) async {
-    await firestore.collection('shiftTemplates').doc(templateId).delete();
+    final ref = firestore.collection('shiftTemplates').doc(templateId);
+    final name = (await ref.get()).data()?['name'] as String? ?? templateId;
+    await ref.delete();
+    logAudit(firestore, 'delete', 'shift', name);
   }
 
   Future<ShiftTemplateEntity> createDraft() async {
@@ -78,7 +82,7 @@ class ShiftTemplatesViewModel
   }
 }
 
-final shiftTemplatesProvider = StateNotifierProvider<
-    ShiftTemplatesViewModel, AsyncValue<List<ShiftTemplateEntity>>>((ref) {
+final shiftTemplatesProvider = StateNotifierProvider<ShiftTemplatesViewModel,
+    AsyncValue<List<ShiftTemplateEntity>>>((ref) {
   return ShiftTemplatesViewModel(ref.watch(firebaseFirestoreProvider));
 });

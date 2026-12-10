@@ -48,9 +48,10 @@ class AttendanceRecord {
 
   Duration get scheduledDuration => scheduledEnd.difference(scheduledStart);
 
-  Duration? get actualDuration => actualCheckIn != null && actualCheckOut != null
-      ? actualCheckOut!.difference(actualCheckIn!)
-      : null;
+  Duration? get actualDuration =>
+      actualCheckIn != null && actualCheckOut != null
+          ? actualCheckOut!.difference(actualCheckIn!)
+          : null;
 
   /// Creates a planned-only record from a published assignment.
   /// The schedule itself is never touched or modified.
@@ -78,7 +79,9 @@ class AttendanceRecord {
     return _copyWith(
       actualCheckIn: now,
       lateMinutes: late > graceMinutes ? late : 0,
-      status: late > graceMinutes ? AttendanceStatus.late : AttendanceStatus.present,
+      status: late > graceMinutes
+          ? AttendanceStatus.late
+          : AttendanceStatus.present,
     );
   }
 
@@ -86,7 +89,8 @@ class AttendanceRecord {
     if (actualCheckIn == null) return this;
     final early = scheduledEnd.difference(now).inMinutes;
     final over = now.difference(scheduledEnd).inMinutes;
-    var status = lateMinutes > 0 ? AttendanceStatus.late : AttendanceStatus.present;
+    var status =
+        lateMinutes > 0 ? AttendanceStatus.late : AttendanceStatus.present;
     if (status == AttendanceStatus.present && early > graceMinutes) {
       status = AttendanceStatus.earlyLeave;
     }
@@ -103,8 +107,7 @@ class AttendanceRecord {
         notes: note.isEmpty ? notes : note,
       );
 
-  AttendanceRecord withNotes(String newNotes) =>
-      _copyWith(notes: newNotes);
+  AttendanceRecord withNotes(String newNotes) => _copyWith(notes: newNotes);
 
   AttendanceRecord _copyWith({
     DateTime? actualCheckIn,

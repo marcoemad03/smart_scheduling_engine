@@ -42,11 +42,15 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   );
 });
 
-final signInUseCaseProvider = Provider((ref) => SignInUseCase(ref.watch(authRepositoryProvider)));
-final signOutUseCaseProvider = Provider((ref) => SignOutUseCase(ref.watch(authRepositoryProvider)));
-final getCurrentUserUseCaseProvider = Provider((ref) => GetCurrentUserUseCase(ref.watch(authRepositoryProvider)));
+final signInUseCaseProvider =
+    Provider((ref) => SignInUseCase(ref.watch(authRepositoryProvider)));
+final signOutUseCaseProvider =
+    Provider((ref) => SignOutUseCase(ref.watch(authRepositoryProvider)));
+final getCurrentUserUseCaseProvider =
+    Provider((ref) => GetCurrentUserUseCase(ref.watch(authRepositoryProvider)));
 
-final authViewModelProvider = StateNotifierProvider<AuthViewModel, AsyncValue<UserDomain?>>((ref) {
+final authViewModelProvider =
+    StateNotifierProvider<AuthViewModel, AsyncValue<UserDomain?>>((ref) {
   return AuthViewModel(
     signInUseCase: ref.watch(signInUseCaseProvider),
     signOutUseCase: ref.watch(signOutUseCaseProvider),
@@ -74,16 +78,19 @@ final areaRemoteDataSourceProvider = Provider<AreaRemoteDataSource>((ref) {
 });
 
 final areaRepositoryProvider = Provider<AreaRepository>((ref) {
-  return AreaRepositoryImpl(remoteDataSource: ref.watch(areaRemoteDataSourceProvider));
+  return AreaRepositoryImpl(
+      remoteDataSource: ref.watch(areaRemoteDataSourceProvider));
 });
 
-final areaListViewModelProvider = StateNotifierProvider<AreaListViewModel, AsyncValue<List<ReceptionArea>>>((ref) {
+final areaListViewModelProvider =
+    StateNotifierProvider<AreaListViewModel, AsyncValue<List<ReceptionArea>>>(
+        (ref) {
   return AreaListViewModel(repository: ref.watch(areaRepositoryProvider));
 });
 
 final areaActionsProvider = Provider((ref) => AreaActions(
-  repository: ref.watch(areaRepositoryProvider),
-));
+      repository: ref.watch(areaRepositoryProvider),
+    ));
 
 // Global navigation key
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

@@ -11,10 +11,12 @@ export 'package:reception_workforce_scheduler/core/session_providers.dart'
 class MyWeekData {
   final WeeklySchedule? publishedSchedule;
   final Map<String, String> areaNames;
+  final Map<String, String> templateNames;
 
   const MyWeekData({
     required this.publishedSchedule,
     required this.areaNames,
+    this.templateNames = const {},
   });
 
   /// Only THIS employee's assignments from the PUBLISHED schedule.
@@ -26,8 +28,8 @@ class MyWeekData {
 }
 
 /// Loads the PUBLISHED schedule for a week plus area display names.
-final myWeekProvider =
-    FutureProvider.autoDispose.family<MyWeekData, DateTime>((ref, weekStart) async {
+final myWeekProvider = FutureProvider.autoDispose
+    .family<MyWeekData, DateTime>((ref, weekStart) async {
   final repo = ref.watch(scheduleRepositoryProvider);
   final firestore = ref.watch(firebaseFirestoreProvider);
 
@@ -43,5 +45,16 @@ final myWeekProvider =
         data['name'] as String? ?? doc.id;
   }
 
-  return MyWeekData(publishedSchedule: schedule, areaNames: areaNames);
+  final templates = await firestore.collection('shiftTemplates').get();
+  final templateNames = <String, String>{
+    for (final doc in templates.docs)
+      doc.data()['templateId'] as String? ?? doc.id:
+          doc.data()['name'] as String? ?? '',
+  };
+
+  return MyWeekData(
+    publishedSchedule: schedule,
+    areaNames: areaNames,
+    templateNames: templateNames,
+  );
 });

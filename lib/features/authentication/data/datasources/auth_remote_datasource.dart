@@ -39,7 +39,6 @@ class AuthRemoteDataSource {
       'lastLoginAt': FieldValue.serverTimestamp(),
     });
   }
-
 }
 
 class UserModel {
@@ -89,7 +88,11 @@ class UserModel {
     return UserDomain(
       id: uid,
       email: email,
-      role: role == 'admin' ? UserRole.admin : UserRole.employee,
+      role: switch (role) {
+        'admin' => UserRole.admin,
+        'supervisor' => UserRole.supervisor,
+        _ => UserRole.employee,
+      },
       displayName: displayName,
       isActive: isActive,
     );

@@ -1,7 +1,9 @@
+import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
@@ -10,6 +12,7 @@ import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:reception_workforce_scheduler/features/setup/domain/starter_pack.dart';
 import 'package:reception_workforce_scheduler/features/shifts/data/shift_templates_repository.dart';
 import 'package:reception_workforce_scheduler/features/shifts/domain/entities/shift_template.dart';
+import 'package:reception_workforce_scheduler/features/staffing/data/staffing_patterns.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/entities/staffing_requirement.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/staffing_grid.dart';
 import 'package:reception_workforce_scheduler/features/staffing/presentation/providers/staffing_providers.dart';
@@ -89,7 +92,8 @@ class _StaffingRequirementsPageState
     return n;
   }
 
-  void _setCells(Map<String, WeekCounts> grid, Iterable<_Sel> cells, int value) {
+  void _setCells(
+      Map<String, WeekCounts> grid, Iterable<_Sel> cells, int value) {
     final v = value.clamp(0, kMaxHeadcount);
     setState(() {
       _error = null;
@@ -108,7 +112,8 @@ class _StaffingRequirementsPageState
 
   void _toggle(_Sel c) {
     HapticFeedback.selectionClick();
-    setState(() => _selected.contains(c) ? _selected.remove(c) : _selected.add(c));
+    setState(
+        () => _selected.contains(c) ? _selected.remove(c) : _selected.add(c));
   }
 
   void _toggleGroup(Iterable<_Sel> cells) {
@@ -149,6 +154,14 @@ class _StaffingRequirementsPageState
         _draft.remove(entry.key);
       }
       if (!mounted) return;
+      final areaName = ref
+          .read(staffingViewModelProvider)
+          .areas
+          .where((a) => a.areaId == _areaId)
+          .map((a) => a.name)
+          .firstOrNull;
+      logAudit(ref.read(firebaseFirestoreProvider), 'save', 'staffing',
+          areaName ?? '');
       setState(() => _saving = false);
       messenger
         ..clearSnackBars()
@@ -182,14 +195,76 @@ class _StaffingRequirementsPageState
       return;
     }
     cells.forEach((c, n) => _setCells(grid, [c], n));
-    messenger.showSnackBar(SnackBar(content: Text(l10n.plSuggested(cells.length))));
+    messenger
+        .showSnackBar(SnackBar(content: Text(l10n.plSuggested(cells.length))));
   }
 
-  Future<void> _copyFrom(
-      Map<String, WeekCounts> grid,
-      ReceptionArea target,
-      List<ReceptionArea> others,
+  Future<void> _patterns(Map<String, WeekCounts> grid, ReceptionArea area,
       List<ShiftTemplateEntity> templates) async {
+    final result = await showDialog<_PatternResult>(
+      context: context,
+      builder: (_) => const _PatternDialog(),
+    );
+    if (result == null || !mounted) return;
+    for (final t in templates) {
+      final row = _row(grid, gridKey(area.areaId, t.templateId));
+      for (final d in result.days) {
+        final v = result.copyFrom != null
+            ? row[result.copyFrom! - 1]
+            : row[d - 1] + result.delta;
+        _setCells(grid, [(templateId: t.templateId, day: d)], v);
+      }
+    }
+  }
+
+  Future<void> _saved(Map<String, WeekCounts> grid, ReceptionArea area,
+      List<ShiftTemplateEntity> templates) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final action = await showDialog<_SavedAction>(
+      context: context,
+      builder: (_) => const _SavedPatternsDialog(),
+    );
+    if (action == null || !mounted) return;
+    if (action.apply case final p?) {
+      setState(() {
+        for (final t in templates) {
+          final copy = [...(p.rows[t.templateId] ?? List.filled(7, 0))];
+          final key = gridKey(area.areaId, t.templateId);
+          if (sameCounts(copy, _base(grid, key))) {
+            _draft.remove(key);
+          } else {
+            _draft[key] = copy;
+          }
+        }
+      });
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.spApplied(p.name))));
+      return;
+    }
+    final name = action.saveAs!;
+    try {
+      await ref.read(staffingPatternsRepositoryProvider).save(
+            name,
+            {
+              for (final t in templates)
+                t.templateId: _row(grid, gridKey(area.areaId, t.templateId))
+            },
+            ref.read(staffingPatternsProvider).valueOrNull ?? const [],
+          );
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.spSaved(name))));
+    } catch (_) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.plSaveFailed)));
+    }
+  }
+
+  Future<void> _copyFrom(Map<String, WeekCounts> grid, ReceptionArea target,
+      List<ReceptionArea> others, List<ShiftTemplateEntity> templates) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final source = await showDialog<ReceptionArea>(
@@ -384,6 +459,16 @@ class _StaffingRequirementsPageState
               label: Text(l10n.plSuggest),
               onPressed: () => _suggest(grid, area, templates),
             ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.dashboard_customize_outlined, size: 18),
+              label: Text(l10n.ptTitle),
+              onPressed: () => _patterns(grid, area, templates),
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.bookmarks_outlined, size: 18),
+              label: Text(l10n.spTitle),
+              onPressed: () => _saved(grid, area, templates),
+            ),
             if (others.isNotEmpty)
               OutlinedButton.icon(
                 icon: const Icon(Icons.copy_all_outlined, size: 18),
@@ -449,8 +534,10 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final demand = weeklyDemandHours(effective,
-        {for (final t in templates) t.templateId: t}, {for (final a in areas) a.areaId});
+    final demand = weeklyDemandHours(
+        effective,
+        {for (final t in templates) t.templateId: t},
+        {for (final a in areas) a.areaId});
     final slots = weeklySlots(effective, {for (final a in areas) a.areaId});
     final short = hasTeam && demand > teamHours;
     final ratio = teamHours <= 0 ? 0.0 : (demand / teamHours).clamp(0.0, 1.0);
@@ -477,7 +564,8 @@ class _Summary extends StatelessWidget {
               child: LinearProgressIndicator(
                 minHeight: 8,
                 value: ratio,
-                color: short ? theme.colorScheme.error : theme.colorScheme.primary,
+                color:
+                    short ? theme.colorScheme.error : theme.colorScheme.primary,
                 backgroundColor: theme.colorScheme.surfaceContainerHigh,
               ),
             ),
@@ -496,7 +584,9 @@ class _Summary extends StatelessWidget {
                   : short
                       ? Tone.warning
                       : Tone.success,
-              icon: short ? Icons.warning_amber_rounded : Icons.check_circle_outline,
+              icon: short
+                  ? Icons.warning_amber_rounded
+                  : Icons.check_circle_outline,
             ),
           ),
         ],
@@ -595,7 +685,8 @@ class _PlannerGrid extends StatelessWidget {
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(text, maxLines: 1, style: theme.textTheme.labelLarge),
+                  child: Text(text,
+                      maxLines: 1, style: theme.textTheme.labelLarge),
                 ),
                 if (sub != null)
                   FittedBox(
@@ -883,6 +974,250 @@ class _BottomBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- patterns
+
+class _PatternResult {
+  final int? copyFrom; // null => adjust mode
+  final Set<int> days;
+  final int delta;
+  const _PatternResult.copy(int from, this.days)
+      : copyFrom = from,
+        delta = 0;
+  const _PatternResult.adjust(this.days, this.delta) : copyFrom = null;
+}
+
+class _PatternDialog extends StatefulWidget {
+  const _PatternDialog();
+
+  @override
+  State<_PatternDialog> createState() => _PatternDialogState();
+}
+
+class _PatternDialogState extends State<_PatternDialog> {
+  int _from = 1;
+  final _copyTo = <int>{};
+  final _adjustDays = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    Widget chips(Set<int> set, {int? exclude}) => Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (var d = 1; d <= 7; d++)
+              if (d != exclude)
+                FilterChip(
+                  label: Text(localizedDayName(l10n, d)),
+                  selected: set.contains(d),
+                  onSelected: (v) =>
+                      setState(() => v ? set.add(d) : set.remove(d)),
+                ),
+          ],
+        );
+
+    return AlertDialog(
+      title: Text(l10n.ptTitle),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.ptApplyHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.ptCopyDay, style: theme.textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.sm),
+              DropdownButtonFormField<int>(
+                value: _from,
+                decoration: InputDecoration(labelText: l10n.ptFrom),
+                items: [
+                  for (var d = 1; d <= 7; d++)
+                    DropdownMenuItem(
+                        value: d, child: Text(localizedDayName(l10n, d)))
+                ],
+                onChanged: (v) => setState(() {
+                  _from = v ?? 1;
+                  _copyTo.remove(_from);
+                }),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(l10n.ptTo, style: theme.textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    ActionChip(
+                      label: Text(l10n.ptAllOthers),
+                      onPressed: () => setState(() => _copyTo
+                        ..clear()
+                        ..addAll([
+                          for (var d = 1; d <= 7; d++)
+                            if (d != _from) d
+                        ])),
+                    ),
+                  ]),
+              const SizedBox(height: AppSpacing.sm),
+              chips(_copyTo, exclude: _from),
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton.tonal(
+                  onPressed: _copyTo.isEmpty
+                      ? null
+                      : () => Navigator.pop(
+                          context, _PatternResult.copy(_from, {..._copyTo})),
+                  child: Text(l10n.ptApply),
+                ),
+              ),
+              const Divider(height: AppSpacing.xl),
+              Text(l10n.ptAdjust, style: theme.textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.sm),
+              chips(_adjustDays),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(spacing: AppSpacing.sm, children: [
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.remove),
+                  label: Text(l10n.ptLower),
+                  onPressed: _adjustDays.isEmpty
+                      ? null
+                      : () => Navigator.pop(
+                          context, _PatternResult.adjust({..._adjustDays}, -1)),
+                ),
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.ptRaise),
+                  onPressed: _adjustDays.isEmpty
+                      ? null
+                      : () => Navigator.pop(
+                          context, _PatternResult.adjust({..._adjustDays}, 1)),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------- saved patterns
+
+/// Either a pattern to apply, or a name to save the open area's week under.
+class _SavedAction {
+  final StaffingPattern? apply;
+  final String? saveAs;
+  const _SavedAction.apply(StaffingPattern this.apply) : saveAs = null;
+  const _SavedAction.save(String this.saveAs) : apply = null;
+}
+
+class _SavedPatternsDialog extends ConsumerStatefulWidget {
+  const _SavedPatternsDialog();
+
+  @override
+  ConsumerState<_SavedPatternsDialog> createState() =>
+      _SavedPatternsDialogState();
+}
+
+class _SavedPatternsDialogState extends ConsumerState<_SavedPatternsDialog> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final patterns = ref.watch(staffingPatternsProvider);
+    final name = _name.text.trim();
+    final replaces = (patterns.valueOrNull ?? const [])
+        .any((p) => p.name.trim().toLowerCase() == name.toLowerCase());
+
+    return AlertDialog(
+      title: Text(l10n.spTitle),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.spHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: AppSpacing.md),
+              TextField(
+                controller: _name,
+                maxLength: 40,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: l10n.spName,
+                  helperText:
+                      name.isNotEmpty && replaces ? l10n.spReplaces : null,
+                ),
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) {
+                  if (name.isNotEmpty) {
+                    Navigator.pop(context, _SavedAction.save(name));
+                  }
+                },
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton.tonalIcon(
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: Text(l10n.spSave),
+                  onPressed: name.isEmpty
+                      ? null
+                      : () => Navigator.pop(context, _SavedAction.save(name)),
+                ),
+              ),
+              const Divider(height: AppSpacing.xl),
+              patterns.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => Text(l10n.errorPrefix('$e')),
+                data: (list) => list.isEmpty
+                    ? Text(l10n.spEmpty, style: theme.textTheme.bodyMedium)
+                    : Column(children: [
+                        for (final p in list)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.bookmark_outline),
+                            title: Text(p.name),
+                            subtitle: Text(l10n.spSlots(p.weeklySlots)),
+                            onTap: () =>
+                                Navigator.pop(context, _SavedAction.apply(p)),
+                            trailing: IconButton(
+                              tooltip: l10n.spDelete(p.name),
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => ref
+                                  .read(staffingPatternsRepositoryProvider)
+                                  .delete(p.id),
+                            ),
+                          ),
+                      ]),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+      ],
     );
   }
 }

@@ -1,3 +1,9 @@
+import 'package:reception_workforce_scheduler/core/providers.dart';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:reception_workforce_scheduler/core/files/save_file.dart';
+import 'package:reception_workforce_scheduler/features/settings/data/backup_service.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
@@ -10,8 +16,7 @@ class SystemSettingsPage extends ConsumerStatefulWidget {
   const SystemSettingsPage({Key? key}) : super(key: key);
 
   @override
-  ConsumerState<SystemSettingsPage> createState() =>
-      _SystemSettingsPageState();
+  ConsumerState<SystemSettingsPage> createState() => _SystemSettingsPageState();
 }
 
 class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
@@ -32,8 +37,14 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
   bool _initialized = false;
 
   static const _timezones = [
-    'UTC', 'Europe/London', 'Europe/Paris', 'Africa/Cairo',
-    'Asia/Riyadh', 'Asia/Dubai', 'America/New_York', 'Asia/Tokyo',
+    'UTC',
+    'Europe/London',
+    'Europe/Paris',
+    'Africa/Cairo',
+    'Asia/Riyadh',
+    'Asia/Dubai',
+    'America/New_York',
+    'Asia/Tokyo',
   ];
 
   @override
@@ -64,8 +75,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     if (_initialized) return;
     _maxHours.text = s.maxWeeklyHours.toStringAsFixed(0);
     _overtimeHours.text = s.maxOvertimeHoursPerWeek.toStringAsFixed(0);
-    _restMinutes.text =
-        (s.minRestPeriodMinutes / 60).toStringAsFixed(0);
+    _restMinutes.text = (s.minRestPeriodMinutes / 60).toStringAsFixed(0);
     _consecutiveDays.text = s.maxConsecutiveWorkingDays.toString();
     _workStart.text = _fmt(s.workingHoursStart);
     _workEnd.text = _fmt(s.workingHoursEnd);
@@ -105,8 +115,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
       enableAttendanceTracking: _attendance,
       timezone: _timezone,
       weekStartDay: _weekStartDay,
-      maxConsecutiveWorkingDays:
-          int.tryParse(_consecutiveDays.text) ?? 6,
+      maxConsecutiveWorkingDays: int.tryParse(_consecutiveDays.text) ?? 6,
       allowScheduleOverride: _allowOverride,
       allowLongShifts: _allowLongShifts,
       allowSplitShifts: _allowSplitShifts,
@@ -121,6 +130,33 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context)!.settingsSaved)));
+    }
+  }
+
+  bool _backingUp = false;
+
+  Future<void> _backup() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _backingUp = true);
+    try {
+      final json = await exportBackup(ref.read(firebaseFirestoreProvider));
+      final now = DateTime.now();
+      String two(int n) => n.toString().padLeft(2, '0');
+      final where = await saveFile(
+        'reception-backup-${now.year}-${two(now.month)}-${two(now.day)}.json',
+        Uint8List.fromList(utf8.encode(json)),
+        'application/json',
+      );
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.bkDone(where))));
+    } catch (_) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.bkFailed)));
+    } finally {
+      if (mounted) setState(() => _backingUp = false);
     }
   }
 
@@ -202,7 +238,9 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                   ),
                 ),
                 DropdownButtonFormField<String>(
-                  value: _timezones.contains(_timezone) ? _timezone : _timezones.first,
+                  value: _timezones.contains(_timezone)
+                      ? _timezone
+                      : _timezones.first,
                   decoration: InputDecoration(labelText: l10n.timezone),
                   items: _timezones
                       .map((t) => DropdownMenuItem(value: t, child: Text(t)))
@@ -211,8 +249,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                 ),
                 DropdownButtonFormField<int>(
                   value: _weekStartDay,
-                  decoration:
-                      InputDecoration(labelText: l10n.weekStartsOn),
+                  decoration: InputDecoration(labelText: l10n.weekStartsOn),
                   items: [
                     DropdownMenuItem(value: 1, child: Text(l10n.monday)),
                     DropdownMenuItem(value: 7, child: Text(l10n.sunday)),
@@ -232,6 +269,22 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                   title: Text(l10n.enableAttendanceTracking),
                   value: _attendance,
                   onChanged: (v) => setState(() => _attendance = v),
+                ),
+              ]),
+              _section(context, l10n.bkTitle, [
+                Text(l10n.bkHint),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    icon: _backingUp
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.download_outlined),
+                    label: Text(l10n.bkDownload),
+                    onPressed: _backingUp ? null : _backup,
+                  ),
                 ),
               ]),
               const SizedBox(height: 24),
@@ -284,8 +337,11 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
   }
 
   Future<void> _pickTime(BuildContext context, TextEditingController c) async {
-    final initial = TimeOfDay(hour: int.tryParse(c.text.split(':').first) ?? 8,
-        minute: int.tryParse(c.text.split(':').length > 1 ? c.text.split(':')[1] : '') ?? 0);
+    final initial = TimeOfDay(
+        hour: int.tryParse(c.text.split(':').first) ?? 8,
+        minute: int.tryParse(
+                c.text.split(':').length > 1 ? c.text.split(':')[1] : '') ??
+            0);
     final t = await showTimePicker(context: context, initialTime: initial);
     if (t != null) {
       c.text =
@@ -294,8 +350,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     }
   }
 
-  Widget _section(
-      BuildContext context, String title, List<Widget> children) {
+  Widget _section(BuildContext context, String title, List<Widget> children) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       child: Padding(

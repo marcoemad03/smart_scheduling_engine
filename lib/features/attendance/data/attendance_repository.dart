@@ -9,12 +9,13 @@ class AttendanceRemoteDataSource {
   final FirebaseFirestore firestore;
   AttendanceRemoteDataSource({required this.firestore});
 
-  Stream<List<AttendanceRecord>> watchMine(String employeeId, DateTime from,
-      DateTime to) {
+  Stream<List<AttendanceRecord>> watchMine(
+      String employeeId, DateTime from, DateTime to) {
     return firestore
         .collection('attendance')
         .where('employeeId', isEqualTo: employeeId)
-        .where('scheduledStart', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .where('scheduledStart',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(from))
         .where('scheduledStart', isLessThanOrEqualTo: Timestamp.fromDate(to))
         .snapshots()
         .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
@@ -23,7 +24,8 @@ class AttendanceRemoteDataSource {
   Stream<List<AttendanceRecord>> watchRange(DateTime from, DateTime to) {
     return firestore
         .collection('attendance')
-        .where('scheduledStart', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .where('scheduledStart',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(from))
         .where('scheduledStart', isLessThanOrEqualTo: Timestamp.fromDate(to))
         .snapshots()
         .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
@@ -32,7 +34,8 @@ class AttendanceRemoteDataSource {
   Future<Set<String>> existingAssignmentIds(DateTime from, DateTime to) async {
     final snapshot = await firestore
         .collection('attendance')
-        .where('scheduledStart', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .where('scheduledStart',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(from))
         .where('scheduledStart', isLessThanOrEqualTo: Timestamp.fromDate(to))
         .get();
     return snapshot.docs
@@ -70,8 +73,9 @@ class AttendanceRemoteDataSource {
         'assignmentId': r.assignmentId,
         'scheduledStart': Timestamp.fromDate(r.scheduledStart),
         'scheduledEnd': Timestamp.fromDate(r.scheduledEnd),
-        'actualCheckIn':
-            r.actualCheckIn != null ? Timestamp.fromDate(r.actualCheckIn!) : null,
+        'actualCheckIn': r.actualCheckIn != null
+            ? Timestamp.fromDate(r.actualCheckIn!)
+            : null,
         'actualCheckOut': r.actualCheckOut != null
             ? Timestamp.fromDate(r.actualCheckOut!)
             : null,
@@ -124,7 +128,10 @@ class AttendanceViewModel
   AttendanceViewModel(this.dataSource, {required this.adminMode})
       : super(const AsyncValue.loading());
 
-  void watch({required String employeeId, required DateTime from, required DateTime to}) {
+  void watch(
+      {required String employeeId,
+      required DateTime from,
+      required DateTime to}) {
     _sub?.cancel();
     _sub = (adminMode
             ? dataSource.watchRange(from, to)
@@ -154,8 +161,7 @@ class AttendanceViewModel
     required DateTime from,
     required DateTime to,
   }) async {
-    final existing =
-        await dataSource.existingAssignmentIds(from, to);
+    final existing = await dataSource.existingAssignmentIds(from, to);
     final missing = <AttendanceRecord>[];
     for (final a in publishedAssignments) {
       final assignmentId = a['assignmentId'] as String;

@@ -3,6 +3,7 @@ import 'package:reception_workforce_scheduler/features/schedules/domain/entities
 abstract class ScheduleRepository {
   Future<WeeklySchedule?> getScheduleByWeek(DateTime weekStart);
   Future<List<WeeklySchedule>> getAllSchedules();
+
   /// Saves the week and returns the server-side `updatedAt` of the stored
   /// document, which the caller must keep for optimistic concurrency checks.
   Future<DateTime?> saveSchedule(WeeklySchedule schedule);

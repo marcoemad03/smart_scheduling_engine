@@ -7,19 +7,14 @@ class StaffingRemoteDataSource {
   StaffingRemoteDataSource({required this.firestore});
 
   Stream<List<StaffingRequirementEntity>> getRequirements() {
-    return firestore
-        .collection('staffingRequirements')
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => _fromMap(doc.id, doc.data()))
-            .toList());
+    return firestore.collection('staffingRequirements').snapshots().map(
+        (snapshot) =>
+            snapshot.docs.map((doc) => _fromMap(doc.id, doc.data())).toList());
   }
 
   Future<List<StaffingRequirementEntity>> getRequirementsOnce() async {
     final snapshot = await firestore.collection('staffingRequirements').get();
-    return snapshot.docs
-        .map((doc) => _fromMap(doc.id, doc.data()))
-        .toList();
+    return snapshot.docs.map((doc) => _fromMap(doc.id, doc.data())).toList();
   }
 
   Future<void> saveRequirement(StaffingRequirementEntity requirement) async {

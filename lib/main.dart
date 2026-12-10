@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:reception_workforce_scheduler/core/error_reporter.dart';
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
@@ -78,6 +80,7 @@ class _BootstrapApp extends StatelessWidget {
         options: DefaultFirebaseOptions.currentPlatform,
       );
       firebaseAvailable = true;
+      ErrorReporter(FirebaseFirestore.instance).install();
       return app;
     } catch (e) {
       debugPrint('Firebase init failed (app will run without Firebase): $e');

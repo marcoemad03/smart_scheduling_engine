@@ -30,7 +30,8 @@ class DateTimeUtils {
   static List<int> daysOfWeek() => [1, 2, 3, 4, 5, 6, 7];
 
   // Day names localized
-  static List<String> dayNames() => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static List<String> dayNames() =>
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   // Get day name
   static String getDayName(int weekday) {
@@ -51,4 +52,3 @@ class DateTimeUtils {
     return {'hours': hours, 'minutes': mins};
   }
 }
-

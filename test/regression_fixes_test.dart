@@ -67,7 +67,9 @@ void main() {
           shiftTemplateId: 'night',
           requiredCount: 1,
         )
-      ], [template]);
+      ], [
+        template
+      ]);
 
       // Somebody covers only Tuesday 00:00-06:00 (the early-morning piece);
       // nobody covers Monday 22:00-24:00.
@@ -89,7 +91,8 @@ void main() {
     test('ending exactly at midnight is not overnight', () {
       final d = _monday();
       expect(
-          _a('x', d.add(const Duration(hours: 16)), d.add(const Duration(hours: 24)))
+          _a('x', d.add(const Duration(hours: 16)),
+                  d.add(const Duration(hours: 24)))
               .isOvernight,
           isFalse);
     });
@@ -97,7 +100,8 @@ void main() {
     test('running past midnight is overnight', () {
       final d = _monday();
       expect(
-          _a('x', d.add(const Duration(hours: 22)), d.add(const Duration(hours: 30)))
+          _a('x', d.add(const Duration(hours: 22)),
+                  d.add(const Duration(hours: 30)))
               .isOvernight,
           isTrue);
     });
@@ -123,8 +127,10 @@ void main() {
       final d = _monday();
       // Created for a past Monday, recurs every Monday 09:00-17:00.
       final block = _block(
-        start: d.subtract(const Duration(days: 21)).add(const Duration(hours: 9)),
-        end: d.subtract(const Duration(days: 21)).add(const Duration(hours: 17)),
+        start:
+            d.subtract(const Duration(days: 21)).add(const Duration(hours: 9)),
+        end:
+            d.subtract(const Duration(days: 21)).add(const Duration(hours: 17)),
         recurring: true,
         days: const [1],
       );
@@ -143,7 +149,8 @@ void main() {
     test('recurring block ending at midnight wraps instead of vanishing', () {
       final d = _monday();
       final block = _block(
-        start: d.subtract(const Duration(days: 7)).add(const Duration(hours: 20)),
+        start:
+            d.subtract(const Duration(days: 7)).add(const Duration(hours: 20)),
         end: d.subtract(const Duration(days: 7)),
         recurring: true,
         days: const [1],

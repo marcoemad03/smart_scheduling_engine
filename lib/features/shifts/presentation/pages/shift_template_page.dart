@@ -12,8 +12,14 @@ import 'package:reception_workforce_scheduler/features/shifts/domain/entities/sh
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
 const _colors = [
-  0xFF1E6FD9, 0xFF2E8B57, 0xFFC77700, 0xFF8E44AD,
-  0xFFC0392B, 0xFF138D90, 0xFF795548, 0xFF546E7A,
+  0xFF1E6FD9,
+  0xFF2E8B57,
+  0xFFC77700,
+  0xFF8E44AD,
+  0xFFC0392B,
+  0xFF138D90,
+  0xFF795548,
+  0xFF546E7A,
 ];
 
 String _clock(int minute) {
@@ -75,7 +81,8 @@ class ShiftTemplatePage extends ConsumerWidget {
                 itemCount: templates.length,
                 separatorBuilder: (_, __) =>
                     const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (context, i) => _TemplateTile(template: templates[i]),
+                itemBuilder: (context, i) =>
+                    _TemplateTile(template: templates[i]),
               ),
             ),
           );
@@ -123,11 +130,14 @@ class _TemplateTile extends ConsumerWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Switch(
-                value: t.isActive,
-                onChanged: (v) => ref
-                    .read(shiftTemplatesProvider.notifier)
-                    .save(t.copyWith(isActive: v)),
+              Semantics(
+                label: '${l10n.active}: ${t.name}',
+                child: Switch(
+                  value: t.isActive,
+                  onChanged: (v) => ref
+                      .read(shiftTemplatesProvider.notifier)
+                      .save(t.copyWith(isActive: v)),
+                ),
               ),
               PopupMenuButton<String>(
                 tooltip: l10n.fxMoreActions,
@@ -160,7 +170,8 @@ class _TemplateTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final vm = ref.read(shiftTemplatesProvider.notifier);
-    final usage = await ref.read(usageCheckerProvider).forTemplate(t.templateId);
+    final usage =
+        await ref.read(usageCheckerProvider).forTemplate(t.templateId);
     if (!context.mounted) return;
 
     if (usage.inUse) {
@@ -447,11 +458,14 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
                           color: Color(col),
                           shape: BoxShape.circle,
                           border: Border.all(
-                              color: _color == col ? c.onSurface : Colors.transparent,
+                              color: _color == col
+                                  ? c.onSurface
+                                  : Colors.transparent,
                               width: 3),
                         ),
                         child: _color == col
-                            ? const Icon(Icons.check, color: Colors.white, size: 20)
+                            ? const Icon(Icons.check,
+                                color: Colors.white, size: 20)
                             : null,
                       ),
                     ),

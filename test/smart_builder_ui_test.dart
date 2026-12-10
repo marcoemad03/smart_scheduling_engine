@@ -140,7 +140,8 @@ void main() {
           tester,
           _seed(assignments: const []),
           (ctx) => TextButton(
-              onPressed: () => showSmartBuilder(ctx), child: const Text('open')),
+              onPressed: () => showSmartBuilder(ctx),
+              child: const Text('open')),
           locale: locale,
           size: size,
         );
@@ -160,25 +161,19 @@ void main() {
         expect(find.text(l10n.sbFairness), findsOneWidget);
 
         // Preview must not touch the draft.
-        expect(
-            container.read(schedulerViewModelProvider).schedule!.assignments,
+        expect(container.read(schedulerViewModelProvider).schedule!.assignments,
             isEmpty);
 
         await tester.tap(find.text(l10n.sbApply));
         await tester.pumpAndSettle();
-        expect(
-            container
-                .read(schedulerViewModelProvider)
-                .schedule!
-                .assignments,
+        expect(container.read(schedulerViewModelProvider).schedule!.assignments,
             isNotEmpty);
         expect(find.byType(SnackBarAction), findsOneWidget);
 
         // Undo puts the empty board back.
         await tester.tap(find.byType(SnackBarAction));
         await tester.pumpAndSettle();
-        expect(
-            container.read(schedulerViewModelProvider).schedule!.assignments,
+        expect(container.read(schedulerViewModelProvider).schedule!.assignments,
             isEmpty);
         expect(tester.takeException(), isNull);
       });
@@ -208,7 +203,8 @@ void main() {
     await tester.tap(find.text(l10n.sbApply));
     await tester.pumpAndSettle();
 
-    final all = container.read(schedulerViewModelProvider).schedule!.assignments;
+    final all =
+        container.read(schedulerViewModelProvider).schedule!.assignments;
     expect(all, isNotEmpty);
     expect(all.any((a) => a.employeeId == 'e3'), isFalse);
   });
@@ -228,10 +224,8 @@ void main() {
     final l10n = AppLocalizations.of(tester.element(find.byType(ListView)))!;
     expect(find.text(l10n.sbAutoFillAll), findsOneWidget);
 
-    final before = container
-        .read(schedulerViewModelProvider)
-        .weekCoverage!
-        .totalMissing;
+    final before =
+        container.read(schedulerViewModelProvider).weekCoverage!.totalMissing;
     expect(before, 4); // 2 days x 2 people
 
     await tester.tap(find.byType(ExpansionTile).first);
@@ -239,10 +233,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.add_circle_outline).first);
     await tester.pumpAndSettle();
 
-    final after = container
-        .read(schedulerViewModelProvider)
-        .weekCoverage!
-        .totalMissing;
+    final after =
+        container.read(schedulerViewModelProvider).weekCoverage!.totalMissing;
     expect(after, before - 1);
     expect(tester.takeException(), isNull);
   });

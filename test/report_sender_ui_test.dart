@@ -42,7 +42,8 @@ class _SeededVm extends SchedulerViewModel {
   Future<void> loadWeek(DateTime weekStart) async {}
 }
 
-class _FakeLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
+class _FakeLauncher extends UrlLauncherPlatform
+    with MockPlatformInterfaceMixin {
   final launched = <String>[];
 
   @override
@@ -121,7 +122,8 @@ SchedulerState _seed() => SchedulerState(
     );
 
 Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
-    {Locale locale = const Locale('en'), Size size = const Size(1100, 900)}) async {
+    {Locale locale = const Locale('en'),
+    Size size = const Size(1100, 900)}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -149,7 +151,8 @@ void main() {
     for (final size in const [Size(1100, 900), Size(390, 800)]) {
       final tag = '${locale.languageCode}, ${size.width.toInt()}px';
 
-      testWidgets('report page shows every name clearly ($tag)', (tester) async {
+      testWidgets('report page shows every name clearly ($tag)',
+          (tester) async {
         await _pump(tester, const EmployeeReportsPage(),
             locale: locale, size: size);
         expect(tester.takeException(), isNull);
@@ -158,7 +161,8 @@ void main() {
         expect(find.text('Sara Tester'), findsOneWidget);
       });
 
-      testWidgets('sender lists people with phone status ($tag)', (tester) async {
+      testWidgets('sender lists people with phone status ($tag)',
+          (tester) async {
         await _pump(
             tester,
             Builder(

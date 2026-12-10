@@ -80,7 +80,8 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
     );
   }
 
-  Widget _body(BuildContext context, SchedulerState state, List<DateTime> days) {
+  Widget _body(
+      BuildContext context, SchedulerState state, List<DateTime> days) {
     final l10n = AppLocalizations.of(context)!;
     if (state.isLoading && state.schedule == null) {
       return const Center(child: CircularProgressIndicator());
@@ -182,12 +183,17 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
     final end = state.weekStart.add(const Duration(days: 6));
     final status = state.schedule?.status ?? ScheduleStatus.draft;
     final (label, tone, icon) = switch (status) {
-      ScheduleStatus.published =>
-        (l10n.statusPublished, Tone.success, Icons.public),
-      ScheduleStatus.archived =>
-        (l10n.statusArchived, Tone.neutral, Icons.inventory_2_outlined),
-      ScheduleStatus.draft =>
-        (l10n.statusDraft, Tone.warning, Icons.edit_note),
+      ScheduleStatus.published => (
+          l10n.statusPublished,
+          Tone.success,
+          Icons.public
+        ),
+      ScheduleStatus.archived => (
+          l10n.statusArchived,
+          Tone.neutral,
+          Icons.inventory_2_outlined
+        ),
+      ScheduleStatus.draft => (l10n.statusDraft, Tone.warning, Icons.edit_note),
     };
     return Wrap(
       spacing: AppSpacing.sm,
@@ -231,9 +237,8 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         state.employees.isEmpty ||
         state.shiftTemplates.isEmpty ||
         state.staffingRequirements.isEmpty;
-    final errors = conflicts
-        .where((c) => c.severity == ConflictSeverity.error)
-        .length;
+    final errors =
+        conflicts.where((c) => c.severity == ConflictSeverity.error).length;
     final published = state.schedule?.status == ScheduleStatus.published;
 
     if (setupMissing) {
@@ -255,9 +260,8 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         onAction: () => showSmartBuilder(context),
       );
     }
-    final gapCount = state.weekCoverage == null
-        ? 0
-        : findGaps(state.weekCoverage!).length;
+    final gapCount =
+        state.weekCoverage == null ? 0 : findGaps(state.weekCoverage!).length;
     if (errors == 0 && gapCount > 0) {
       return InfoBanner(
         tone: Tone.warning,
@@ -417,12 +421,12 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
               child: StudioDayDropTarget(
                 day: days[i],
                 child: _DayChip(
-                day: days[i],
-                health: _dayHealth(state, days[i], i),
-                selected: i == _dayIndex,
-                isToday: _sameDay(days[i], DateTime.now()),
-                onTap: () => setState(() => _dayIndex = i),
-              ),
+                  day: days[i],
+                  health: _dayHealth(state, days[i], i),
+                  selected: i == _dayIndex,
+                  isToday: _sameDay(days[i], DateTime.now()),
+                  onTap: () => setState(() => _dayIndex = i),
+                ),
               ),
             ),
           ),
@@ -640,8 +644,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
       List<DateTime> days, double nameWidth, bool narrow) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final hours =
-        state.schedule?.getWeeklyHoursForEmployee(emp.id) ?? 0.0;
+    final hours = state.schedule?.getWeeklyHoursForEmployee(emp.id) ?? 0.0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -677,8 +680,8 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                           a.employeeId == emp.id &&
                           _sameDay(a.scheduledDate, days[i]))
                       .toList()
-                    ..sort((a, b) =>
-                        a.startDateTime.compareTo(b.startDateTime)),
+                    ..sort(
+                        (a, b) => a.startDateTime.compareTo(b.startDateTime)),
                   conflicts: state.conflictsByAssignment,
                   compact: narrow,
                   onTap: () => setState(() {
@@ -1040,11 +1043,17 @@ class _DayChip extends StatelessWidget {
     final c = theme.colorScheme;
     final x = AppColors.of(context);
     final (icon, color, word) = switch (health) {
-      _DayHealth.empty =>
-        (Icons.radio_button_unchecked, c.outline, l10n.boardDayEmpty),
+      _DayHealth.empty => (
+          Icons.radio_button_unchecked,
+          c.outline,
+          l10n.boardDayEmpty
+        ),
       _DayHealth.ok => (Icons.check_circle, x.success, l10n.boardDayOk),
-      _DayHealth.short =>
-        (Icons.warning_amber_rounded, x.warning, l10n.boardDayShort),
+      _DayHealth.short => (
+          Icons.warning_amber_rounded,
+          x.warning,
+          l10n.boardDayShort
+        ),
       _DayHealth.issues => (Icons.error, c.error, l10n.boardDayIssues),
     };
     final fg = selected ? c.onPrimary : c.onSurface;
@@ -1160,8 +1169,8 @@ class _AreaCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: Text(l10n.boardNobodyYet,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               )
             else
               for (final a in assignments)
@@ -1234,8 +1243,8 @@ class _ShiftRow extends StatelessWidget {
                 radius: 18,
                 backgroundColor: accentBg,
                 child: Text(_initials,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                        color: accent, fontWeight: FontWeight.w700)),
+                    style: theme.textTheme.labelMedium
+                        ?.copyWith(color: accent, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -1314,8 +1323,9 @@ class _WeekCell extends StatelessWidget {
     required this.onTap,
   });
 
-  static String _h(DateTime d) =>
-      d.minute == 0 ? '${d.hour}' : '${d.hour}:${d.minute.toString().padLeft(2, '0')}';
+  static String _h(DateTime d) => d.minute == 0
+      ? '${d.hour}'
+      : '${d.hour}:${d.minute.toString().padLeft(2, '0')}';
 
   static String _hhmm(DateTime d) =>
       '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
@@ -1380,8 +1390,12 @@ class _WeekCell extends StatelessWidget {
                       if (assignments.length > 2)
                         Text('+${assignments.length - 2}', style: style),
                       if (hasError || hasWarn)
-                        Icon(hasError ? Icons.error : Icons.warning_amber_rounded,
-                            size: 12, color: fg),
+                        Icon(
+                            hasError
+                                ? Icons.error
+                                : Icons.warning_amber_rounded,
+                            size: 12,
+                            color: fg),
                     ],
                   ),
           ),

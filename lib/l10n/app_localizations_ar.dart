@@ -1397,7 +1397,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roleAdminHint =>
-      'المسؤول ينشئ ويعدل وينشر الجداول ويدير الموظفين.';
+      'المسؤول: كل شيء. المشرف: يبني الجداول وينشرها ويقرر الطلبات والحضور، ولا يغيّر المناطق أو الورديات أو الاحتياج أو الموظفين أو الإعدادات. الموظف: يرى جدوله فقط.';
 
   @override
   String get roleNeedsAccount => 'اربط حساب دخول لتعيين دور.';
@@ -2714,4 +2714,381 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plSaveFailed => 'تعذّر حفظ كل التغييرات. حاول مرة أخرى.';
+
+  @override
+  String get ptTitle => 'أنماط';
+
+  @override
+  String get ptCopyDay => 'نسخ يوم إلى أيام أخرى';
+
+  @override
+  String get ptFrom => 'انسخ من';
+
+  @override
+  String get ptTo => 'الصق في';
+
+  @override
+  String get ptAllOthers => 'كل الأيام الأخرى';
+
+  @override
+  String get ptAdjust => 'رفع أو خفض أيام كاملة';
+
+  @override
+  String get ptApply => 'تطبيق';
+
+  @override
+  String get ptRaise => 'زِد 1';
+
+  @override
+  String get ptLower => 'انقص 1';
+
+  @override
+  String get ptApplyHint =>
+      'يُطبَّق على كل ورديات هذه المنطقة. لا يُحفظ شيء حتى تضغط «حفظ التغييرات».';
+
+  @override
+  String pfSummary(String first) {
+    return 'قبل التوليد: $first';
+  }
+
+  @override
+  String pfMore(int count) {
+    return '$count فحوصات أخرى في لوحة التحكم.';
+  }
+
+  @override
+  String get srTitle => 'ردود الورديات';
+
+  @override
+  String get srHint =>
+      'كيف ردّ الموظفون على ورديّاتهم المنشورة. الوردية المرفوضة تحتاج بديلاً.';
+
+  @override
+  String get srDeclined => 'المرفوضة';
+
+  @override
+  String get srAll => 'كل الردود';
+
+  @override
+  String get srNoDeclined => 'لم يرفض أحد وردية';
+
+  @override
+  String get srNone => 'لا توجد ردود بعد';
+
+  @override
+  String get srDeclinedLabel => 'رفض';
+
+  @override
+  String get srConfirmedLabel => 'أكّد';
+
+  @override
+  String get srOpenSchedule => 'فتح الجدول';
+
+  @override
+  String get navShiftResponses => 'ردود الورديات';
+
+  @override
+  String attnDeclined(int count) {
+    return '$count ورديات رفضها الموظفون.';
+  }
+
+  @override
+  String get myConfirm => 'تأكيد';
+
+  @override
+  String get myDecline => 'رفض';
+
+  @override
+  String get myConfirmed => 'تم التأكيد';
+
+  @override
+  String get myDeclined => 'مرفوضة';
+
+  @override
+  String get myAwaiting => 'بانتظار ردّك';
+
+  @override
+  String get myChange => 'تغيير';
+
+  @override
+  String get myDeclineTitle => 'رفض هذه الوردية؟';
+
+  @override
+  String get myDeclineBody => 'سيُبلَّغ مديرك ليجد بديلاً. يمكنك كتابة السبب.';
+
+  @override
+  String get myDeclineReason => 'السبب (اختياري)';
+
+  @override
+  String get myAnswerFailed => 'تعذّر إرسال ردّك. حاول مرة أخرى.';
+
+  @override
+  String get myAnswerSent => 'تم إرسال الرد';
+
+  @override
+  String get auTitle => 'سجل التغييرات';
+
+  @override
+  String get navAudit => 'سجل التغييرات';
+
+  @override
+  String get auEmpty => 'لا توجد تغييرات مسجلة بعد';
+
+  @override
+  String get auSaved => 'حفظ';
+
+  @override
+  String get auDeleted => 'حذف';
+
+  @override
+  String get auPublished => 'نشر';
+
+  @override
+  String get auUnpublished => 'إلغاء النشر';
+
+  @override
+  String get auEmployee => 'موظف';
+
+  @override
+  String get auArea => 'منطقة';
+
+  @override
+  String get auShift => 'وردية';
+
+  @override
+  String get auStaffing => 'احتياج';
+
+  @override
+  String get auSchedule => 'جدول';
+
+  @override
+  String get inTitle => 'العدالة وتوزيع العمل';
+
+  @override
+  String get navInsights => 'العدالة';
+
+  @override
+  String inWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'آخر $count أسابيع',
+      one: 'هذا الأسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inWeekend => 'أيام نهاية الأسبوع';
+
+  @override
+  String get inEmpty => 'لا توجد ورديات في هذه الفترة بعد';
+
+  @override
+  String get inName => 'الاسم';
+
+  @override
+  String get inHours => 'الساعات';
+
+  @override
+  String get inShifts => 'الورديات';
+
+  @override
+  String get inNights => 'الليالي';
+
+  @override
+  String get inWeekends => 'العطلات';
+
+  @override
+  String get inOvertime => 'الإضافي';
+
+  @override
+  String inScore(String label, int score) {
+    return 'عدالة $label: $score%';
+  }
+
+  @override
+  String get inScoreHint => '100% تعني أن الجميع يحمل نصيباً متساوياً.';
+
+  @override
+  String get inCopy => 'نسخ إلى Excel';
+
+  @override
+  String get inCopied => 'تم النسخ. الصقه في Excel أو Google Sheets.';
+
+  @override
+  String srShift(String when) {
+    return 'الوردية: $when';
+  }
+
+  @override
+  String get inCopyShifts => 'نسخ قائمة الورديات';
+
+  @override
+  String get inDate => 'التاريخ';
+
+  @override
+  String get inStart => 'البداية';
+
+  @override
+  String get inEnd => 'النهاية';
+
+  @override
+  String get inArea => 'المنطقة';
+
+  @override
+  String get inCoverage => 'التغطية أسبوعياً';
+
+  @override
+  String get inCoverageHint => 'مقارنةً بالاحتياج الحالي.';
+
+  @override
+  String inWeekOf(String date) {
+    return 'أسبوع $date';
+  }
+
+  @override
+  String get spTitle => 'الأنماط المحفوظة';
+
+  @override
+  String get spHint =>
+      'احفظ أسبوع هذه المنطقة باسم (مثل «رمضان» أو «العيد»)، ثم طبّقه على أي منطقة بضغطة. التطبيق يغيّر الجدول فقط؛ اضغط حفظ لتثبيته.';
+
+  @override
+  String get spName => 'اسم النمط';
+
+  @override
+  String get spSave => 'حفظ هذا الأسبوع';
+
+  @override
+  String get spReplaces => 'سيتم استبدال النمط الذي يحمل هذا الاسم.';
+
+  @override
+  String get spEmpty => 'لا توجد أنماط محفوظة بعد.';
+
+  @override
+  String spSaved(String name) {
+    return 'تم حفظ النمط «$name»';
+  }
+
+  @override
+  String spApplied(String name) {
+    return 'تم تطبيق النمط «$name». راجعه ثم اضغط حفظ.';
+  }
+
+  @override
+  String spDelete(String name) {
+    return 'حذف $name';
+  }
+
+  @override
+  String spSlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موظف أسبوعياً',
+      one: 'موظف واحد أسبوعياً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ntPublished => 'جدولك صدر';
+
+  @override
+  String get ntChanged => 'جدولك تغيّر';
+
+  @override
+  String ntWeekShifts(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وردية',
+      few: '$count ورديات',
+      two: 'ورديتان',
+      one: 'وردية واحدة',
+    );
+    return 'أسبوع $date: $_temp0';
+  }
+
+  @override
+  String ntWeekNone(String date) {
+    return 'أسبوع $date: لا توجد لك ورديات';
+  }
+
+  @override
+  String get ntLeaveApproved => 'تمت الموافقة على إجازتك';
+
+  @override
+  String get ntLeaveRejected => 'لم تتم الموافقة على إجازتك';
+
+  @override
+  String get ntSwapApproved => 'تمت الموافقة على التبديل';
+
+  @override
+  String get ntSwapRejected => 'لم تتم الموافقة على التبديل';
+
+  @override
+  String get ntUnread => 'جديد';
+
+  @override
+  String get prMenu => 'طباعة أو حفظ PDF';
+
+  @override
+  String get prNothing => 'لا توجد ورديات في هذا الأسبوع للطباعة بعد.';
+
+  @override
+  String prTitle(String week) {
+    return 'الجدول، أسبوع $week';
+  }
+
+  @override
+  String prTitleDraft(String week) {
+    return 'الجدول (مسودة)، أسبوع $week';
+  }
+
+  @override
+  String get prOff => 'راحة';
+
+  @override
+  String prPrinted(String when) {
+    return 'طُبع في $when';
+  }
+
+  @override
+  String get prFailed => 'تعذّر تجهيز ملف PDF. حاول مرة أخرى.';
+
+  @override
+  String get roleSupervisor => 'مشرف';
+
+  @override
+  String get bkTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get bkHint =>
+      'نزّل كل بيانات الجدولة (المناطق، الورديات، الاحتياج، الموظفين، الجداول، الطلبات، الحضور) في ملف واحد واحتفظ به في مكان آمن. حسابات الدخول غير مشمولة.';
+
+  @override
+  String get bkDownload => 'تنزيل نسخة احتياطية';
+
+  @override
+  String bkDone(String where) {
+    return 'تم حفظ النسخة: $where';
+  }
+
+  @override
+  String get bkFailed => 'تعذّر عمل النسخة الاحتياطية. حاول مرة أخرى.';
+
+  @override
+  String get auTabChanges => 'التغييرات';
+
+  @override
+  String get auTabErrors => 'أخطاء البرنامج';
+
+  @override
+  String get auErrorsEmpty => 'لا توجد أخطاء مسجلة';
+
+  @override
+  String get auErrorsHint =>
+      'أخطاء حدثت على شاشة أحد المستخدمين. أرسلها لمن يصون البرنامج.';
 }

@@ -52,6 +52,32 @@ final linkedEmployeeIdProvider = StreamProvider<String>((ref) {
       );
 });
 
+/// Role on the signed-in user's login profile: 'admin', 'supervisor',
+/// 'employee', or null while loading / signed out.
+final currentRoleProvider = StreamProvider<String?>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid.isEmpty) return Stream<String?>.value(null);
+  return FirebaseFirestore.instance
+      .collection('users')
+      .doc(uid)
+      .snapshots()
+      .map((d) => d.data()?['role'] as String?);
+});
+
+/// Admin pages a supervisor may not open: they change the setup itself.
+const supervisorBlockedRoutes = [
+  '/admin/areas',
+  '/admin/shifts',
+  '/admin/staffing',
+  '/admin/employees',
+  '/admin/settings',
+  '/admin/setup',
+  '/admin/audit',
+];
+
+bool supervisorMayOpen(String path) =>
+    !supervisorBlockedRoutes.any((r) => path == r || path.startsWith('$r/'));
+
 /// Synchronous view of [linkedEmployeeIdProvider]: '' until resolved.
 final currentEmployeeIdProvider = Provider<String>((ref) {
   return ref.watch(linkedEmployeeIdProvider).valueOrNull ?? '';

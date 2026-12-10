@@ -58,12 +58,12 @@ Future<void> showGapCandidates(
             Text(l10n.sbGapTitle(areaName, time),
                 style: theme.textTheme.titleLarge),
             Text(DateFormat('EEEE d MMM').format(gap.date),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant)),
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: AppSpacing.sm),
             Text(l10n.sbTapToAssign,
-                style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant)),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: AppSpacing.sm),
             Flexible(
               child: SingleChildScrollView(
@@ -155,9 +155,7 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
       insetPadding: narrow
           ? EdgeInsets.zero
           : const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      shape: narrow
-          ? const RoundedRectangleBorder()
-          : null,
+      shape: narrow ? const RoundedRectangleBorder() : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 680,
@@ -191,17 +189,21 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
                 ],
               ),
             ),
-            LinearProgressIndicator(value: _plan == null ? 0.5 : 1, minHeight: 3),
+            LinearProgressIndicator(
+                value: _plan == null ? 0.5 : 1, minHeight: 3),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.xl),
-                child: _plan == null ? _chooseStep(context) : _reviewStep(context),
+                child:
+                    _plan == null ? _chooseStep(context) : _reviewStep(context),
               ),
             ),
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: _plan == null ? _chooseActions(context) : _reviewActions(context),
+              child: _plan == null
+                  ? _chooseActions(context)
+                  : _reviewActions(context),
             ),
           ],
         ),
@@ -218,9 +220,8 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
     final existing = state.schedule?.assignments.length ?? 0;
     final active = state.employees.where((e) => e.isActive).toList();
     final blocks = state.availabilities.where((b) => !b.isAvailable).length;
-    final leaves = state.leaves
-        .where((l) => l.status == LeaveStatus.approved)
-        .length;
+    final leaves =
+        state.leaves.where((l) => l.status == LeaveStatus.approved).length;
     final included = active.where((e) => !_excluded.contains(e.id)).length;
 
     return Column(
@@ -335,8 +336,7 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
       runSpacing: AppSpacing.sm,
       children: [
         TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel)),
+            onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton.icon(
           icon: const Icon(Icons.visibility_outlined),
           label: Text(l10n.sbPreview),
@@ -362,8 +362,9 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
     };
 
     final cov = plan.coverageReport;
-    final errors =
-        plan.conflicts.where((c) => c.severity == ConflictSeverity.error).length;
+    final errors = plan.conflicts
+        .where((c) => c.severity == ConflictSeverity.error)
+        .length;
     final added = plan.draft.assignments.length - _existingBefore;
     final missing = cov.totalMissing;
     final stats = [...plan.employeeStats]
@@ -377,9 +378,8 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
         InfoBanner(
           tone: missing == 0 && errors == 0 ? Tone.success : Tone.warning,
           title: l10n.sbCoverage(cov.coveragePercentage.toStringAsFixed(0)),
-          message: missing == 0
-              ? l10n.sbResultFull
-              : l10n.sbResultPartial(missing),
+          message:
+              missing == 0 ? l10n.sbResultFull : l10n.sbResultPartial(missing),
         ),
         const SizedBox(height: AppSpacing.md),
         Wrap(
@@ -393,7 +393,9 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
             StatusPill(
                 label: l10n.sbConflictsN(errors),
                 tone: errors == 0 ? Tone.success : Tone.danger,
-                icon: errors == 0 ? Icons.check_circle_outline : Icons.error_outline),
+                icon: errors == 0
+                    ? Icons.check_circle_outline
+                    : Icons.error_outline),
           ],
         ),
         if (stats.isNotEmpty) ...[
@@ -512,8 +514,8 @@ class _ModeCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title,
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(color: selected ? c.onPrimaryContainer : fg)),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                              color: selected ? c.onPrimaryContainer : fg)),
                       const SizedBox(height: 2),
                       Text(body,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -612,8 +614,8 @@ class _GapFixerSheet extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                  child:
-                      Text(l10n.sbGapsTitle, style: theme.textTheme.titleLarge)),
+                  child: Text(l10n.sbGapsTitle,
+                      style: theme.textTheme.titleLarge)),
               if (gaps.isNotEmpty)
                 FilledButton.tonalIcon(
                   icon: const Icon(Icons.auto_awesome),
@@ -724,7 +726,8 @@ class _Candidates extends ConsumerWidget {
                   c.employee.fullName.isEmpty
                       ? '?'
                       : c.employee.fullName.characters.first.toUpperCase(),
-                  style: TextStyle(color: theme.colorScheme.onPrimaryContainer)),
+                  style:
+                      TextStyle(color: theme.colorScheme.onPrimaryContainer)),
             ),
             title: Text(c.employee.fullName),
             subtitle: Text([

@@ -1,16 +1,24 @@
-import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
-import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
+import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/utils/directional_icons.dart';
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/help/help_page.dart';
+import 'package:reception_workforce_scheduler/features/responses/data/shift_responses.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/employee_schedule_providers.dart';
+import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
-/// Read-only weekly view of the employee's OWN published schedule.
-/// Employees cannot modify anything here.
+/// The employee's OWN published week. The schedule itself is read-only; the
+/// employee can confirm or decline each upcoming shift.
 class EmployeeWeeklySchedulePage extends ConsumerStatefulWidget {
-  const EmployeeWeeklySchedulePage({Key? key}) : super(key: key);
+  const EmployeeWeeklySchedulePage({super.key, this.initialWeek});
+
+  /// Any day of the week to open on; defaults to this week.
+  final DateTime? initialWeek;
 
   @override
   ConsumerState<EmployeeWeeklySchedulePage> createState() =>
@@ -24,7 +32,8 @@ class _EmployeeWeeklySchedulePageState
   @override
   void initState() {
     super.initState();
-    _weekStart = DateTimeUtils.getStartOfWeek(DateTime.now());
+    _weekStart =
+        DateTimeUtils.getStartOfWeek(widget.initialWeek ?? DateTime.now());
   }
 
   void _changeWeek(int dir) {
@@ -33,149 +42,254 @@ class _EmployeeWeeklySchedulePageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final employeeId = ref.watch(currentEmployeeIdProvider);
     final weekAsync = ref.watch(myWeekProvider(_weekStart));
+    final responses =
+        ref.watch(myShiftResponsesProvider).valueOrNull ?? const {};
+    final range =
+        '${DateFormat.MMMd(l10n.localeName).format(_weekStart)} - ${DateFormat.yMMMd(l10n.localeName).format(_weekStart.add(const Duration(days: 6)))}';
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-            '${DateFormat('MMM d').format(_weekStart)} - ${DateFormat('MMM d, yyyy').format(_weekStart.add(const Duration(days: 6)))}'),
+        title: Text(range),
         actions: [
           const PageHelpButton(),
           IconButton(
-              icon: Icon(DirectionalIcons.chevronBackward(context)), onPressed: () => _changeWeek(-1)),
+            icon: Icon(DirectionalIcons.chevronBackward(context)),
+            onPressed: () => _changeWeek(-1),
+          ),
           IconButton(
-              icon: Icon(DirectionalIcons.chevronForward(context)), onPressed: () => _changeWeek(1)),
+            icon: Icon(DirectionalIcons.chevronForward(context)),
+            onPressed: () => _changeWeek(1),
+          ),
         ],
       ),
       body: weekAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-            child: Text(AppLocalizations.of(context)!.errorPrefix('$e'))),
+        error: (e, _) => ErrorState(
+          message: l10n.errorPrefix('$e'),
+          retryLabel: l10n.tryAgain,
+          onRetry: () => ref.invalidate(myWeekProvider(_weekStart)),
+        ),
         data: (week) {
-          final employeeId2 = employeeId;
+          if (week.publishedSchedule == null) {
+            return EmptyState(
+                icon: Icons.event_busy_outlined,
+                title: l10n.noPublishedWeekYet);
+          }
+          final from = _weekStart.subtract(const Duration(days: 1));
+          final to = _weekStart.add(const Duration(days: 7));
           final shifts = week
-              .myAssignments(employeeId2)
+              .myAssignments(employeeId)
               .where((a) =>
-                  !a.startDateTime
-                      .isBefore(_weekStart.subtract(const Duration(days: 1))) &&
-                  a.startDateTime.isBefore(
-                      _weekStart.add(const Duration(days: 7))))
+                  !a.startDateTime.isBefore(from) &&
+                  a.startDateTime.isBefore(to))
               .toList()
             ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
-
-          if (week.publishedSchedule == null) {
-            return Center(
-                child: Text(AppLocalizations.of(context)!.noPublishedWeekYet));
-          }
           if (shifts.isEmpty) {
-            return Center(
-                child: Text(AppLocalizations.of(context)!.noShiftsWeek));
+            return EmptyState(
+                icon: Icons.beach_access_outlined, title: l10n.noShiftsWeek);
           }
-
-          final isDesktop = MediaQuery.of(context).size.width > 768;
-          return isDesktop ? _table(shifts, week.areaNames) : _list(shifts, week.areaNames);
+          return PageContainer(
+            maxWidth: 720,
+            child: Column(children: [
+              for (final a in shifts)
+                _ShiftCard(
+                  shift: a,
+                  area: week.areaNames[a.areaId] ?? a.areaId,
+                  shiftName: _shiftName(l10n, a, week),
+                  response: _current(responses[a.id], a),
+                  onConfirm: () => _answer(a, ShiftResponseStatus.confirmed),
+                  onDecline: () => _decline(a),
+                ),
+            ]),
+          );
         },
       ),
     );
   }
 
-  String _durationLabel(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes % 60;
-    if (m == 0) return '${h}h';
-    return '${h}h ${m}m';
-  }
+  /// An answer counts only while the shift still starts when it did.
+  ShiftResponse? _current(ShiftResponse? r, ScheduleAssignment a) =>
+      (r?.shiftStart?.isAtSameMomentAs(a.startDateTime) ?? false) ? r : null;
 
-  Widget _shiftRows(List shifts, Map<String, String> areaNames,
-      {required bool asTable}) {
-    final l10n = AppLocalizations.of(context)!;
-    if (asTable) {
-      return DataTable(columns: [
-        DataColumn(label: Text(l10n.colDate)),
-        DataColumn(label: Text(l10n.colStart)),
-        DataColumn(label: Text(l10n.colEnd)),
-        DataColumn(label: Text(l10n.colArea)),
-        DataColumn(label: Text(l10n.colShift)),
-        DataColumn(label: Text(l10n.colDuration)),
-        DataColumn(label: Text(l10n.colStatus)),
-      ], rows: shifts.map<DataRow>((a) {
-        return DataRow(cells: [
-          DataCell(Text(DateFormat('EEE, MMM d').format(a.scheduledDate))),
-          DataCell(Text(DateTimeUtils.formatTime(a.startDateTime))),
-          DataCell(Text(DateTimeUtils.formatTime(a.endDateTime))),
-          DataCell(Text(areaNames[a.areaId] ?? a.areaId)),
-          DataCell(Text(_shiftName(a))),
-          DataCell(Text(_durationLabel(a.duration))),
-          DataCell(_statusChip(a.status.name)),
-        ]);
-      }).toList());
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: shifts.length,
-      itemBuilder: (context, i) {
-        final a = shifts[i];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 10),
-          child: ListTile(
-            leading: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(DateFormat('EEE').format(a.scheduledDate),
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text(DateFormat('d').format(a.scheduledDate)),
-              ],
-            ),
-            title: Text(
-                '${DateTimeUtils.formatTime(a.startDateTime)} → ${DateTimeUtils.formatTime(a.endDateTime)}'),
-            subtitle:
-                Text('${areaNames[a.areaId] ?? a.areaId} • ${_shiftName(a)} • ${_durationLabel(a.duration)}'),
-            trailing: _statusChip(a.status.name),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _table(List shifts, Map<String, String> areaNames) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: _shiftRows(shifts, areaNames, asTable: true),
-    );
-  }
-
-  Widget _list(List shifts, Map<String, String> areaNames) =>
-      _shiftRows(shifts, areaNames, asTable: false);
-
-  String _shiftName(dynamic a) {
-    final l10n = AppLocalizations.of(context)!;
+  /// The template's name (never its internal id), else a time-of-day label.
+  String _shiftName(
+      AppLocalizations l10n, ScheduleAssignment a, MyWeekData week) {
+    final name = week.templateNames[a.shiftTemplateId];
+    if (name != null && name.isNotEmpty) return name;
     if (a.isOvernight) return l10n.nightShift;
-    if (a.shiftTemplateId != null && a.shiftTemplateId.isNotEmpty) {
-      return a.shiftTemplateId;
-    }
     final startMin = a.startDateTime.hour * 60 + a.startDateTime.minute;
     if (startMin < 720) return l10n.morningShift;
     if (startMin < 1080) return l10n.eveningShift;
     return l10n.lateShift;
   }
 
-  Widget _statusChip(String status) {
+  Future<void> _decline(ScheduleAssignment a) async {
+    final note = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _DeclineDialog(),
+    );
+    // null = cancelled; an empty string is a decline without a reason.
+    if (note == null || !mounted) return;
+    await _answer(a, ShiftResponseStatus.declined, note: note);
+  }
+
+  Future<void> _answer(ScheduleAssignment a, ShiftResponseStatus status,
+      {String note = ''}) async {
     final l10n = AppLocalizations.of(context)!;
-    final color = status == 'published'
-        ? Colors.green
-        : status == 'overridden'
-            ? Colors.orange
-            : Colors.grey;
-    final label = status == 'published'
-        ? l10n.statusPublished
-        : status == 'overridden'
-            ? l10n.statusOverridden
-            : l10n.statusDraft;
-    return Chip(
-      backgroundColor: color.withOpacity(0.15),
-      label: Text(label,
-          style: TextStyle(color: color, fontSize: 11)),
+    final messenger = ScaffoldMessenger.of(context);
+    final employeeId = ref.read(currentEmployeeIdProvider);
+    try {
+      await ref.read(shiftResponsesRepositoryProvider).respond(
+            assignmentId: a.id,
+            employeeId: employeeId,
+            status: status,
+            shiftStart: a.startDateTime,
+            note: note,
+          );
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.myAnswerSent)));
+    } catch (_) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.myAnswerFailed)));
+    }
+  }
+}
+
+class _ShiftCard extends StatelessWidget {
+  final ScheduleAssignment shift;
+  final String area;
+  final String shiftName;
+  final ShiftResponse? response;
+  final VoidCallback onConfirm;
+  final VoidCallback onDecline;
+
+  const _ShiftCard({
+    required this.shift,
+    required this.area,
+    required this.shiftName,
+    required this.response,
+    required this.onConfirm,
+    required this.onDecline,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final d = shift.duration;
+    final length = d.inMinutes % 60 == 0
+        ? '${d.inHours}h'
+        : '${d.inHours}h ${d.inMinutes % 60}m';
+    final upcoming = shift.endDateTime.isAfter(DateTime.now());
+    final ok = response?.status == ShiftResponseStatus.confirmed;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(DateFormat.MMMEd(l10n.localeName).format(shift.scheduledDate),
+                style: theme.textTheme.labelLarge
+                    ?.copyWith(color: c.onSurfaceVariant)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+                '${DateTimeUtils.formatTime(shift.startDateTime)} → ${DateTimeUtils.formatTime(shift.endDateTime)}',
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.headlineSmall),
+            Text('$area • $shiftName • $length',
+                style: theme.textTheme.bodyMedium),
+            if (upcoming) ...[
+              const SizedBox(height: AppSpacing.md),
+              if (response == null)
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    FilledButton.icon(
+                      icon: const Icon(Icons.check, size: 18),
+                      label: Text(l10n.myConfirm),
+                      onPressed: onConfirm,
+                    ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.close, size: 18),
+                      label: Text(l10n.myDecline),
+                      onPressed: onDecline,
+                    ),
+                  ],
+                )
+              else
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Icon(ok ? Icons.check_circle : Icons.cancel,
+                        size: 20, color: ok ? c.primary : c.error),
+                    Text(ok ? l10n.myConfirmed : l10n.myDeclined,
+                        style: theme.textTheme.titleSmall),
+                    TextButton(
+                      onPressed: ok ? onDecline : onConfirm,
+                      child: Text(l10n.myChange),
+                    ),
+                  ],
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pops the (possibly empty) reason, or null when cancelled. Owns its
+/// controller so it is disposed only after the dialog has left the screen.
+class _DeclineDialog extends StatefulWidget {
+  const _DeclineDialog();
+
+  @override
+  State<_DeclineDialog> createState() => _DeclineDialogState();
+}
+
+class _DeclineDialogState extends State<_DeclineDialog> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.myDeclineTitle),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(l10n.myDeclineBody),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _ctrl,
+            maxLength: 140,
+            decoration: InputDecoration(labelText: l10n.myDeclineReason),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+            onPressed: () => Navigator.pop(context, _ctrl.text),
+            child: Text(l10n.myDecline)),
+      ],
     );
   }
 }

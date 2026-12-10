@@ -15,7 +15,6 @@ void main() {
         scheduledEnd: shift.end,
       );
 
-
   test('planned record preserves schedule and never touches it', () {
     final r = planned();
     expect(r.scheduledStart, shift.start);
@@ -27,14 +26,16 @@ void main() {
   });
 
   test('on-time check-in within grace period is present', () {
-    final r = planned().withCheckIn(shift.start.add(const Duration(minutes: 4)));
+    final r =
+        planned().withCheckIn(shift.start.add(const Duration(minutes: 4)));
     expect(r.actualCheckIn, isNotNull);
     expect(r.lateMinutes, 0);
     expect(r.status, AttendanceStatus.present);
   });
 
   test('late check-in computes late minutes', () {
-    final r = planned().withCheckIn(shift.start.add(const Duration(minutes: 23)));
+    final r =
+        planned().withCheckIn(shift.start.add(const Duration(minutes: 23)));
     expect(r.lateMinutes, 23);
     expect(r.status, AttendanceStatus.late);
   });
@@ -100,8 +101,7 @@ void main() {
         .withCheckIn(shift.start)
         .withCheckOut(shift.end.subtract(const Duration(minutes: 30)));
 
-    final summary =
-        AttendanceSummary.of([present, late, absent, early]);
+    final summary = AttendanceSummary.of([present, late, absent, early]);
 
     expect(summary.total, 4);
     expect(summary.presentCount, 1); // only the clean shift

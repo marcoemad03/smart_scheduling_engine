@@ -42,7 +42,10 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
         error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
         data: (list) {
           if (list.isEmpty) {
-            return EmptyState(icon: Icons.event_available_outlined, title: l10n.noLeaveRequests, message: l10n.emptyLeavesHint);
+            return EmptyState(
+                icon: Icons.event_available_outlined,
+                title: l10n.noLeaveRequests,
+                message: l10n.emptyLeavesHint);
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
@@ -54,9 +57,11 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   leading: const Icon(Icons.event_busy_outlined),
-                  title: Text('${l10n.employeeIdLabel(employeeLabel(names, r.employeeId))} • '
+                  title: Text(
+                      '${l10n.employeeIdLabel(employeeLabel(names, r.employeeId))} • '
                       '${DateFormat('MMM d').format(r.startDateTime)} → ${DateFormat('MMM d').format(r.endDateTime)}'),
-                  subtitle: Text('${typeNames[r.type] ?? r.type.name} • ${r.notes.isEmpty ? l10n.noNotes : r.notes}'),
+                  subtitle: Text(
+                      '${typeNames[r.type] ?? r.type.name} • ${r.notes.isEmpty ? l10n.noNotes : r.notes}'),
                   trailing: pending
                       ? Row(mainAxisSize: MainAxisSize.min, children: [
                           IconButton(
@@ -64,35 +69,39 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
                                 color: Colors.green),
                             tooltip: l10n.approve,
                             onPressed: () {
-                              notifier.act(requestId: r.requestId, approve: true);
+                              notifier.act(
+                                  requestId: r.requestId, approve: true);
                               notifications.send(
                                 userId: r.employeeId,
                                 title: l10n.leaveApprovedTitle,
                                 body: l10n.leaveApprovedBody(
                                     typeNames[r.type] ?? r.type.name,
-                                    DateFormat('MMM d').format(r.startDateTime)),
+                                    DateFormat('MMM d')
+                                        .format(r.startDateTime)),
                                 type: 'leave_approved',
                               );
                             },
                           ),
                           IconButton(
-                            icon: const Icon(Icons.cancel,
-                                color: Colors.red),
+                            icon: const Icon(Icons.cancel, color: Colors.red),
                             tooltip: l10n.reject,
                             onPressed: () {
-                              notifier.act(requestId: r.requestId, approve: false);
+                              notifier.act(
+                                  requestId: r.requestId, approve: false);
                               notifications.send(
                                 userId: r.employeeId,
                                 title: l10n.leaveRejectedTitle,
                                 body: l10n.leaveRejectedBody(
                                     typeNames[r.type] ?? r.type.name,
-                                    DateFormat('MMM d').format(r.startDateTime)),
+                                    DateFormat('MMM d')
+                                        .format(r.startDateTime)),
                                 type: 'leave_rejected',
                               );
                             },
                           ),
                         ])
-                      : Chip(label: Text(statusNames[r.status] ?? r.status.name)),
+                      : Chip(
+                          label: Text(statusNames[r.status] ?? r.status.name)),
                 ),
               );
             },

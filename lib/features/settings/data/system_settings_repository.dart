@@ -12,19 +12,13 @@ class SystemSettingsRemoteDataSource {
   static const docId = 'default';
 
   Stream<SystemSettings?> watch() {
-    return firestore
-        .collection('systemSettings')
-        .doc(docId)
-        .snapshots()
-        .map((doc) =>
+    return firestore.collection('systemSettings').doc(docId).snapshots().map(
+        (doc) =>
             doc.exists ? SystemSettings.fromMap(doc.id, doc.data()!) : null);
   }
 
   Future<SystemSettings?> loadOnce() async {
-    final doc = await firestore
-        .collection('systemSettings')
-        .doc(docId)
-        .get();
+    final doc = await firestore.collection('systemSettings').doc(docId).get();
     return doc.exists ? SystemSettings.fromMap(doc.id, doc.data()!) : null;
   }
 
@@ -89,8 +83,9 @@ final systemSettingsDataSourceProvider =
       firestore: ref.watch(firebaseFirestoreProvider));
 });
 
-final systemSettingsViewModelProvider = StateNotifierProvider<
-    SystemSettingsViewModel, AsyncValue<SystemSettings>>((ref) {
+final systemSettingsViewModelProvider =
+    StateNotifierProvider<SystemSettingsViewModel, AsyncValue<SystemSettings>>(
+        (ref) {
   return SystemSettingsViewModel(
     ref.watch(systemSettingsDataSourceProvider),
     FirebaseAuth.instance.currentUser?.uid ?? 'admin',

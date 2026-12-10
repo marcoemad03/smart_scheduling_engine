@@ -5,7 +5,8 @@ import 'package:reception_workforce_scheduler/features/areas/domain/repositories
 class AreaListViewModel extends StateNotifier<AsyncValue<List<ReceptionArea>>> {
   final AreaRepository repository;
 
-  AreaListViewModel({required this.repository}) : super(const AsyncValue.loading()) {
+  AreaListViewModel({required this.repository})
+      : super(const AsyncValue.loading()) {
     repository.getAreas().listen((areas) {
       state = AsyncValue.data(areas);
     });
@@ -19,6 +20,7 @@ class AreaActions {
 
   Future<void> createArea(ReceptionArea area) => repository.createArea(area);
   Future<void> updateArea(ReceptionArea area) => repository.updateArea(area);
-  Future<void> reorderAreas(List<String> areaIds) => repository.reorderAreas(areaIds);
+  Future<void> reorderAreas(List<String> areaIds) =>
+      repository.reorderAreas(areaIds);
   Future<void> deleteArea(String id) => repository.deleteArea(id);
 }

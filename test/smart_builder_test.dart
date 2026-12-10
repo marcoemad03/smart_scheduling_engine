@@ -112,7 +112,8 @@ void main() {
       final gaps = findGaps(partial.coverageReport);
       expect(gaps, isNotEmpty);
       for (var i = 1; i < gaps.length; i++) {
-        expect(gaps[i].date.compareTo(gaps[i - 1].date), greaterThanOrEqualTo(0));
+        expect(
+            gaps[i].date.compareTo(gaps[i - 1].date), greaterThanOrEqualTo(0));
       }
       expect(gaps.every((g) => g.missing > 0), isTrue);
       expect(gaps.first.start.hour, 8);
@@ -129,8 +130,8 @@ void main() {
     test('fill-gaps keeps every existing shift', () {
       final monday = _monday();
       final existing = [_shift('e1', monday), _shift('e2', monday)];
-      final result =
-          _gen([_emp('e1'), _emp('e2'), _emp('e3')], fixed: existing).generate();
+      final result = _gen([_emp('e1'), _emp('e2'), _emp('e3')], fixed: existing)
+          .generate();
       final ids = result.draft.assignments.map((a) => a.id).toSet();
       for (final s in existing) {
         expect(ids, contains(s.id));
@@ -146,7 +147,8 @@ void main() {
       final people = [_emp('e1'), _emp('e2'), _emp('e3')];
       final pool = people.where((e) => e.id != 'e3').toList();
       final result = _gen(pool).generate();
-      expect(result.draft.assignments.any((a) => a.employeeId == 'e3'), isFalse);
+      expect(
+          result.draft.assignments.any((a) => a.employeeId == 'e3'), isFalse);
     });
   });
 

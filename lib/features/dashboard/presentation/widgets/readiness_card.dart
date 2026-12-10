@@ -51,3 +51,39 @@ class ReadinessCard extends StatelessWidget {
     );
   }
 }
+
+/// One slim line for the schedule builder: the most important setup problem
+/// that would make the generated schedule worse than it should be.
+class PreflightBanner extends StatelessWidget {
+  final SchedulerState state;
+  const PreflightBanner({super.key, required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final issues = evaluateReadiness(
+      areas: state.areas,
+      templates: state.shiftTemplates,
+      rules: state.staffingRequirements,
+      employees: state.employees,
+    ).where((i) => i.type != ReadinessType.employeesWithoutPhone).toList();
+    if (issues.isEmpty) return const SizedBox.shrink();
+    final i = issues.first;
+    final text = switch (i.type) {
+      ReadinessType.brokenRules => l10n.rdBroken(i.count),
+      ReadinessType.areasWithoutRules => l10n.rdBare(i.count),
+      ReadinessType.capacityShortfall => l10n.rdCapacity(i.count, i.other),
+      ReadinessType.employeesWithoutPhone => '',
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: InfoBanner(
+        tone: i.type == ReadinessType.brokenRules ? Tone.danger : Tone.warning,
+        message: l10n.pfSummary(text) +
+            (issues.length > 1 ? ' ${l10n.pfMore(issues.length - 1)}' : ''),
+        actionLabel: l10n.rdFix,
+        onAction: () => context.go(i.route),
+      ),
+    );
+  }
+}

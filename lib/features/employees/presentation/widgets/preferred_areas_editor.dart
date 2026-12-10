@@ -29,14 +29,13 @@ class PreferredAreasEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final names = _byId;
-    final orderedIds = preferredAreaIds
-        .where((id) => names.containsKey(id))
-        .toList();
+    final orderedIds =
+        preferredAreaIds.where((id) => names.containsKey(id)).toList();
     final remaining = _activeAreas
         .where((a) => !orderedIds.contains(a.areaId))
         .toSet()
         .toList();
-    
+
     final uniqueRemaining = <String, ReceptionArea>{};
     for (final a in remaining) {
       uniqueRemaining[a.areaId] = a;
@@ -79,8 +78,8 @@ class PreferredAreasEditor extends StatelessWidget {
                   dense: true,
                   leading: CircleAvatar(
                     radius: 12,
-                    child: Text('${i + 1}',
-                        style: const TextStyle(fontSize: 11)),
+                    child:
+                        Text('${i + 1}', style: const TextStyle(fontSize: 11)),
                   ),
                   title: Text(
                     names[orderedIds[i]]?.name ?? orderedIds[i],

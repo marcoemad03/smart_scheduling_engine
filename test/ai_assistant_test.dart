@@ -43,8 +43,9 @@ ScheduleAssignment _a(String id, String empId, String areaId, int dayOffset,
     employeeId: empId,
     areaId: areaId,
     scheduledDate: day,
-    startDateTime:
-        endMin <= startMin ? day.add(Duration(minutes: startMin)) : day.add(Duration(minutes: startMin)),
+    startDateTime: endMin <= startMin
+        ? day.add(Duration(minutes: startMin))
+        : day.add(Duration(minutes: startMin)),
     endDateTime: endMin <= startMin
         ? day.add(Duration(days: 1, minutes: endMin))
         : day.add(Duration(minutes: endMin)),
@@ -83,10 +84,7 @@ void main() {
     final interpreter = const RuleBasedCommandInterpreter();
 
     InterpreterResult parse(String text) => interpreter.interpret(
-        request: text,
-        employees: _staff,
-        areas: _areas,
-        weekStart: _monday());
+        request: text, employees: _staff, areas: _areas, weekStart: _monday());
 
     test('parses day-off request', () {
       final r = parse('Make Ahmed off on Tuesday.');
@@ -240,7 +238,8 @@ void main() {
         _a('n2', 'sara', 'emergency', 1, 1320, 360), // other emp - untouched
       ]);
       final proposal = engine(base).execute([
-        const RestrictNightShiftsCommand(employeeId: 'mina', employeeName: 'Mina'),
+        const RestrictNightShiftsCommand(
+            employeeId: 'mina', employeeName: 'Mina'),
       ]);
 
       expect(proposal.removed.map((r) => r.id), ['n1']);
@@ -256,7 +255,8 @@ void main() {
       final proposal = engine(base).execute([]);
 
       expect(
-        proposal.conflicts.any((c) => c.type == ConflictType.employeeTimeOverlap),
+        proposal.conflicts
+            .any((c) => c.type == ConflictType.employeeTimeOverlap),
         isTrue,
       );
       expect(proposal.isFullyValid, isFalse);

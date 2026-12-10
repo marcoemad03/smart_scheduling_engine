@@ -9,7 +9,8 @@ import 'package:reception_workforce_scheduler/features/employees/domain/entities
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/availability/domain/entities/availability_block.dart';
 
-Employee _emp(String id, {List<String> areas = const [], double maxHours = 48}) {
+Employee _emp(String id,
+    {List<String> areas = const [], double maxHours = 48}) {
   return Employee(
     id: id,
     firstName: 'Emp',
@@ -80,23 +81,23 @@ DateTime _monday() {
   return DateTime(now.year, now.month, now.day - (now.weekday - 1));
 }
 
-  ScheduleGenerator _gen({
-    required List<Employee> employees,
-    required List<StaffingRequirementEntity> requirements,
-    SystemSettings? settings,
-    List<ScheduleAssignment> fixed = const [],
-  }) {
-    return ScheduleGenerator(
-      settings: settings ?? _settings(),
-      employees: employees,
-      areas: [_area('a'), _area('b')],
-      requirements: requirements,
-      shiftTemplates: _testTemplates.values.toList(),
-      weekStart: _monday(),
-      createdBy: 'test',
-      fixedAssignments: fixed,
-    );
-  }
+ScheduleGenerator _gen({
+  required List<Employee> employees,
+  required List<StaffingRequirementEntity> requirements,
+  SystemSettings? settings,
+  List<ScheduleAssignment> fixed = const [],
+}) {
+  return ScheduleGenerator(
+    settings: settings ?? _settings(),
+    employees: employees,
+    areas: [_area('a'), _area('b')],
+    requirements: requirements,
+    shiftTemplates: _testTemplates.values.toList(),
+    weekStart: _monday(),
+    createdBy: 'test',
+    fixedAssignments: fixed,
+  );
+}
 
 void main() {
   test('fully staffs a simple requirement set and stays DRAFT', () {
@@ -143,10 +144,11 @@ void main() {
     expect(result.isFullyValid, isTrue);
   });
 
-  test('reports unfilled requirements when nobody qualified is available',
-      () {
+  test('reports unfilled requirements when nobody qualified is available', () {
     final gen = _gen(
-      employees: [_emp('e1', areas: ['a'])],
+      employees: [
+        _emp('e1', areas: ['a'])
+      ],
       requirements: [
         _req('a', 1, 480, 900, 1),
         _req('b', 1, 480, 900, 1), // area b has no qualified employee
@@ -210,8 +212,7 @@ void main() {
 
     final stats = result.employeeStats;
     expect(stats.length, 2);
-    final diff =
-        (stats[0].totalHours - stats[1].totalHours).abs();
+    final diff = (stats[0].totalHours - stats[1].totalHours).abs();
     // Fairness: no employee takes more than one extra shift (5h) over the other.
     expect(diff, lessThanOrEqualTo(5.0));
   });
@@ -233,8 +234,8 @@ void main() {
     expect(result.unfilled, isNotEmpty);
     // Verify no streak of consecutive worked days exceeds the limit.
     final dates = result.draft.assignments
-        .map((a) => DateTime(a.startDateTime.year, a.startDateTime.month,
-            a.startDateTime.day))
+        .map((a) => DateTime(
+            a.startDateTime.year, a.startDateTime.month, a.startDateTime.day))
         .toSet()
         .toList()
       ..sort();
@@ -242,9 +243,8 @@ void main() {
     var streak = 0;
     DateTime? prev;
     for (final d in dates) {
-      streak = (prev != null && d.difference(prev).inDays == 1)
-          ? streak + 1
-          : 1;
+      streak =
+          (prev != null && d.difference(prev).inDays == 1) ? streak + 1 : 1;
       if (streak > maxStreak) maxStreak = streak;
       prev = d;
     }
@@ -275,9 +275,8 @@ void main() {
     final result = gen.generate();
 
     // Only 1 additional assignment needed since the fixed one counts.
-    final newOnes = result.draft.assignments
-        .where((x) => x.id != 'fixed-1')
-        .length;
+    final newOnes =
+        result.draft.assignments.where((x) => x.id != 'fixed-1').length;
     expect(newOnes, 1);
     expect(result.isFullyValid, isTrue);
   });

@@ -57,7 +57,8 @@ Employee _emp(String id) => Employee(
     );
 
 ScheduleAssignment _shift(String id, String emp, int dayOffset) {
-  final start = DateTime(_monday.year, _monday.month, _monday.day + dayOffset, 8);
+  final start =
+      DateTime(_monday.year, _monday.month, _monday.day + dayOffset, 8);
   return ScheduleAssignment(
     id: id,
     employeeId: emp,
@@ -128,7 +129,8 @@ ProviderContainer _container(SchedulerState seed) {
 }
 
 Future<void> _pumpStudio(WidgetTester tester, ProviderContainer container,
-    {Size size = const Size(1100, 900), Locale locale = const Locale('en')}) async {
+    {Size size = const Size(1100, 900),
+    Locale locale = const Locale('en')}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -165,8 +167,7 @@ void main() {
       expect(vm.blockerFor('e1', 'a', start, end), AssignBlocker.overlap);
       expect(vm.blockerFor('e2', 'a', start, end), isNull);
       // The shift being moved does not block itself.
-      expect(
-          vm.blockerFor('e1', 'a', start, end, ignoreAssignmentIds: {'s1'}),
+      expect(vm.blockerFor('e1', 'a', start, end, ignoreAssignmentIds: {'s1'}),
           isNull);
     });
 
@@ -250,8 +251,8 @@ void main() {
       await _pumpStudio(tester, c);
 
       final from = tester.getCenter(find.text('Name e1'));
-      final to = tester
-          .getCenter(find.text('Empty seat: drop a person or tap to choose').first);
+      final to = tester.getCenter(
+          find.text('Empty seat: drop a person or tap to choose').first);
       final g = await tester.startGesture(from);
       await g.moveBy(const Offset(0, -20));
       await tester.pump();
@@ -270,15 +271,17 @@ void main() {
     testWidgets('undo restores the board', (tester) async {
       final c = _container(_seed([]));
       await _pumpStudio(tester, c);
-      final g = await tester.startGesture(tester.getCenter(find.text('Name e2')));
+      final g =
+          await tester.startGesture(tester.getCenter(find.text('Name e2')));
       await g.moveBy(const Offset(0, -20));
       await tester.pump();
-      await g.moveTo(tester
-          .getCenter(find.text('Empty seat: drop a person or tap to choose').first));
+      await g.moveTo(tester.getCenter(
+          find.text('Empty seat: drop a person or tap to choose').first));
       await tester.pump();
       await g.up();
       await tester.pumpAndSettle();
-      expect(c.read(schedulerViewModelProvider).schedule!.assignments, hasLength(1));
+      expect(c.read(schedulerViewModelProvider).schedule!.assignments,
+          hasLength(1));
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
@@ -300,8 +303,8 @@ void main() {
           of: find.byType(StudioTray), matching: find.textContaining('Works'));
       expect(chip, findsOneWidget);
 
-      final g = await tester.startGesture(
-          tester.getCenter(find.descendant(of: find.byType(StudioTray), matching: find.text('Name e1'))));
+      final g = await tester.startGesture(tester.getCenter(find.descendant(
+          of: find.byType(StudioTray), matching: find.text('Name e1'))));
       await g.moveBy(const Offset(0, -20));
       await tester.pump();
       await g.moveTo(tester
@@ -310,7 +313,8 @@ void main() {
       expect(find.text('Already working at that time'), findsOneWidget);
       await g.up();
       await tester.pumpAndSettle();
-      expect(c.read(schedulerViewModelProvider).schedule!.assignments, hasLength(1));
+      expect(c.read(schedulerViewModelProvider).schedule!.assignments,
+          hasLength(1));
     });
 
     testWidgets('dropping a shift on the tray removes it', (tester) async {

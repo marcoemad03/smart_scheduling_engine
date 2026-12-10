@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:reception_workforce_scheduler/features/notifications/data/notify.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,8 +16,7 @@ class LeaveRemoteDataSource {
         .collection('leaveRequests')
         .where('employeeId', isEqualTo: employeeId)
         .snapshots()
-        .map((s) =>
-            s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
+        .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
   }
 
   Stream<List<LeaveRequest>> watchAll() {
@@ -25,8 +25,7 @@ class LeaveRemoteDataSource {
         .orderBy('createdAt', descending: true)
         .limit(200)
         .snapshots()
-        .map((s) =>
-            s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
+        .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
   }
 
   Future<void> add(LeaveRequest request) async {
@@ -36,8 +35,8 @@ class LeaveRemoteDataSource {
         .set(_toMap(request));
   }
 
-  Future<void> updateStatus(
-      String requestId, String status, String adminNotes, String actedBy) async {
+  Future<void> updateStatus(String requestId, String status, String adminNotes,
+      String actedBy) async {
     await firestore.collection('leaveRequests').doc(requestId).update({
       'status': status,
       'adminNotes': adminNotes,
@@ -81,8 +80,9 @@ class LeaveRemoteDataSource {
         'adminNotes': r.adminNotes,
         'createdAt': Timestamp.fromDate(r.createdAt),
         'approvedBy': r.approvedBy,
-        'approvedAt':
-            r.approvedAt.isAfter(DateTime(2024)) ? Timestamp.fromDate(r.approvedAt) : null,
+        'approvedAt': r.approvedAt.isAfter(DateTime(2024))
+            ? Timestamp.fromDate(r.approvedAt)
+            : null,
       };
 }
 
@@ -137,11 +137,13 @@ class LeaveViewModel extends StateNotifier<AsyncValue<List<LeaveRequest>>> {
       adminNotes,
       FirebaseAuth.instance.currentUser?.uid ?? 'admin',
     );
+    notifyLeaveDecision(dataSource.firestore, requestId, approve);
   }
 }
 
 final myLeavesViewModelProvider =
-    StateNotifierProvider<LeaveViewModel, AsyncValue<List<LeaveRequest>>>((ref) {
+    StateNotifierProvider<LeaveViewModel, AsyncValue<List<LeaveRequest>>>(
+        (ref) {
   return LeaveViewModel(
     LeaveRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: ref.watch(currentEmployeeIdProvider),
@@ -150,7 +152,8 @@ final myLeavesViewModelProvider =
 });
 
 final adminLeavesViewModelProvider =
-    StateNotifierProvider<LeaveViewModel, AsyncValue<List<LeaveRequest>>>((ref) {
+    StateNotifierProvider<LeaveViewModel, AsyncValue<List<LeaveRequest>>>(
+        (ref) {
   return LeaveViewModel(
     LeaveRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: '',

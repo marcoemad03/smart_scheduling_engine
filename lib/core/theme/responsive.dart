@@ -33,4 +33,3 @@ class ResponsiveLayout extends StatelessWidget {
     );
   }
 }
-

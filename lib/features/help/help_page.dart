@@ -17,7 +17,8 @@ class PageHelpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = const LText('اشرح لي هذه الصفحة', 'Explain this page').of(context);
+    final label =
+        const LText('اشرح لي هذه الصفحة', 'Explain this page').of(context);
     return IconButton(
       tooltip: label,
       icon: const Icon(Icons.help_outline),
@@ -76,7 +77,8 @@ class _TopicBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget heading(LText t) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
+          padding:
+              const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
           child: Text(t.of(context),
               style: theme.textTheme.titleSmall
                   ?.copyWith(color: theme.colorScheme.primary)),
@@ -177,7 +179,8 @@ class HelpPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             if (isAdmin) ...[
               SectionCard(
-                title: const LText('الطريقة الأسرع للبدء', 'The quickest way to start')
+                title: const LText(
+                        'الطريقة الأسرع للبدء', 'The quickest way to start')
                     .of(context),
                 icon: Icons.flag_outlined,
                 child: Column(
@@ -209,8 +212,7 @@ class HelpPage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
             ],
-            Text(
-                const LText('شرح كل صفحة', 'Every page explained').of(context),
+            Text(const LText('شرح كل صفحة', 'Every page explained').of(context),
                 style: theme.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             for (final t in topics)
@@ -239,8 +241,9 @@ class HelpPage extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         child: TextButton.icon(
                           icon: const Icon(Icons.open_in_new, size: 18),
-                          label: Text(const LText('افتح الصفحة', 'Open the page')
-                              .of(context)),
+                          label: Text(
+                              const LText('افتح الصفحة', 'Open the page')
+                                  .of(context)),
                           onPressed: () => context.go(t.route),
                         ),
                       ),

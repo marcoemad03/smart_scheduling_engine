@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -11,7 +12,8 @@ class SetupService {
   final FirebaseFirestore db;
   const SetupService(this.db);
 
-  Future<Map<String, String>> _idsByName(String collection, String idField) async {
+  Future<Map<String, String>> _idsByName(
+      String collection, String idField) async {
     final snap = await db.collection(collection).get();
     return {
       for (final d in snap.docs)
@@ -26,7 +28,10 @@ class SetupService {
     final existing = await _idsByName('areas', 'areaId');
     final all = await db.collection('areas').get();
     var order = all.docs.fold<int>(
-        0, (m, d) => ((d.data()['orderIndex'] as int?) ?? 0) > m ? (d.data()['orderIndex'] as int) : m);
+        0,
+        (m, d) => ((d.data()['orderIndex'] as int?) ?? 0) > m
+            ? (d.data()['orderIndex'] as int)
+            : m);
     var created = 0;
     for (final a in areas) {
       final name = a.name.trim();
@@ -46,6 +51,7 @@ class SetupService {
       existing[normalizeName(name)] = id;
       created++;
     }
+    if (created > 0) logAudit(db, 'save', 'area', '+$created');
     return created;
   }
 
@@ -72,6 +78,7 @@ class SetupService {
       existing[normalizeName(name)] = id;
       created++;
     }
+    if (created > 0) logAudit(db, 'save', 'shift', '+$created');
     return created;
   }
 
@@ -99,7 +106,9 @@ class SetupService {
             duration: (d.data()['durationMinutes'] as num?)?.toInt() ?? 0,
           )
     ]..sort((a, b) => a.start.compareTo(b.start));
-    return [for (final e in list) (id: e.id, name: e.name, duration: e.duration)];
+    return [
+      for (final e in list) (id: e.id, name: e.name, duration: e.duration)
+    ];
   }
 
   /// Current every-day headcount, keyed by area and shift.
@@ -152,8 +161,8 @@ class SetupService {
     final snap = await db.collection('employees').get();
     var max = 0;
     for (final d in snap.docs) {
-      final digits = int.tryParse(
-          (d.data()['employeeCode'] as String? ?? '').replaceAll(RegExp(r'[^0-9]'), ''));
+      final digits = int.tryParse((d.data()['employeeCode'] as String? ?? '')
+          .replaceAll(RegExp(r'[^0-9]'), ''));
       if (digits != null && digits > max) max = digits;
     }
     var n = 0;
@@ -179,9 +188,10 @@ class SetupService {
       });
       n++;
     }
+    if (n > 0) logAudit(db, 'save', 'employee', '+$n');
     return n;
   }
 }
 
-final setupServiceProvider =
-    Provider<SetupService>((ref) => SetupService(ref.watch(firebaseFirestoreProvider)));
+final setupServiceProvider = Provider<SetupService>(
+    (ref) => SetupService(ref.watch(firebaseFirestoreProvider)));

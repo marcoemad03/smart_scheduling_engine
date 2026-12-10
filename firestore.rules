@@ -27,6 +27,13 @@ service cloud.firestore {
         userDoc().get('isActive', true) == true;
     }
 
+    // Admin or supervisor. Supervisors run the week (schedules, requests,
+    // attendance) but cannot change the setup, accounts or settings.
+    function isManager() {
+      return signedIn() && userDoc().role in ['admin', 'supervisor'] &&
+        userDoc().get('isActive', true) == true;
+    }
+
     function ownsEmployee(employeeId) {
       return signedIn() &&
         employeeId is string &&
@@ -70,30 +77,35 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
-    match /systemSettings/{id} {
+    match /staffingPatterns/{id} {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+    match /systemSettings/{id} {
+      allow read: if signedIn();
+      // Supervisors may only change the weekend days used by the fairness page.
+      allow write: if isAdmin() || (id == 'insights' && isManager());
+    }
     match /scheduleTemplates/{id} {
-      allow read, write: if isAdmin();
+      allow read, write: if isManager();
     }
 
     // ---- Weekly schedules ----
     // Employees can read a week only once it is published. Admins have full
     // access, including the version history sub-collection.
     match /weeklySchedules/{scheduleId} {
-      allow get, list: if isAdmin() ||
+      allow get, list: if isManager() ||
         (signedIn() && resource.data.status == 'published');
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isManager();
 
       match /versions/{versionId} {
-        allow read, write: if isAdmin();
+        allow read, write: if isManager();
       }
     }
 
     // ---- Availability: employees manage their own; admin full ----
     match /availability/{id} {
-      allow read: if isAdmin() || ownsEmployee(resource.data.employeeId);
+      allow read: if isManager() || ownsEmployee(resource.data.employeeId);
       allow create: if isAdmin() || ownsEmployee(request.resource.data.employeeId);
       allow update: if isAdmin() ||
         (ownsEmployee(resource.data.employeeId) &&
@@ -103,12 +115,12 @@ service cloud.firestore {
 
     // ---- Leave requests: employee submits own as PENDING; only admin decides ----
     match /leaveRequests/{id} {
-      allow read: if isAdmin() || ownsEmployee(resource.data.employeeId);
+      allow read: if isManager() || ownsEmployee(resource.data.employeeId);
       allow create: if isAdmin() ||
         (ownsEmployee(request.resource.data.employeeId) &&
          request.resource.data.status == 'pending');
       // The owner may only withdraw a request that is still pending.
-      allow update: if isAdmin() ||
+      allow update: if isManager() ||
         (ownsEmployee(resource.data.employeeId) &&
          resource.data.status == 'pending' &&
          request.resource.data.status == 'cancelled' &&
@@ -118,13 +130,13 @@ service cloud.firestore {
 
     // ---- Swap requests ----
     match /swapRequests/{id} {
-      allow read: if isAdmin() ||
+      allow read: if isManager() ||
         ownsEmployee(resource.data.requestingEmployeeId) ||
         ownsEmployee(resource.data.targetEmployeeId);
       allow create: if isAdmin() ||
         (ownsEmployee(request.resource.data.requestingEmployeeId) &&
          request.resource.data.status == 'pending');
-      allow update: if isAdmin() ||
+      allow update: if isManager() ||
         (ownsEmployee(resource.data.requestingEmployeeId) &&
          resource.data.status == 'pending' &&
          request.resource.data.status == 'cancelled' &&
@@ -137,9 +149,9 @@ service cloud.firestore {
     // time must be "now" (within 10 minutes of the server clock), so past
     // times cannot be forged. Admins have full control.
     match /attendance/{recordId} {
-      allow read: if isAdmin() || ownsEmployee(resource.data.employeeId);
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() ||
+      allow read: if isManager() || ownsEmployee(resource.data.employeeId);
+      allow create, delete: if isManager();
+      allow update: if isManager() ||
         (ownsEmployee(resource.data.employeeId) &&
          changedKeys().hasOnly(['actualCheckIn', 'actualCheckOut',
            'lateMinutes', 'earlyLeaveMinutes', 'overtimeMinutes',
@@ -152,13 +164,50 @@ service cloud.firestore {
             request.resource.data.actualCheckOut <= request.time + duration.value(10, 'm'))));
     }
 
+    // ---- Shift responses: an employee confirms or declines their own shift ----
+    // Document id == "{assignmentId}_{employeeId}", so nobody can occupy a
+    // colleague's answer. The owner writes only their own, with a valid status.
+    match /shiftResponses/{responseId} {
+      allow read: if isManager() || ownsEmployee(resource.data.employeeId);
+      allow create: if isAdmin() ||
+        (ownsEmployee(request.resource.data.employeeId) &&
+         responseId == request.resource.data.assignmentId + '_' + request.resource.data.employeeId &&
+         request.resource.data.status in ['confirmed', 'declined']);
+      allow update: if isAdmin() ||
+        (ownsEmployee(resource.data.employeeId) &&
+         request.resource.data.employeeId == resource.data.employeeId &&
+         responseId == request.resource.data.assignmentId + '_' + request.resource.data.employeeId &&
+         request.resource.data.status in ['confirmed', 'declined']);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Change history: admins read and append; nobody edits or deletes ----
+    match /auditLog/{id} {
+      allow read: if isAdmin();
+      allow create: if isManager() && request.resource.data.byUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---- Error reports: any signed-in user files their own, small report ----
+    match /errorReports/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['message', 'stack', 'platform', 'uid', 'at']) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.message is string &&
+        request.resource.data.message.size() <= 500 &&
+        request.resource.data.stack is string &&
+        request.resource.data.stack.size() <= 2000;
+      allow update: if false;
+    }
+
     // ---- Notifications: recipient (employee id) reads/marks own as read ----
     match /notifications/{id} {
-      allow read: if isAdmin() || ownsEmployee(resource.data.userId);
-      allow update: if isAdmin() ||
+      allow read: if isManager() || ownsEmployee(resource.data.userId);
+      allow update: if isManager() ||
         (ownsEmployee(resource.data.userId) &&
          changedKeys().hasOnly(['isRead']));
-      allow create, delete: if isAdmin();
+      allow create, delete: if isManager();
     }
   }
 }

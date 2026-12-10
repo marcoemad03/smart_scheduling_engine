@@ -14,7 +14,8 @@ abstract class AuthRepository {
 class SignInUseCase {
   final AuthRepository repository;
   SignInUseCase(this.repository);
-  Future<UserDomain> call(String email, String password) => repository.signIn(email: email, password: password);
+  Future<UserDomain> call(String email, String password) =>
+      repository.signIn(email: email, password: password);
 }
 
 class SignOutUseCase {
@@ -35,7 +36,8 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<UserDomain> signIn({required String email, required String password}) async {
+  Future<UserDomain> signIn(
+      {required String email, required String password}) async {
     try {
       final userCredential = await remoteDataSource.signInWithEmailAndPassword(
         email: email,

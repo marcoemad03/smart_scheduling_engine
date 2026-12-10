@@ -125,7 +125,17 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
 
   @override
   void dispose() {
-    for (final c in [_first, _last, _code, _email, _phone, _hours, _notes, _password, _confirm]) {
+    for (final c in [
+      _first,
+      _last,
+      _code,
+      _email,
+      _phone,
+      _hours,
+      _notes,
+      _password,
+      _confirm
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -133,7 +143,11 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
 
   String get _countryCode {
     try {
-      return ref.read(systemSettingsViewModelProvider).valueOrNull?.whatsappCountryCode ?? '20';
+      return ref
+              .read(systemSettingsViewModelProvider)
+              .valueOrNull
+              ?.whatsappCountryCode ??
+          '20';
     } catch (_) {
       return '20';
     }
@@ -263,7 +277,8 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
           try {
             await accounts.updateUserRole(authUid, _role);
           } catch (_) {
-            messenger.showSnackBar(SnackBar(content: Text(l10n.fxRoleNotSaved)));
+            messenger
+                .showSnackBar(SnackBar(content: Text(l10n.fxRoleNotSaved)));
           }
         }
       }
@@ -287,11 +302,14 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
     final activeAreas = _areas.where((a) => a.isActive).toList();
 
     Widget heading(String text, {String? hint}) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
+          padding:
+              const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(text, style: theme.textTheme.titleSmall?.copyWith(color: c.primary)),
+              Text(text,
+                  style:
+                      theme.textTheme.titleSmall?.copyWith(color: c.primary)),
               if (hint != null)
                 Text(hint,
                     style: theme.textTheme.bodySmall
@@ -375,7 +393,8 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             pair(
               TextFormField(
                 controller: _hours,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(labelText: l10n.maxWeeklyHours),
                 validator: (v) => _vHours(v, l10n),
@@ -503,6 +522,8 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
                 items: [
                   DropdownMenuItem(
                       value: 'employee', child: Text(l10n.roleEmployee)),
+                  DropdownMenuItem(
+                      value: 'supervisor', child: Text(l10n.roleSupervisor)),
                   DropdownMenuItem(value: 'admin', child: Text(l10n.roleAdmin)),
                 ],
                 onChanged: (v) => setState(() => _role = v ?? 'employee'),

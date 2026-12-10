@@ -116,11 +116,12 @@ class WeeklySchedule {
   }
 
   List<ScheduleAssignment> getAssignmentsForDay(DateTime day) {
-    return assignments.where((a) =>
-      a.scheduledDate.year == day.year &&
-      a.scheduledDate.month == day.month &&
-      a.scheduledDate.day == day.day
-    ).toList();
+    return assignments
+        .where((a) =>
+            a.scheduledDate.year == day.year &&
+            a.scheduledDate.month == day.month &&
+            a.scheduledDate.day == day.day)
+        .toList();
   }
 
   double getWeeklyHoursForEmployee(String employeeId) {

@@ -44,8 +44,7 @@ class MoveAssignmentAreaCommand extends SchedulingCommand {
   });
 
   @override
-  String get description =>
-      '$employeeName on ${_d(date)}: move to $newAreaName'
+  String get description => '$employeeName on ${_d(date)}: move to $newAreaName'
       '${fromAreaId != null ? " (from $fromAreaId)" : ""}';
 }
 
@@ -98,8 +97,7 @@ class GenerateBestScheduleCommand extends SchedulingCommand {
   String get description => 'Regenerate the optimal schedule for this week';
 }
 
-String _d(DateTime d) =>
-    '${_weekday(d.weekday)} ${d.day}/${d.month}';
+String _d(DateTime d) => '${_weekday(d.weekday)} ${d.day}/${d.month}';
 String _weekday(int w) =>
     ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][w - 1];
 String _t(int minute) =>
@@ -128,18 +126,36 @@ class RuleBasedCommandInterpreter implements CommandInterpreter {
   const RuleBasedCommandInterpreter();
 
   static const _weekdays = {
-    'monday': 1, 'mon': 1,
-    'tuesday': 2, 'tue': 2, 'tues': 2,
-    'wednesday': 3, 'wed': 3,
-    'thursday': 4, 'thu': 4, 'thur': 4, 'thurs': 4,
-    'friday': 5, 'fri': 5,
-    'saturday': 6, 'sat': 6,
-    'sunday': 7, 'sun': 7,
+    'monday': 1,
+    'mon': 1,
+    'tuesday': 2,
+    'tue': 2,
+    'tues': 2,
+    'wednesday': 3,
+    'wed': 3,
+    'thursday': 4,
+    'thu': 4,
+    'thur': 4,
+    'thurs': 4,
+    'friday': 5,
+    'fri': 5,
+    'saturday': 6,
+    'sat': 6,
+    'sunday': 7,
+    'sun': 7,
   };
 
   static const _numberWords = {
-    'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
-    'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+    'one': 1,
+    'two': 2,
+    'three': 3,
+    'four': 4,
+    'five': 5,
+    'six': 6,
+    'seven': 7,
+    'eight': 8,
+    'nine': 9,
+    'ten': 10,
   };
 
   @override
@@ -155,14 +171,17 @@ class RuleBasedCommandInterpreter implements CommandInterpreter {
 
     // ---- Generate ----
     if (text.contains('generate') || text.contains('best schedule')) {
-      commands.add(GenerateBestScheduleCommand(
-          weekStart: _startOfDay(weekStart)));
+      commands
+          .add(GenerateBestScheduleCommand(weekStart: _startOfDay(weekStart)));
       return InterpreterResult(commands: commands, notes: notes);
     }
 
     // ---- No night shifts for employee ----
     if (_hasNight(text) &&
-        (text.contains('not') || text.contains("don't") || text.contains('do not') || text.contains('never'))) {
+        (text.contains('not') ||
+            text.contains("don't") ||
+            text.contains('do not') ||
+            text.contains('never'))) {
       final emp = _findEmployee(text, employees);
       if (emp != null) {
         commands.add(RestrictNightShiftsCommand(
@@ -236,8 +255,8 @@ class RuleBasedCommandInterpreter implements CommandInterpreter {
       final count = _findCount(text);
       final window = _findTimeWindow(text);
       final dayOffset = _findDay(text);
-      final area = _findArea(text, areas) ??
-          (areas.isNotEmpty ? areas.first : null);
+      final area =
+          _findArea(text, areas) ?? (areas.isNotEmpty ? areas.first : null);
       if (window != null && dayOffset != null && area != null) {
         commands.add(AddCoverageCommand(
           date: _startOfDay(weekStart.add(Duration(days: dayOffset))),

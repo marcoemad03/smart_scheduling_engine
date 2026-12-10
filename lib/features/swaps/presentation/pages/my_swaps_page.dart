@@ -39,8 +39,8 @@ class MySwapsPage extends ConsumerWidget {
               .toList()
             ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
           if (myShifts.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(l10n.noUpcomingShiftsSwap)));
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.noUpcomingShiftsSwap)));
             return;
           }
           _showSwapDialog(context, ref, myShifts);
@@ -51,7 +51,10 @@ class MySwapsPage extends ConsumerWidget {
         error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
         data: (list) {
           if (list.isEmpty) {
-            return EmptyState(icon: Icons.swap_horiz_outlined, title: l10n.noSwapRequestsYet, message: l10n.emptyMySwapsHint);
+            return EmptyState(
+                icon: Icons.swap_horiz_outlined,
+                title: l10n.noSwapRequestsYet,
+                message: l10n.emptyMySwapsHint);
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
@@ -62,10 +65,11 @@ class MySwapsPage extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   leading: const Icon(Icons.swap_horiz_outlined),
-                  title: Text(l10n.shiftOn(
-                      DateFormat('EEE, MMM d • HH:mm').format(r.preferredDatetime))),
+                  title: Text(l10n.shiftOn(DateFormat('EEE, MMM d • HH:mm')
+                      .format(r.preferredDatetime))),
                   subtitle: Text(r.notes.isEmpty
-                      ? l10n.requestedOn(DateFormat('MMM d').format(r.createdAt))
+                      ? l10n
+                          .requestedOn(DateFormat('MMM d').format(r.createdAt))
                       : r.notes),
                   trailing: _statusChip(context, r.status),
                 ),
@@ -115,8 +119,7 @@ class MySwapsPage extends ConsumerWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(l10n.selectYourShift)),
             StatefulBuilder(
-              builder: (ctx2, setDialog) =>
-                  DropdownButton<dynamic>(
+              builder: (ctx2, setDialog) => DropdownButton<dynamic>(
                 value: selected,
                 isExpanded: true,
                 items: myShifts
@@ -132,8 +135,7 @@ class MySwapsPage extends ConsumerWidget {
             const SizedBox(height: 12),
             TextField(
               controller: notesController,
-              decoration: InputDecoration(
-                  labelText: l10n.reasonColleague),
+              decoration: InputDecoration(labelText: l10n.reasonColleague),
             ),
             const SizedBox(height: 8),
             Text(

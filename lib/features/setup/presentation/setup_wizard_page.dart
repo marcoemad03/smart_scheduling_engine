@@ -126,7 +126,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
     for (final a in areas) {
       for (final s in shifts) {
         final k = (areaId: a.id, templateId: s.id);
-        _counts[k] = saved[k] ?? (saved.isEmpty ? packHeadcountFor(a.name, s.name) : 0);
+        _counts[k] =
+            saved[k] ?? (saved.isEmpty ? packHeadcountFor(a.name, s.name) : 0);
       }
     }
   }
@@ -226,14 +227,17 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Expanded(
-                child: Text(titles[_step],
+            Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(titles[_step],
                     style: Theme.of(context).textTheme.headlineSmall),
-              ),
-              StatusPill(
-                  label: l10n.suStepOf(_step + 1, _steps), tone: Tone.info),
-            ]),
+                StatusPill(
+                    label: l10n.suStepOf(_step + 1, _steps), tone: Tone.info),
+              ],
+            ),
             const SizedBox(height: AppSpacing.sm),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
@@ -301,8 +305,9 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 selected: _pickedAreas.contains(p.key) || _areaExists(p),
                 onSelected: _areaExists(p)
                     ? null
-                    : (v) => setState(
-                        () => v ? _pickedAreas.add(p.key) : _pickedAreas.remove(p.key)),
+                    : (v) => setState(() => v
+                        ? _pickedAreas.add(p.key)
+                        : _pickedAreas.remove(p.key)),
               ),
             for (final c in _customAreas)
               InputChip(
@@ -394,8 +399,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             _CountRow(
               label: s.name,
               value: _counts[(areaId: a.id, templateId: s.id)] ?? 0,
-              onChanged: (v) => setState(
-                  () => _counts[(areaId: a.id, templateId: s.id)] = v),
+              onChanged: (v) =>
+                  setState(() => _counts[(areaId: a.id, templateId: s.id)] = v),
             ),
           const Divider(),
         ],
@@ -427,8 +432,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             maxLines: 10,
             keyboardType: TextInputType.multiline,
             decoration: InputDecoration(hintText: l10n.suPasteHint),
-            onChanged: (v) => setState(() => _rows =
-                parseEmployeeImport(v, existing: existing)),
+            onChanged: (v) => setState(
+                () => _rows = parseEmployeeImport(v, existing: existing)),
           ),
           if (_rows.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
@@ -444,7 +449,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                     color: r.ok
                         ? theme.colorScheme.primary
                         : theme.colorScheme.error),
-                title: Text(r.fullName.isEmpty ? l10n.suRowLine(r.line) : r.fullName),
+                title: Text(
+                    r.fullName.isEmpty ? l10n.suRowLine(r.line) : r.fullName),
                 subtitle: Text([
                   if (r.phone.isNotEmpty) r.phone,
                   if (r.email.isNotEmpty) r.email,

@@ -52,8 +52,8 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
     final l10n = AppLocalizations.of(context)!;
     final employeesAsync = ref.watch(employeesViewModelProvider);
     final areas = ref.watch(areaListViewModelProvider).valueOrNull ?? const [];
-    final counts = ref.watch(weekShiftCountsProvider).valueOrNull ??
-        const <String, int>{};
+    final counts =
+        ref.watch(weekShiftCountsProvider).valueOrNull ?? const <String, int>{};
     final areaNames = {for (final a in areas) a.areaId: a.name};
 
     return Scaffold(
@@ -154,10 +154,13 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 240, maxWidth: 360),
-          child: SearchBar(
-            hintText: l10n.searchEmployeesHint,
-            leading: const Icon(Icons.search_outlined),
-            onChanged: (v) => setState(() => _query = v),
+          // Merged so screen readers announce the hint on the field itself.
+          child: MergeSemantics(
+            child: SearchBar(
+              hintText: l10n.searchEmployeesHint,
+              leading: const Icon(Icons.search_outlined),
+              onChanged: (v) => setState(() => _query = v),
+            ),
           ),
         ),
         SegmentedButton<_StatusFilter>(
@@ -165,7 +168,8 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
           segments: [
             ButtonSegment(
                 value: _StatusFilter.all, label: Text(l10n.filterAllStatuses)),
-            ButtonSegment(value: _StatusFilter.active, label: Text(l10n.active)),
+            ButtonSegment(
+                value: _StatusFilter.active, label: Text(l10n.active)),
             ButtonSegment(
                 value: _StatusFilter.inactive, label: Text(l10n.inactive)),
           ],
@@ -173,16 +177,22 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
           onSelectionChanged: (s) => setState(() => _status = s.first),
         ),
         if (areas.isNotEmpty)
-          DropdownButton<String?>(
-            value: _areaFilter,
-            hint: Text(l10n.filterByArea),
-            items: [
-              DropdownMenuItem<String?>(
-                  value: null, child: Text(l10n.filterByArea)),
-              for (final a in areas)
-                DropdownMenuItem<String?>(value: a.areaId, child: Text(a.name)),
-            ],
-            onChanged: (v) => setState(() => _areaFilter = v),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: DropdownButton<String?>(
+              value: _areaFilter,
+              isExpanded: true,
+              itemHeight: null,
+              hint: Text(l10n.filterByArea),
+              items: [
+                DropdownMenuItem<String?>(
+                    value: null, child: Text(l10n.filterByArea)),
+                for (final a in areas)
+                  DropdownMenuItem<String?>(
+                      value: a.areaId, child: Text(a.name)),
+              ],
+              onChanged: (v) => setState(() => _areaFilter = v),
+            ),
           ),
       ],
     );
@@ -272,7 +282,8 @@ class _EmployeeCard extends ConsumerWidget {
                               icon: Icons.schedule),
                           StatusPill(
                               label: '$shiftsThisWeek ${l10n.colShiftsWeek}',
-                              tone: shiftsThisWeek > 0 ? Tone.info : Tone.neutral,
+                              tone:
+                                  shiftsThisWeek > 0 ? Tone.info : Tone.neutral,
                               icon: Icons.event_available_outlined),
                         ],
                       ),
@@ -398,6 +409,7 @@ class _EmployeeCard extends ConsumerWidget {
     await vm.delete(employee);
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(l10n.fxDeleted(employee.fullName))));
+      ..showSnackBar(
+          SnackBar(content: Text(l10n.fxDeleted(employee.fullName))));
   }
 }

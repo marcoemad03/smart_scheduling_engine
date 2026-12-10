@@ -44,8 +44,8 @@ class _BulkAssignDialogState extends ConsumerState<BulkAssignDialog> {
               value: areaId,
               decoration: InputDecoration(labelText: l10n.colArea),
               items: widget.areas
-                  .map((a) => DropdownMenuItem(
-                        value: a.areaId, child: Text(a.name)))
+                  .map((a) =>
+                      DropdownMenuItem(value: a.areaId, child: Text(a.name)))
                   .toList(),
               onChanged: (v) => setState(() => areaId = v),
             ),
@@ -78,8 +78,7 @@ class _BulkAssignDialogState extends ConsumerState<BulkAssignDialog> {
                       if (t != null) setState(() => startTime = t);
                     },
                     child: InputDecorator(
-                      decoration:
-                          InputDecoration(labelText: l10n.startTime),
+                      decoration: InputDecoration(labelText: l10n.startTime),
                       child: Text(startTime.format(context)),
                     ),
                   ),
@@ -93,8 +92,7 @@ class _BulkAssignDialogState extends ConsumerState<BulkAssignDialog> {
                       if (t != null) setState(() => endTime = t);
                     },
                     child: InputDecorator(
-                      decoration:
-                          InputDecoration(labelText: l10n.endTime),
+                      decoration: InputDecoration(labelText: l10n.endTime),
                       child: Text(endTime.format(context)),
                     ),
                   ),
@@ -214,8 +212,7 @@ class _TemplateDialogState extends ConsumerState<TemplateDialog> {
             if (saveMode)
               TextField(
                 controller: nameController,
-                decoration:
-                    InputDecoration(labelText: l10n.templateName),
+                decoration: InputDecoration(labelText: l10n.templateName),
               )
             else if (_templates == null)
               const Padding(

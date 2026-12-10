@@ -93,7 +93,8 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                   children: [
                     Text(e.fullName,
                         style: Theme.of(context).textTheme.titleLarge),
-                    Text('${l10n.colCode}: ${e.employeeCode.isEmpty ? l10n.notSet : e.employeeCode}',
+                    Text(
+                        '${l10n.colCode}: ${e.employeeCode.isEmpty ? l10n.notSet : e.employeeCode}',
                         style: const TextStyle(color: Colors.grey)),
                   ]),
             ),
@@ -119,9 +120,11 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                     l10n.roleLabel,
                     role == null
                         ? l10n.notSet
-                        : (role == 'admin'
-                            ? l10n.roleAdmin
-                            : l10n.roleEmployee));
+                        : switch (role) {
+                            'admin' => l10n.roleAdmin,
+                            'supervisor' => l10n.roleSupervisor,
+                            _ => l10n.roleEmployee,
+                          });
               },
             ),
           if (e.notes.isNotEmpty) _row(l10n.notes, e.notes),
@@ -164,8 +167,8 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                       style: TextStyle(
                           fontSize: 12,
                           color: isAllowed ? Colors.green : Colors.red)),
-                  backgroundColor: (isAllowed ? Colors.green : Colors.red)
-                      .withOpacity(0.08),
+                  backgroundColor:
+                      (isAllowed ? Colors.green : Colors.red).withOpacity(0.08),
                 );
               }).toList(),
             ),
@@ -212,16 +215,22 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                 spacing: 16,
                 runSpacing: 12,
                 children: [
-                  _stat(l10n.hoursThisWeek,
-                      '${stats.hoursThisWeek.toStringAsFixed(1)}h', Colors.blue),
-                  _stat(l10n.hoursThisMonth,
-                      '${stats.hoursThisMonth.toStringAsFixed(1)}h', Colors.indigo),
-                  _stat(l10n.totalShifts, '${stats.totalShifts}', Colors.purple),
+                  _stat(
+                      l10n.hoursThisWeek,
+                      '${stats.hoursThisWeek.toStringAsFixed(1)}h',
+                      Colors.blue),
+                  _stat(
+                      l10n.hoursThisMonth,
+                      '${stats.hoursThisMonth.toStringAsFixed(1)}h',
+                      Colors.indigo),
+                  _stat(
+                      l10n.totalShifts, '${stats.totalShifts}', Colors.purple),
                   _stat(l10n.nightShiftsCount, '${stats.nightShifts}',
                       Colors.deepPurple),
                   _stat(l10n.weekendShiftsCount, '${stats.weekendShifts}',
                       Colors.teal),
-                  _stat(l10n.colOvertime,
+                  _stat(
+                      l10n.colOvertime,
                       '${stats.overtimeHours.toStringAsFixed(1)}h',
                       stats.overtimeHours > 0 ? Colors.orange : Colors.grey),
                 ],
@@ -258,9 +267,7 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
               width: 150,
               child: Text(label,
                   style: const TextStyle(color: Colors.grey, fontSize: 13))),
-          Expanded(
-              child:
-                  Text(value, style: const TextStyle(fontSize: 13))),
+          Expanded(child: Text(value, style: const TextStyle(fontSize: 13))),
         ]),
       );
 
@@ -313,8 +320,9 @@ class EmployeeScheduleStats {
   });
 }
 
-final employeeScheduleStatsProvider = FutureProvider.family<
-    EmployeeScheduleStats, String>((ref, employeeId) async {
+final employeeScheduleStatsProvider =
+    FutureProvider.family<EmployeeScheduleStats, String>(
+        (ref, employeeId) async {
   final repository = ref.watch(scheduleRepositoryProvider);
   final now = DateTime.now();
   final weekStart = DateTimeUtils.getStartOfWeek(now);
@@ -329,9 +337,7 @@ final employeeScheduleStatsProvider = FutureProvider.family<
   }
 
   final assignments = schedules.expand((s) => s.assignments).toList();
-  final mine = assignments
-      .where((a) => a.employeeId == employeeId)
-      .toList()
+  final mine = assignments.where((a) => a.employeeId == employeeId).toList()
     ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
 
   double hoursIn(DateTime from, DateTime to) {
@@ -367,12 +373,11 @@ final employeeScheduleStatsProvider = FutureProvider.family<
   return EmployeeScheduleStats(
     hoursThisWeek: hoursIn(weekStart, weekStart.add(const Duration(days: 7))),
     hoursThisMonth: hoursIn(monthStart, monthEnd),
-    totalShifts: mine.where((a) => !a.startDateTime.isBefore(monthStart)).length,
+    totalShifts:
+        mine.where((a) => !a.startDateTime.isBefore(monthStart)).length,
     nightShifts: nightShifts,
     weekendShifts: weekendShifts,
     overtimeHours: overtimeMinutes / 60.0,
-    upcoming: mine
-        .where((a) => a.endDateTime.isAfter(now))
-        .toList(),
+    upcoming: mine.where((a) => a.endDateTime.isAfter(now)).toList(),
   );
 });

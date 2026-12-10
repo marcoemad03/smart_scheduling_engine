@@ -72,12 +72,14 @@ class _EmployeeReportsPageState extends ConsumerState<EmployeeReportsPage> {
               alignment: WrapAlignment.spaceBetween,
               children: [
                 Text(
-                    l10n.reportWeek(fmt.format(state.weekStart), fmt.format(end)),
+                    l10n.reportWeek(
+                        fmt.format(state.weekStart), fmt.format(end)),
                     style: theme.textTheme.titleMedium),
                 FilledButton.icon(
                   icon: const Icon(Icons.chat),
                   label: Text(l10n.waTitle),
-                  onPressed: anyShift ? () => showWhatsAppSender(context) : null,
+                  onPressed:
+                      anyShift ? () => showWhatsAppSender(context) : null,
                 ),
               ],
             ),

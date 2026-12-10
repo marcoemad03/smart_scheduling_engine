@@ -36,7 +36,17 @@ class ImportRow {
 const kMaxImportRows = 300;
 
 const _nameWords = ['name', 'الاسم', 'اسم', 'الموظف'];
-const _phoneWords = ['phone', 'mobile', 'tel', 'whatsapp', 'الموبايل', 'الهاتف', 'التليفون', 'رقم', 'واتساب'];
+const _phoneWords = [
+  'phone',
+  'mobile',
+  'tel',
+  'whatsapp',
+  'الموبايل',
+  'الهاتف',
+  'التليفون',
+  'رقم',
+  'واتساب'
+];
 const _emailWords = ['email', 'mail', 'البريد', 'الايميل', 'الإيميل'];
 const _hoursWords = ['hours', 'ساعات', 'الساعات'];
 
@@ -101,7 +111,8 @@ List<ImportRow> parseEmployeeImport(
 
   final seen = <String>{};
   for (final e in existing) {
-    if (e.email.trim().isNotEmpty) seen.add('e:${e.email.trim().toLowerCase()}');
+    if (e.email.trim().isNotEmpty)
+      seen.add('e:${e.email.trim().toLowerCase()}');
     seen.add('n:${normalizeName(e.fullName)}');
   }
 

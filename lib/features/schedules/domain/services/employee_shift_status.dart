@@ -29,12 +29,10 @@ class EmployeeShiftStatus {
         .toList()
       ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
 
-    final current = todays.firstOrNullWhere((a) =>
-        !a.startDateTime.isAfter(now) && a.endDateTime.isAfter(now));
+    final current = todays.firstOrNullWhere(
+        (a) => !a.startDateTime.isAfter(now) && a.endDateTime.isAfter(now));
 
-    final next = assignments
-        .where((a) => a.startDateTime.isAfter(now))
-        .toList()
+    final next = assignments.where((a) => a.startDateTime.isAfter(now)).toList()
       ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
 
     String label;

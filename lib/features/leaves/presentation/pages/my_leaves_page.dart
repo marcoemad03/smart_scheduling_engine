@@ -47,7 +47,10 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
             error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
             data: (list) {
               if (list.isEmpty) {
-                return EmptyState(icon: Icons.beach_access_outlined, title: l10n.noRequestsYet, message: l10n.emptyMyLeavesHint);
+                return EmptyState(
+                    icon: Icons.beach_access_outlined,
+                    title: l10n.noRequestsYet,
+                    message: l10n.emptyMyLeavesHint);
               }
               return ListView.builder(
                 padding: const EdgeInsets.all(12),
@@ -109,8 +112,8 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
     return Chip(
       backgroundColor: color.withOpacity(0.15),
       label: Text(label,
-          style: TextStyle(color: color, fontSize: 11,
-              fontWeight: FontWeight.bold)),
+          style: TextStyle(
+              color: color, fontSize: 11, fontWeight: FontWeight.bold)),
     );
   }
 
@@ -125,7 +128,8 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
-          title: Text(isDayOff ? l10n.requestDayOffTitle : l10n.requestLeaveTitle),
+          title:
+              Text(isDayOff ? l10n.requestDayOffTitle : l10n.requestLeaveTitle),
           content: SizedBox(
             width: 380,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -154,8 +158,7 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
                       context: ctx,
                       initialDate: start,
                       firstDate: DateTime.now(),
-                      lastDate:
-                          DateTime.now().add(const Duration(days: 365)));
+                      lastDate: DateTime.now().add(const Duration(days: 365)));
                   if (d != null) setDialog(() => start = d);
                 },
                 child: InputDecorator(
@@ -185,20 +188,17 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
               const SizedBox(height: 12),
               TextField(
                 controller: notesController,
-                decoration:
-                    InputDecoration(labelText: l10n.notesOptional),
+                decoration: InputDecoration(labelText: l10n.notesOptional),
                 maxLines: 2,
               ),
             ]),
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.cancel)),
+                onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
             FilledButton(
               onPressed: () {
-                final dayStart = DateTime(
-                    start.year, start.month, start.day);
+                final dayStart = DateTime(start.year, start.month, start.day);
                 final dayEnd = DateTime(
                     (isDayOff ? start : end).year,
                     (isDayOff ? start : end).month,

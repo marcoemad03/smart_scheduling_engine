@@ -348,8 +348,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         shape: shape(AppRadius.md),
         backgroundColor: c.inverseSurface,
-        contentTextStyle:
-            text.bodyMedium?.copyWith(color: c.onInverseSurface),
+        contentTextStyle: text.bodyMedium?.copyWith(color: c.onInverseSurface),
         actionTextColor: c.inversePrimary,
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -388,8 +387,7 @@ class AppTheme {
       ),
       dataTableTheme: DataTableThemeData(
         headingRowColor: WidgetStatePropertyAll(c.surfaceContainer),
-        headingTextStyle:
-            text.labelLarge?.copyWith(color: c.onSurfaceVariant),
+        headingTextStyle: text.labelLarge?.copyWith(color: c.onSurfaceVariant),
       ),
     );
   }

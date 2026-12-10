@@ -65,8 +65,7 @@ class ConflictDetector {
     List<ScheduleAssignment> existing,
   ) {
     final conflicts = <ScheduleConflict>[];
-    final others =
-        existing.where((a) => a.id != assignment.id).toList();
+    final others = existing.where((a) => a.id != assignment.id).toList();
 
     conflicts.addAll(_detectEmployeeTimeOverlap(assignment, others));
     // NOTE: multiple employees may legitimately share an area simultaneously
@@ -87,7 +86,8 @@ class ConflictDetector {
   ) {
     final result = <String, List<ScheduleConflict>>{};
     for (final assignment in assignments) {
-      result[assignment.id] = detectAssignmentConflicts(assignment, assignments);
+      result[assignment.id] =
+          detectAssignmentConflicts(assignment, assignments);
     }
     return result;
   }
@@ -99,15 +99,14 @@ class ConflictDetector {
     if (assignments.isEmpty || staffingRequirements.isEmpty) {
       return conflicts;
     }
-    final resolved =
-        resolveRequirements(staffingRequirements, shiftTemplates);
+    final resolved = resolveRequirements(staffingRequirements, shiftTemplates);
     if (resolved.isEmpty) {
       return conflicts;
     }
     final calculator = const CoverageCalculator();
-    final weekStart = DateTimeUtils.getStartOfWeek(
-        assignments.map((a) => a.scheduledDate).reduce(
-            (a, b) => a.isBefore(b) ? a : b));
+    final weekStart = DateTimeUtils.getStartOfWeek(assignments
+        .map((a) => a.scheduledDate)
+        .reduce((a, b) => a.isBefore(b) ? a : b));
     final week = calculator.calculateForWeek(
       weekStart: weekStart,
       assignments: assignments,
@@ -167,10 +166,12 @@ class ConflictDetector {
     );
     for (final existing in employeeAssignments) {
       if (newAssignment.overlapsWith(existing)) continue;
-      final gapBefore =
-          newAssignment.startDateTime.difference(existing.endDateTime).inMinutes;
-      final gapAfter =
-          existing.startDateTime.difference(newAssignment.endDateTime).inMinutes;
+      final gapBefore = newAssignment.startDateTime
+          .difference(existing.endDateTime)
+          .inMinutes;
+      final gapAfter = existing.startDateTime
+          .difference(newAssignment.endDateTime)
+          .inMinutes;
       final gap = newAssignment.startDateTime.isAfter(existing.endDateTime)
           ? gapBefore
           : gapAfter;
@@ -199,9 +200,9 @@ class ConflictDetector {
     final employeeAssignments = existing.where(
       (a) =>
           a.employeeId == newAssignment.employeeId &&
-          a.scheduledDate.isAfter(weekStart.subtract(const Duration(days: 1))) &&
           a.scheduledDate
-              .isBefore(weekStart.add(const Duration(days: 7))),
+              .isAfter(weekStart.subtract(const Duration(days: 1))) &&
+          a.scheduledDate.isBefore(weekStart.add(const Duration(days: 7))),
     );
     final totalHours = employeeAssignments.fold<double>(
             0, (sum, a) => sum + a.duration.inMinutes / 60.0) +
@@ -368,8 +369,7 @@ class ConflictDetector {
     ScheduleAssignment newAssignment,
   ) {
     final employee = _getEmployee(newAssignment.employeeId);
-    if (employee != null &&
-        !employee.isAllowedInArea(newAssignment.areaId)) {
+    if (employee != null && !employee.isAllowedInArea(newAssignment.areaId)) {
       final area = _getArea(newAssignment.areaId);
       return [
         ScheduleConflict(

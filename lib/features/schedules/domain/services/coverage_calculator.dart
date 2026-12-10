@@ -33,8 +33,8 @@ class CoverageCalculator {
     // Clip shifts touching this day and the next day into minutes-of-day
     // segments per area (overnight shifts are split correctly at midnight).
     final todaySegments = _clipAssignments(assignments, dayStart, nextDayStart);
-    final tomorrowSegments =
-        _clipAssignments(assignments, nextDayStart, nextDayStart.add(const Duration(days: 1)));
+    final tomorrowSegments = _clipAssignments(
+        assignments, nextDayStart, nextDayStart.add(const Duration(days: 1)));
 
     final intervals = <IntervalCoverage>[];
     for (final req in dayRequirements) {
@@ -69,7 +69,9 @@ class CoverageCalculator {
           extraBreakpoints: [piece.startMinute, piece.endMinute],
         );
         final relevant = concurrency
-            .where((p) => p.endMinute > piece.startMinute && p.startMinute < piece.endMinute)
+            .where((p) =>
+                p.endMinute > piece.startMinute &&
+                p.startMinute < piece.endMinute)
             .toList();
         if (relevant.isEmpty) {
           scheduledMin = 0;
@@ -115,12 +117,15 @@ class CoverageCalculator {
     return WeekCoverageResult(days: days);
   }
 
-  Map<String, List<_MinuteSegment>> _clipAssignments(List<ScheduleAssignment>
-      assignments, DateTime rangeStart, DateTime rangeEnd) {
+  Map<String, List<_MinuteSegment>> _clipAssignments(
+      List<ScheduleAssignment> assignments,
+      DateTime rangeStart,
+      DateTime rangeEnd) {
     final byArea = <String, List<_MinuteSegment>>{};
     final rangeMinutes = rangeEnd.difference(rangeStart).inMinutes;
     for (final a in assignments) {
-      final s = a.startDateTime.isBefore(rangeStart) ? rangeStart : a.startDateTime;
+      final s =
+          a.startDateTime.isBefore(rangeStart) ? rangeStart : a.startDateTime;
       final e = a.endDateTime.isAfter(rangeEnd) ? rangeEnd : a.endDateTime;
       if (!s.isBefore(e)) continue;
       final startMinutes = s.difference(rangeStart).inMinutes;
@@ -226,9 +231,8 @@ class IntervalCoverage {
     return e > 0 ? e : 0;
   }
 
-  double get coveragePercentage => requiredCount <= 0
-      ? 100
-      : _cap((scheduledCount / requiredCount) * 100);
+  double get coveragePercentage =>
+      requiredCount <= 0 ? 100 : _cap((scheduledCount / requiredCount) * 100);
 
   CoverageStatus get status {
     if (missingCount > 0) return CoverageStatus.understaffed;
@@ -247,15 +251,15 @@ class DayCoverageResult {
 
   int get totalRequired => intervals.fold(0, (sum, i) => sum + i.requiredCount);
 
-  int get totalScheduled => intervals.fold(0, (sum, i) => sum + i.scheduledCount);
+  int get totalScheduled =>
+      intervals.fold(0, (sum, i) => sum + i.scheduledCount);
 
   int get totalMissing => intervals.fold(0, (sum, i) => sum + i.missingCount);
 
   int get totalExtra => intervals.fold(0, (sum, i) => sum + i.extraCount);
 
-  double get coveragePercentage => totalRequired <= 0
-      ? 100
-      : _cap((totalScheduled / totalRequired) * 100);
+  double get coveragePercentage =>
+      totalRequired <= 0 ? 100 : _cap((totalScheduled / totalRequired) * 100);
 
   CoverageStatus get status {
     if (totalMissing > 0) return CoverageStatus.understaffed;
@@ -277,9 +281,8 @@ class WeekCoverageResult {
 
   int get totalExtra => days.fold(0, (sum, d) => sum + d.totalExtra);
 
-  double get coveragePercentage => totalRequired <= 0
-      ? 100
-      : _cap((totalScheduled / totalRequired) * 100);
+  double get coveragePercentage =>
+      totalRequired <= 0 ? 100 : _cap((totalScheduled / totalRequired) * 100);
 
   CoverageStatus get status {
     if (totalMissing > 0) return CoverageStatus.understaffed;

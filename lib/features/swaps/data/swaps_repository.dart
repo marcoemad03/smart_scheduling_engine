@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:reception_workforce_scheduler/features/notifications/data/notify.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -126,6 +127,7 @@ class SwapViewModel extends StateNotifier<AsyncValue<List<SwapRequest>>> {
       approve ? SwapStatus.approved.name : SwapStatus.rejected.name,
       FirebaseAuth.instance.currentUser?.uid ?? 'admin',
     );
+    notifySwapDecision(dataSource.firestore, swapId, approve);
   }
 }
 

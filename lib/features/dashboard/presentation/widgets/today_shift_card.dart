@@ -55,17 +55,17 @@ class TodayShiftCard extends StatelessWidget {
                       fontSize: 18, fontWeight: FontWeight.bold)),
               const Spacer(),
               Chip(
-                backgroundColor:
-                    accent.withOpacity(0.12),
+                backgroundColor: accent.withOpacity(0.12),
                 label: Text(_localizedTodayLabel(context, status.todayLabel),
-                    style: TextStyle(
-                        color: accent, fontWeight: FontWeight.w600)),
+                    style:
+                        TextStyle(color: accent, fontWeight: FontWeight.w600)),
               ),
             ]),
             const SizedBox(height: 12),
             if (shift != null) ...[
               _row(l10n.currentArea, areaName ?? shift.areaId),
-              _row(l10n.startTime, DateTimeUtils.formatTime(shift.startDateTime)),
+              _row(l10n.startTime,
+                  DateTimeUtils.formatTime(shift.startDateTime)),
               _row(l10n.endTime, DateTimeUtils.formatTime(shift.endDateTime)),
               if (status.isWorking) ...[
                 const SizedBox(height: 8),
@@ -142,8 +142,7 @@ class NextShiftCard extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.upcoming_outlined, size: 32),
-        title: Text(AppLocalizations.of(context)!.nextShiftLabel(
-            dayLabel,
+        title: Text(AppLocalizations.of(context)!.nextShiftLabel(dayLabel,
             '${DateTimeUtils.formatTime(n.startDateTime)} → ${DateTimeUtils.formatTime(n.endDateTime)}')),
         subtitle: Text(areaNames[n.areaId] ?? n.areaId),
       ),

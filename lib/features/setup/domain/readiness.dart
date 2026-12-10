@@ -43,18 +43,23 @@ List<ReadinessIssue> evaluateReadiness({
           !byTemplate.containsKey(r.shiftTemplateId))
       .length;
   if (broken > 0) {
-    issues.add(ReadinessIssue(ReadinessType.brokenRules, broken, '/admin/staffing'));
+    issues.add(
+        ReadinessIssue(ReadinessType.brokenRules, broken, '/admin/staffing'));
   }
 
   final ruledAreas = {for (final r in rules) r.areaId};
-  final bare = areas.where((a) => a.isActive && !ruledAreas.contains(a.areaId)).length;
+  final bare =
+      areas.where((a) => a.isActive && !ruledAreas.contains(a.areaId)).length;
   if (bare > 0) {
-    issues.add(ReadinessIssue(ReadinessType.areasWithoutRules, bare, '/admin/staffing'));
+    issues.add(ReadinessIssue(
+        ReadinessType.areasWithoutRules, bare, '/admin/staffing'));
   }
 
   // Weekly demand (hours) of rules that can actually be scheduled, against
   // what the active team can work in a week.
-  final activeAreas = {for (final a in areas.where((a) => a.isActive)) a.areaId};
+  final activeAreas = {
+    for (final a in areas.where((a) => a.isActive)) a.areaId
+  };
   var demand = 0.0;
   for (final r in rules) {
     final t = byTemplate[r.shiftTemplateId];

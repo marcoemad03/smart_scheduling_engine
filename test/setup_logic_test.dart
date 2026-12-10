@@ -73,7 +73,8 @@ void main() {
     });
 
     test('caps the number of rows', () {
-      final text = List.generate(kMaxImportRows + 50, (i) => 'P$i Q$i').join('\n');
+      final text =
+          List.generate(kMaxImportRows + 50, (i) => 'P$i Q$i').join('\n');
       expect(parseEmployeeImport(text, existing: const []),
           hasLength(kMaxImportRows));
     });
@@ -87,14 +88,20 @@ void main() {
     });
 
     test('the night shift is flagged overnight', () {
-      expect(hospitalShifts.firstWhere((s) => s.key == 'night').isNight, isTrue);
-      expect(hospitalShifts.firstWhere((s) => s.key == 'morning').isNight, isFalse);
+      expect(
+          hospitalShifts.firstWhere((s) => s.key == 'night').isNight, isTrue);
+      expect(hospitalShifts.firstWhere((s) => s.key == 'morning').isNight,
+          isFalse);
     });
   });
 
   group('readiness', () {
     final area = ReceptionArea(
-        areaId: 'a1', name: 'ER', description: '', orderIndex: 1, isActive: true);
+        areaId: 'a1',
+        name: 'ER',
+        description: '',
+        orderIndex: 1,
+        isActive: true);
     final shift = ShiftTemplateEntity(
       templateId: 't1',
       name: 'Morning',
@@ -120,14 +127,24 @@ void main() {
         areas: [area],
         templates: [shift],
         rules: [rule(n: 1)],
-        employees: [for (var i = 0; i < 6; i++) _emp('$i', 'E$i', phone: '0100')],
+        employees: [
+          for (var i = 0; i < 6; i++) _emp('$i', 'E$i', phone: '0100')
+        ],
       );
       expect(issues, isEmpty);
     });
 
     test('finds broken rules, bare areas, shortfall and missing phones', () {
       final issues = evaluateReadiness(
-        areas: [area, ReceptionArea(areaId: 'a2', name: 'Lab', description: '', orderIndex: 2, isActive: true)],
+        areas: [
+          area,
+          ReceptionArea(
+              areaId: 'a2',
+              name: 'Lab',
+              description: '',
+              orderIndex: 2,
+              isActive: true)
+        ],
         templates: [shift],
         rules: [rule(n: 5), rule(t: 'gone')],
         employees: [_emp('1', 'A', hours: 20)],
@@ -137,7 +154,8 @@ void main() {
       expect(types, contains(ReadinessType.areasWithoutRules));
       expect(types, contains(ReadinessType.capacityShortfall));
       expect(types, contains(ReadinessType.employeesWithoutPhone));
-      final cap = issues.firstWhere((i) => i.type == ReadinessType.capacityShortfall);
+      final cap =
+          issues.firstWhere((i) => i.type == ReadinessType.capacityShortfall);
       expect(cap.count, 5 * 7 * 8);
       expect(cap.other, 20);
     });

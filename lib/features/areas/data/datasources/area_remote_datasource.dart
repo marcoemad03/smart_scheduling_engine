@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 
@@ -8,10 +9,10 @@ class AreaRemoteDataSource {
 
   Stream<List<AreaModel>> getAreas() {
     return firestore.collection('areas').orderBy('orderIndex').snapshots().map(
-      (snapshot) => snapshot.docs
-          .map((doc) => AreaModel.fromJson(doc.data()))
-          .toList(),
-    );
+          (snapshot) => snapshot.docs
+              .map((doc) => AreaModel.fromJson(doc.data()))
+              .toList(),
+        );
   }
 
   Future<AreaModel> getAreaById(String id) async {
@@ -21,11 +22,15 @@ class AreaRemoteDataSource {
   }
 
   Future<void> createArea(ReceptionArea area) async {
-    final maxIndexDoc = await firestore.collection('areas').orderBy('orderIndex', descending: true).limit(1).get();
+    final maxIndexDoc = await firestore
+        .collection('areas')
+        .orderBy('orderIndex', descending: true)
+        .limit(1)
+        .get();
     final maxIndex = maxIndexDoc.docs.isNotEmpty
         ? maxIndexDoc.docs.first.data()['orderIndex'] as int
         : 0;
-    
+
     await firestore.collection('areas').doc(area.areaId).set({
       'areaId': area.areaId,
       'name': area.name,
@@ -36,6 +41,7 @@ class AreaRemoteDataSource {
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
+    logAudit(firestore, 'save', 'area', area.name);
   }
 
   Future<void> updateArea(ReceptionArea area) async {
@@ -47,6 +53,7 @@ class AreaRemoteDataSource {
       'icon': area.icon,
       'updatedAt': FieldValue.serverTimestamp(),
     });
+    logAudit(firestore, 'save', 'area', area.name);
   }
 
   Future<void> reorderAreas(List<String> areaIds) async {
@@ -61,7 +68,10 @@ class AreaRemoteDataSource {
   }
 
   Future<void> deleteArea(String id) async {
-    await firestore.collection('areas').doc(id).delete();
+    final ref = firestore.collection('areas').doc(id);
+    final name = (await ref.get()).data()?['name'] as String? ?? id;
+    await ref.delete();
+    logAudit(firestore, 'delete', 'area', name);
   }
 }
 

@@ -9,6 +9,16 @@ class AppNotification {
   final bool isRead;
   final DateTime createdAt;
 
+  /// Week the notification is about (schedule notifications).
+  final DateTime? weekStart;
+
+  /// How many shifts the employee has that week (schedule notifications).
+  final int? shifts;
+
+  /// Period the notification is about (leave and swap decisions).
+  final DateTime? from;
+  final DateTime? to;
+
   AppNotification({
     required this.id,
     required this.userId,
@@ -17,7 +27,13 @@ class AppNotification {
     this.type = 'general',
     this.isRead = false,
     required this.createdAt,
+    this.weekStart,
+    this.shifts,
+    this.from,
+    this.to,
   });
+
+  static DateTime? _date(Object? v) => v is Timestamp ? v.toDate() : null;
 
   factory AppNotification.fromDoc(String id, Map<String, dynamic> data) {
     return AppNotification(
@@ -27,9 +43,11 @@ class AppNotification {
       body: data['body'] as String? ?? '',
       type: data['type'] as String? ?? 'general',
       isRead: data['isRead'] as bool? ?? false,
-      createdAt: data['createdAt'] != null
-          ? (data['createdAt'] as Timestamp).toDate()
-          : DateTime.now(),
+      createdAt: _date(data['createdAt']) ?? DateTime.now(),
+      weekStart: _date(data['weekStart']),
+      shifts: (data['shifts'] as num?)?.toInt(),
+      from: _date(data['from']),
+      to: _date(data['to']),
     );
   }
 

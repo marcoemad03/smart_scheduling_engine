@@ -16,7 +16,8 @@ class _ChatMessage {
   final String text;
   final AssistantProposal? proposal;
 
-  const _ChatMessage({required this.fromAdmin, required this.text, this.proposal});
+  const _ChatMessage(
+      {required this.fromAdmin, required this.text, this.proposal});
 }
 
 class AiAssistantPage extends ConsumerStatefulWidget {
@@ -62,9 +63,8 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
     );
 
     if (result.commands.isEmpty) {
-      setState(() => _messages.add(_ChatMessage(
-          fromAdmin: false,
-          text: result.notes.join('\n'))));
+      setState(() => _messages
+          .add(_ChatMessage(fromAdmin: false, text: result.notes.join('\n'))));
       return;
     }
 
@@ -151,8 +151,8 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                                 ),
                                 const SizedBox(width: 8),
                                 OutlinedButton(
-                                  onPressed: () => setState(() => _messages
-                                      .add(_ChatMessage(
+                                  onPressed: () => setState(() => _messages.add(
+                                      _ChatMessage(
                                           fromAdmin: false,
                                           text: l10n.discardedMsg))),
                                   child: Text(l10n.discard),
@@ -170,8 +170,7 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
           spacing: 6,
           children: _suggestions(l10n)
               .map((s) => ActionChip(
-                    label: Text(s,
-                        style: const TextStyle(fontSize: 11)),
+                    label: Text(s, style: const TextStyle(fontSize: 11)),
                     onPressed: () => _send(s),
                   ))
               .toList(),
@@ -182,8 +181,7 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
             Expanded(
               child: TextField(
                 controller: _controller,
-                decoration: InputDecoration(
-                    hintText: l10n.assistantHint),
+                decoration: InputDecoration(hintText: l10n.assistantHint),
                 onSubmitted: _send,
               ),
             ),
@@ -247,7 +245,8 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                 ...proposal.added.map(_assignmentLine),
                 _sectionTitle(l10n.removedCount('${proposal.removed.length}')),
                 ...proposal.removed.map(_assignmentLine),
-                _sectionTitle(l10n.modifiedCount('${proposal.modified.length}')),
+                _sectionTitle(
+                    l10n.modifiedCount('${proposal.modified.length}')),
                 ...proposal.modified.map((pair) => _assignmentLine(pair.$2)),
                 const Divider(),
                 _sectionTitle(l10n.validationFindings),
@@ -264,8 +263,7 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.cancel)),
+              onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
           FilledButton.icon(
             icon: const Icon(Icons.check),
             label: Text(l10n.approveApplyDraft),
@@ -274,9 +272,8 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                   .read(schedulerViewModelProvider.notifier)
                   .adoptProposedAssignments(proposal.proposedDraft.assignments);
               Navigator.pop(ctx);
-              setState(() => _messages.add(_ChatMessage(
-                  fromAdmin: false,
-                  text: l10n.appliedToDraft)));
+              setState(() => _messages.add(
+                  _ChatMessage(fromAdmin: false, text: l10n.appliedToDraft)));
             },
           ),
         ],

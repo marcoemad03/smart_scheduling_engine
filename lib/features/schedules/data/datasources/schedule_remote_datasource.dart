@@ -17,14 +17,14 @@ class ScheduleRemoteDataSource {
   Stream<WeeklyScheduleModel?> getScheduleByWeek(DateTime weekStart) {
     final docId = _docId(weekStart);
     return firestore.collection('weeklySchedules').doc(docId).snapshots().map(
-          (doc) => doc.exists ? WeeklyScheduleModel.fromJson(doc.data()!) : null,
+          (doc) =>
+              doc.exists ? WeeklyScheduleModel.fromJson(doc.data()!) : null,
         );
   }
 
   Future<WeeklyScheduleModel?> getScheduleByWeekOnce(DateTime weekStart) async {
     final docId = _docId(weekStart);
-    final doc =
-        await firestore.collection('weeklySchedules').doc(docId).get();
+    final doc = await firestore.collection('weeklySchedules').doc(docId).get();
     return doc.exists ? WeeklyScheduleModel.fromJson(doc.data()!) : null;
   }
 
@@ -42,8 +42,7 @@ class ScheduleRemoteDataSource {
     await firestore.runTransaction((tx) async {
       final snapshot = await tx.get(docRef);
       if (snapshot.exists) {
-        final remoteUpdatedAt =
-            snapshot.data()?['updatedAt'] as Timestamp?;
+        final remoteUpdatedAt = snapshot.data()?['updatedAt'] as Timestamp?;
         // Optimistic concurrency: refuse to silently overwrite another
         // admin's changes saved after this editor loaded the document.
         if (remoteUpdatedAt != null && schedule.updatedAt != null) {

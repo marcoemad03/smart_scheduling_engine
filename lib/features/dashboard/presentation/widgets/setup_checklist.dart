@@ -22,11 +22,8 @@ List<_Step> _stepsFor(AppLocalizations l10n, SchedulerState s) => [
           s.staffingRequirements.isNotEmpty, '/admin/staffing'),
       _Step(l10n.ckEmployees, l10n.ckEmployeesHint, s.employees.isNotEmpty,
           '/admin/employees'),
-      _Step(
-          l10n.ckGenerate,
-          l10n.ckGenerateHint,
-          (s.schedule?.assignments.isNotEmpty ?? false),
-          '/admin/schedules'),
+      _Step(l10n.ckGenerate, l10n.ckGenerateHint,
+          (s.schedule?.assignments.isNotEmpty ?? false), '/admin/schedules'),
       _Step(l10n.ckPublish, l10n.ckPublishHint,
           s.schedule?.status == ScheduleStatus.published, '/admin/schedules'),
     ];
@@ -148,8 +145,7 @@ class _StepRow extends StatelessWidget {
                     step.title,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      decoration:
-                          step.done ? TextDecoration.lineThrough : null,
+                      decoration: step.done ? TextDecoration.lineThrough : null,
                       color: step.done
                           ? c.onSurfaceVariant
                           : (isNext ? c.onPrimaryContainer : c.onSurface),
@@ -185,6 +181,7 @@ class AttentionCard extends StatelessWidget {
   final int pendingSwaps;
   final int scheduleErrors;
   final int shortAreasToday;
+  final int declinedShifts;
 
   const AttentionCard({
     super.key,
@@ -192,6 +189,7 @@ class AttentionCard extends StatelessWidget {
     required this.pendingSwaps,
     required this.scheduleErrors,
     required this.shortAreasToday,
+    this.declinedShifts = 0,
   });
 
   @override
@@ -210,8 +208,12 @@ class AttentionCard extends StatelessWidget {
         );
 
     if (pendingLeaves > 0) {
-      items.add(row(Tone.info, l10n.attnPendingLeaves(pendingLeaves),
-          '/admin/leaves'));
+      items.add(row(
+          Tone.info, l10n.attnPendingLeaves(pendingLeaves), '/admin/leaves'));
+    }
+    if (declinedShifts > 0) {
+      items.add(row(
+          Tone.warning, l10n.attnDeclined(declinedShifts), '/admin/responses'));
     }
     if (pendingSwaps > 0) {
       items.add(

@@ -15,10 +15,11 @@ const kMaxHeadcount = 50;
 Map<String, WeekCounts> gridFromRules(List<StaffingRequirementEntity> rules) {
   final out = <String, WeekCounts>{};
   // Every-day rules first so day rules can override them.
-  final ordered = [...rules]
-    ..sort((a, b) => (a.dayOfWeek == 0 ? 0 : 1).compareTo(b.dayOfWeek == 0 ? 0 : 1));
+  final ordered = [...rules]..sort(
+      (a, b) => (a.dayOfWeek == 0 ? 0 : 1).compareTo(b.dayOfWeek == 0 ? 0 : 1));
   for (final r in ordered) {
-    final row = out.putIfAbsent(gridKey(r.areaId, r.shiftTemplateId), () => List.filled(7, 0));
+    final row = out.putIfAbsent(
+        gridKey(r.areaId, r.shiftTemplateId), () => List.filled(7, 0));
     if (r.dayOfWeek == 0) {
       for (var i = 0; i < 7; i++) {
         row[i] = r.requiredCount;
@@ -70,7 +71,8 @@ double weeklyDemandHours(
 int weeklySlots(Map<String, WeekCounts> grid, Set<String> areaIds) {
   var n = 0;
   grid.forEach((key, row) {
-    if (areaIds.contains(key.split('|').first)) n += row.fold<int>(0, (s, c) => s + c);
+    if (areaIds.contains(key.split('|').first))
+      n += row.fold<int>(0, (s, c) => s + c);
   });
   return n;
 }

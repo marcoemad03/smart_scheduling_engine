@@ -141,8 +141,18 @@ void main() {
         () {
       final tuesday = monday.add(const Duration(days: 1));
       final requirements = [
-        _req(areaId: 'er', dayOfWeek: 1, startMinute: 1320, endMinute: 360, count: 1),
-        _req(areaId: 'er', dayOfWeek: 2, startMinute: 1320, endMinute: 360, count: 1),
+        _req(
+            areaId: 'er',
+            dayOfWeek: 1,
+            startMinute: 1320,
+            endMinute: 360,
+            count: 1),
+        _req(
+            areaId: 'er',
+            dayOfWeek: 2,
+            startMinute: 1320,
+            endMinute: 360,
+            count: 1),
       ];
       final assignments = [
         // 22:00 Monday -> 06:00 Tuesday.
@@ -224,7 +234,11 @@ void main() {
             areaId: area,
             start: monday.add(Duration(minutes: startMin)),
             end: isOvernight
-                ? monday.add(const Duration(days: 1),).add(Duration(minutes: endMin))
+                ? monday
+                    .add(
+                      const Duration(days: 1),
+                    )
+                    .add(Duration(minutes: endMin))
                 : monday.add(Duration(minutes: endMin)),
           ));
         }
@@ -312,9 +326,8 @@ void main() {
 
     ScheduleAssignment _on(int dayOffset, int startMin, int endMin) {
       final day = _monday().add(Duration(days: dayOffset));
-      final endDate = endMin <= startMin
-          ? day.add(const Duration(days: 1))
-          : day;
+      final endDate =
+          endMin <= startMin ? day.add(const Duration(days: 1)) : day;
       return _assignment(
         id: 'x-$dayOffset-$startMin',
         employeeId: 'e1',
@@ -327,8 +340,7 @@ void main() {
     test('flags overlapping assignments for same employee', () {
       final existing = [_on(0, 480, 900)];
       final newOne = _on(0, 800, 1000);
-      final conflicts =
-          detector.detectAssignmentConflicts(newOne, existing);
+      final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.employeeTimeOverlap),
         isTrue,
@@ -338,8 +350,7 @@ void main() {
     test('flags insufficient rest between shifts', () {
       final existing = [_on(0, 480, 900)]; // ends 15:00
       final newOne = _on(0, 960, 1320); // starts 16:00 -> only 60m rest
-      final conflicts =
-          detector.detectAssignmentConflicts(newOne, existing);
+      final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.insufficientRest),
         isTrue,
@@ -371,8 +382,7 @@ void main() {
         _on(4, 480, 900),
       ];
       final newOne = _on(5, 480, 900);
-      final conflicts =
-          detector.detectAssignmentConflicts(newOne, existing);
+      final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.consecutiveDaysExceeded),
         isTrue,
@@ -382,8 +392,7 @@ void main() {
     test('does not flag consecutive days within limit', () {
       final existing = [_on(0, 480, 900), _on(1, 480, 900)];
       final newOne = _on(2, 480, 900);
-      final conflicts =
-          detector.detectAssignmentConflicts(newOne, existing);
+      final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.consecutiveDaysExceeded),
         isFalse,

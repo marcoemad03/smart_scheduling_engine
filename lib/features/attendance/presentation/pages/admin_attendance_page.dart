@@ -57,7 +57,8 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
       employeeNames = {
         for (final doc in snapshot.docs)
           doc.data()['employeeId'] as String? ?? doc.id:
-              '${doc.data()['firstName'] ?? ''} ${doc.data()['lastName'] ?? ''}'.trim(),
+              '${doc.data()['firstName'] ?? ''} ${doc.data()['lastName'] ?? ''}'
+                  .trim(),
       };
     });
   }
@@ -133,13 +134,17 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
               padding: const EdgeInsets.all(12),
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _stat(l10n.statusPresent, '${summary.presentCount}', Colors.green),
-                      _stat(l10n.statusLate, '${summary.lateCount}', Colors.orange),
-                      _stat(l10n.statusAbsent, '${summary.absentCount}', Colors.red),
+                      _stat(l10n.statusPresent, '${summary.presentCount}',
+                          Colors.green),
+                      _stat(l10n.statusLate, '${summary.lateCount}',
+                          Colors.orange),
+                      _stat(l10n.statusAbsent, '${summary.absentCount}',
+                          Colors.red),
                       _stat(l10n.statusEarlyLeave, '${summary.earlyLeaveCount}',
                           Colors.deepOrange),
                       _stat(
@@ -155,7 +160,10 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
             ),
             Expanded(
               child: records.isEmpty
-                  ? EmptyState(icon: Icons.fact_check_outlined, title: l10n.noRecordsWeek, message: l10n.emptyAttendanceHint)
+                  ? EmptyState(
+                      icon: Icons.fact_check_outlined,
+                      title: l10n.noRecordsWeek,
+                      message: l10n.emptyAttendanceHint)
                   : SingleChildScrollView(
                       padding: const EdgeInsets.all(12),
                       child: DataTable(
@@ -172,7 +180,8 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
                         ],
                         rows: records.map((r) {
                           return DataRow(cells: [
-                            DataCell(Text(employeeLabel(employeeNames, r.employeeId))),
+                            DataCell(Text(
+                                employeeLabel(employeeNames, r.employeeId))),
                             DataCell(Text(DateFormat('EEE, MMM d')
                                 .format(r.scheduledStart))),
                             DataCell(Text(
@@ -199,18 +208,17 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
                                 icon: const Icon(Icons.note_add_outlined,
                                     size: 18),
                                 onPressed: () async {
-                                  final c = TextEditingController(text: r.notes);
+                                  final c =
+                                      TextEditingController(text: r.notes);
                                   final note = await showDialog<String>(
                                     context: context,
                                     builder: (ctx) => AlertDialog(
                                       title: Text(l10n.addNote),
                                       content: TextField(
-                                          controller: c,
-                                          autofocus: true),
+                                          controller: c, autofocus: true),
                                       actions: [
                                         TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(ctx),
+                                            onPressed: () => Navigator.pop(ctx),
                                             child: Text(l10n.cancel)),
                                         FilledButton(
                                             onPressed: () => Navigator.pop(
@@ -238,7 +246,8 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
 
   Widget _stat(String label, String value, Color color) => Column(children: [
         Text(value,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: color)),
+            style: TextStyle(
+                fontSize: 15, fontWeight: FontWeight.bold, color: color)),
         Text(label, style: const TextStyle(fontSize: 11)),
       ]);
 

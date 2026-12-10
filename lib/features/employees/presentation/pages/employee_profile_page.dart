@@ -103,11 +103,17 @@ class EmployeeProfilePage extends ConsumerWidget {
                                 ?.copyWith(fontWeight: FontWeight.bold)),
                         const Divider(height: 24),
                         _row(l10n.colName, employee.fullName),
-                        _row(l10n.employeeCode,
-                            employee.employeeCode.isEmpty ? l10n.notSet : employee.employeeCode),
+                        _row(
+                            l10n.employeeCode,
+                            employee.employeeCode.isEmpty
+                                ? l10n.notSet
+                                : employee.employeeCode),
                         _row(l10n.email, accountEmail),
-                        _row(l10n.phone,
-                            employee.phone.isEmpty ? l10n.notSet : employee.phone),
+                        _row(
+                            l10n.phone,
+                            employee.phone.isEmpty
+                                ? l10n.notSet
+                                : employee.phone),
                         _row(l10n.maxWeeklyHours,
                             '${employee.maxWeeklyHours.toStringAsFixed(0)}h'),
                       ]),
@@ -142,13 +148,9 @@ class EmployeeProfilePage extends ConsumerWidget {
                                   employee.isAllowedInArea(a.areaId);
                               return Chip(
                                 avatar: Icon(
-                                  isAllowed
-                                      ? Icons.check_circle
-                                      : Icons.block,
+                                  isAllowed ? Icons.check_circle : Icons.block,
                                   size: 16,
-                                  color: isAllowed
-                                      ? Colors.green
-                                      : Colors.red,
+                                  color: isAllowed ? Colors.green : Colors.red,
                                 ),
                                 label: Text(a.name,
                                     style: TextStyle(
@@ -185,8 +187,11 @@ class EmployeeProfilePage extends ConsumerWidget {
                                 .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.bold)),
                         const Divider(height: 24),
-                        _row(l10n.accountStatusLabel,
-                            user != null ? l10n.accountLinked : l10n.accountNotLinked),
+                        _row(
+                            l10n.accountStatusLabel,
+                            user != null
+                                ? l10n.accountLinked
+                                : l10n.accountNotLinked),
                         _row(l10n.email, accountEmail),
                       ]),
                 ),

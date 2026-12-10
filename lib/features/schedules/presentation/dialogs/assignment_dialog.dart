@@ -41,7 +41,8 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
   void initState() {
     super.initState();
     final a = widget.assignment;
-    employeeId = a?.employeeId ?? (widget.employees.isNotEmpty ? widget.employees.first.id : null);
+    employeeId = a?.employeeId ??
+        (widget.employees.isNotEmpty ? widget.employees.first.id : null);
     areaId = a?.areaId ??
         (widget.areas.any((x) => x.areaId == widget.initialAreaId)
             ? widget.initialAreaId
@@ -66,10 +67,10 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isEdit = widget.assignment != null;
-    final selectedEmployee = widget.employees
-        .where((e) => e.id == employeeId)
-        .firstOrNull;
-    final selectedArea = widget.areas.where((a) => a.areaId == areaId).firstOrNull;
+    final selectedEmployee =
+        widget.employees.where((e) => e.id == employeeId).firstOrNull;
+    final selectedArea =
+        widget.areas.where((a) => a.areaId == areaId).firstOrNull;
     final areaNotAllowed = selectedEmployee != null &&
         selectedArea != null &&
         !selectedEmployee.isAllowedInArea(selectedArea.areaId);
@@ -108,12 +109,11 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                       child: Text(
                         a.name +
                             (a.isActive ? '' : ' ${l10n.inactiveArea}') +
-                            (allowed
-                                ? ''
-                                : ' (${l10n.areaNotAllowedSuffix})'),
+                            (allowed ? '' : ' (${l10n.areaNotAllowedSuffix})'),
                         style: allowed
                             ? null
-                            : TextStyle(color: Theme.of(context).colorScheme.error),
+                            : TextStyle(
+                                color: Theme.of(context).colorScheme.error),
                       ),
                     );
                   }).toList(),
@@ -173,8 +173,7 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                           if (t != null) setState(() => endTime = t);
                         },
                         child: InputDecorator(
-                          decoration:
-                              InputDecoration(labelText: l10n.endTime),
+                          decoration: InputDecoration(labelText: l10n.endTime),
                           child: Text(endTime.format(context)),
                         ),
                       ),
@@ -218,7 +217,8 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
         employeeId: employeeId!,
         areaId: areaId!,
         startDateTime: _combine(widget.assignment!.scheduledDate, startTime),
-        endDateTime: _combineEnd(widget.assignment!.scheduledDate, endTime, startTime),
+        endDateTime:
+            _combineEnd(widget.assignment!.scheduledDate, endTime, startTime),
         shiftTemplateId: shiftTemplateId,
         notes: notesController.text.isEmpty ? null : notesController.text,
       );
@@ -241,7 +241,8 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
       DateTime(date.year, date.month, date.day, t.hour, t.minute);
 
   DateTime _combineEnd(DateTime date, TimeOfDay end, TimeOfDay start) {
-    var result = DateTime(date.year, date.month, date.day, end.hour, end.minute);
+    var result =
+        DateTime(date.year, date.month, date.day, end.hour, end.minute);
     if (result.isBefore(_combine(date, start)) ||
         result.isAtSameMomentAs(_combine(date, start))) {
       result = result.add(const Duration(days: 1));

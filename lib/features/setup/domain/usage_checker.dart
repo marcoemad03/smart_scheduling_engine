@@ -9,7 +9,8 @@ class UsageReport {
   final int employees;
   final int shifts;
 
-  const UsageReport({this.staffingRules = 0, this.employees = 0, this.shifts = 0});
+  const UsageReport(
+      {this.staffingRules = 0, this.employees = 0, this.shifts = 0});
 
   bool get inUse => staffingRules + employees + shifts > 0;
 }

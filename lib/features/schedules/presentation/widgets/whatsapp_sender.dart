@@ -83,8 +83,11 @@ Future<bool> openWhatsAppFor({
 }) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
-  final code = ref.read(schedulerViewModelProvider).settings?.whatsappCountryCode ?? '20';
-  final number = normalizeWhatsAppNumber(report.employee.phone, countryCode: code);
+  final code =
+      ref.read(schedulerViewModelProvider).settings?.whatsappCountryCode ??
+          '20';
+  final number =
+      normalizeWhatsAppNumber(report.employee.phone, countryCode: code);
   if (number == null) {
     messenger.showSnackBar(SnackBar(
         content: Text(report.employee.phone.trim().isEmpty
@@ -107,8 +110,9 @@ Future<bool> openWhatsAppFor({
     return false;
   }
   final key = _sentKey(weekStart, report.employee.id);
-  ref.read(whatsappSentProvider.notifier).update(
-      (m) => {...m, key: report.fingerprint});
+  ref
+      .read(whatsappSentProvider.notifier)
+      .update((m) => {...m, key: report.fingerprint});
   return true;
 }
 
@@ -207,7 +211,8 @@ class _WhatsAppSenderDialogState extends ConsumerState<_WhatsAppSenderDialog> {
                   Icon(Icons.chat, color: c.primary),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
-                      child: Text(l10n.waTitle, style: theme.textTheme.titleLarge)),
+                      child: Text(l10n.waTitle,
+                          style: theme.textTheme.titleLarge)),
                   IconButton(
                     tooltip: l10n.cancel,
                     icon: const Icon(Icons.close),
@@ -239,7 +244,8 @@ class _WhatsAppSenderDialogState extends ConsumerState<_WhatsAppSenderDialog> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(l10n.waProgress(doneCount, reachable.length),
+                          child: Text(
+                              l10n.waProgress(doneCount, reachable.length),
                               style: theme.textTheme.titleSmall),
                         ),
                         if (nextTarget != null)
@@ -286,8 +292,7 @@ class _WhatsAppSenderDialogState extends ConsumerState<_WhatsAppSenderDialog> {
                   if (idle > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.md),
-                      child: Text(
-                          '${l10n.waNoShiftsNothing}: $idle',
+                      child: Text('${l10n.waNoShiftsNothing}: $idle',
                           style: theme.textTheme.bodySmall
                               ?.copyWith(color: c.onSurfaceVariant)),
                     ),
@@ -327,7 +332,9 @@ class _TargetTile extends StatelessWidget {
     Widget status;
     if (target.phone == _PhoneState.missing) {
       status = StatusPill(
-          label: l10n.waNoPhone, tone: Tone.warning, icon: Icons.phone_disabled);
+          label: l10n.waNoPhone,
+          tone: Tone.warning,
+          icon: Icons.phone_disabled);
     } else if (target.phone == _PhoneState.invalid) {
       status = StatusPill(
           label: l10n.waBadPhone, tone: Tone.danger, icon: Icons.error_outline);
@@ -336,7 +343,9 @@ class _TargetTile extends StatelessWidget {
           label: l10n.waChanged, tone: Tone.warning, icon: Icons.update);
     } else if (done) {
       status = StatusPill(
-          label: l10n.waSent, tone: Tone.success, icon: Icons.check_circle_outline);
+          label: l10n.waSent,
+          tone: Tone.success,
+          icon: Icons.check_circle_outline);
     } else {
       status = const SizedBox.shrink();
     }
@@ -353,8 +362,7 @@ class _TargetTile extends StatelessWidget {
             child: Text(r.employee.fullName.characters.first.toUpperCase(),
                 style: TextStyle(color: c.onPrimaryContainer)),
           ),
-          title: Text(r.employee.fullName,
-              style: theme.textTheme.titleSmall),
+          title: Text(r.employee.fullName, style: theme.textTheme.titleSmall),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Align(

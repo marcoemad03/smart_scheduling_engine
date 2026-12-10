@@ -11,18 +11,21 @@ class Failure extends Equatable {
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure(String message) : super(message: message, code: 'network_failure');
+  const NetworkFailure(String message)
+      : super(message: message, code: 'network_failure');
 }
 
 class ValidationFailure extends Failure {
-  const ValidationFailure(String message) : super(message: message, code: 'validation_failure');
+  const ValidationFailure(String message)
+      : super(message: message, code: 'validation_failure');
 }
 
 class AuthFailure extends Failure {
-  const AuthFailure(String message) : super(message: message, code: 'auth_failure');
+  const AuthFailure(String message)
+      : super(message: message, code: 'auth_failure');
 }
 
 class PermissionFailure extends Failure {
-  const PermissionFailure(String message) : super(message: message, code: 'permission_failure');
+  const PermissionFailure(String message)
+      : super(message: message, code: 'permission_failure');
 }
-

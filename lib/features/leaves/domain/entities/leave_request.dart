@@ -28,5 +28,5 @@ class LeaveRequest {
 }
 
 enum LeaveStatus { pending, approved, rejected, cancelled }
-enum LeaveType { vacation, sick, personal, other }
 
+enum LeaveType { vacation, sick, personal, other }

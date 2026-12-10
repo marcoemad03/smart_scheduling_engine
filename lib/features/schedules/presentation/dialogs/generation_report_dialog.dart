@@ -30,10 +30,7 @@ class GenerationReportDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Row(children: [
-        Icon(
-            result.isFullyValid
-                ? Icons.verified
-                : Icons.report_problem,
+        Icon(result.isFullyValid ? Icons.verified : Icons.report_problem,
             color: statusColor),
         const SizedBox(width: 8),
         Expanded(child: Text(l10n.draftGeneratedTitle)),
@@ -64,8 +61,7 @@ class GenerationReportDialog extends StatelessWidget {
                   for (final c in result.conflicts
                       .where((c) => c.severity == ConflictSeverity.error))
                     _bullet(c.message),
-                  for (final g in result.staffingConflicts)
-                    _bullet(g.message),
+                  for (final g in result.staffingConflicts) _bullet(g.message),
                 ],
                 const SizedBox(height: 16),
               ],
@@ -99,21 +95,26 @@ class GenerationReportDialog extends StatelessWidget {
                 children: [
                   TableRow(children: [
                     Padding(
-                        padding: const EdgeInsets.all(4), child: Text(l10n.employee)),
+                        padding: const EdgeInsets.all(4),
+                        child: Text(l10n.employee)),
                     Padding(
-                        padding: const EdgeInsets.all(4), child: Text(l10n.colHours)),
+                        padding: const EdgeInsets.all(4),
+                        child: Text(l10n.colHours)),
                     Padding(
-                        padding: const EdgeInsets.all(4), child: Text(l10n.colShifts)),
+                        padding: const EdgeInsets.all(4),
+                        child: Text(l10n.colShifts)),
                     Padding(
-                        padding: const EdgeInsets.all(4), child: Text(l10n.colNights)),
+                        padding: const EdgeInsets.all(4),
+                        child: Text(l10n.colNights)),
                     Padding(
-                        padding: const EdgeInsets.all(4), child: Text(l10n.colWeekend)),
+                        padding: const EdgeInsets.all(4),
+                        child: Text(l10n.colWeekend)),
                   ]),
                   ...result.employeeStats.map((s) => TableRow(children: [
                         Padding(
                             padding: const EdgeInsets.all(4),
-                            child: Text(employeeNames[s.employeeId] ??
-                                s.employeeId)),
+                            child: Text(
+                                employeeNames[s.employeeId] ?? s.employeeId)),
                         Padding(
                             padding: const EdgeInsets.all(4),
                             child: Text(s.totalHours.toStringAsFixed(1))),
@@ -156,8 +157,10 @@ class GenerationReportDialog extends StatelessWidget {
         spacing: 24,
         runSpacing: 8,
         children: [
-          _stat(l10n.coverage, '${coverage.coveragePercentage.toStringAsFixed(1)}%'),
-          _stat(l10n.colScheduled, '${coverage.totalScheduled}/${coverage.totalRequired}'),
+          _stat(l10n.coverage,
+              '${coverage.coveragePercentage.toStringAsFixed(1)}%'),
+          _stat(l10n.colScheduled,
+              '${coverage.totalScheduled}/${coverage.totalRequired}'),
           _stat(l10n.missingLabel, '${coverage.totalMissing}'),
           _stat(l10n.extraLabel, '${coverage.totalExtra}'),
           Chip(

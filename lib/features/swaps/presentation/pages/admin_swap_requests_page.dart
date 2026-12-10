@@ -36,7 +36,10 @@ class AdminSwapRequestsPage extends ConsumerWidget {
         error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
         data: (list) {
           if (list.isEmpty) {
-            return EmptyState(icon: Icons.swap_horiz_outlined, title: l10n.noSwapRequests, message: l10n.emptySwapsHint);
+            return EmptyState(
+                icon: Icons.swap_horiz_outlined,
+                title: l10n.noSwapRequests,
+                message: l10n.emptySwapsHint);
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
@@ -50,7 +53,8 @@ class AdminSwapRequestsPage extends ConsumerWidget {
                   leading: const Icon(Icons.swap_horiz_outlined),
                   title: Text(l10n.employeeShiftLabel(
                       employeeLabel(names, r.requestingEmployeeId),
-                      DateFormat('EEE, MMM d • HH:mm').format(r.preferredDatetime))),
+                      DateFormat('EEE, MMM d • HH:mm')
+                          .format(r.preferredDatetime))),
                   subtitle: Text(r.notes.isEmpty ? l10n.noNotes : r.notes),
                   trailing: pending
                       ? Row(mainAxisSize: MainAxisSize.min, children: [
@@ -63,8 +67,8 @@ class AdminSwapRequestsPage extends ConsumerWidget {
                               notifications.send(
                                 userId: r.requestingEmployeeId,
                                 title: l10n.swapApprovedTitle,
-                                body: l10n.swapApprovedBody(
-                                    DateFormat('MMM d').format(r.preferredDatetime)),
+                                body: l10n.swapApprovedBody(DateFormat('MMM d')
+                                    .format(r.preferredDatetime)),
                                 type: 'swap_approved',
                               );
                             },
@@ -77,14 +81,15 @@ class AdminSwapRequestsPage extends ConsumerWidget {
                               notifications.send(
                                 userId: r.requestingEmployeeId,
                                 title: l10n.swapRejectedTitle,
-                                body: l10n.swapRejectedBody(
-                                    DateFormat('MMM d').format(r.preferredDatetime)),
+                                body: l10n.swapRejectedBody(DateFormat('MMM d')
+                                    .format(r.preferredDatetime)),
                                 type: 'swap_rejected',
                               );
                             },
                           ),
                         ])
-                      : Chip(label: Text(statusNames[r.status] ?? r.status.name)),
+                      : Chip(
+                          label: Text(statusNames[r.status] ?? r.status.name)),
                 ),
               );
             },

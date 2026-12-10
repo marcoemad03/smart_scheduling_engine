@@ -90,7 +90,8 @@ class EmployeeDashboardPage extends ConsumerWidget {
                   },
                 ),
                 const SizedBox(height: 16),
-                NextShiftCard(next: status.nextShift, areaNames: week.areaNames),
+                NextShiftCard(
+                    next: status.nextShift, areaNames: week.areaNames),
                 const SizedBox(height: 24),
                 Text(l10n.quickActions,
                     style: Theme.of(context)
@@ -124,8 +125,8 @@ class EmployeeDashboardPage extends ConsumerWidget {
             '/employee/availability'),
         _actionCard(context, Icons.event_busy_outlined, l10n.leaveDayOff,
             '/employee/leaves'),
-        _actionCard(
-            context, Icons.swap_horiz_outlined, l10n.swapShift, '/employee/swaps'),
+        _actionCard(context, Icons.swap_horiz_outlined, l10n.swapShift,
+            '/employee/swaps'),
         _actionCard(context, Icons.fact_check_outlined, l10n.myAttendance,
             '/employee/attendance'),
       ],
@@ -143,7 +144,8 @@ class EmployeeDashboardPage extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
+              Icon(icon,
+                  size: 32, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 8),
               Text(label,
                   style: Theme.of(context).textTheme.bodyMedium,

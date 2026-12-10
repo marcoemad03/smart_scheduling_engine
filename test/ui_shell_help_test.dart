@@ -61,18 +61,26 @@ void main() {
         final x = entry.value.$2;
         final pairs = <String, (Color, Color)>{
           'onPrimary/primary': (c.onPrimary, c.primary),
-          'onPrimaryContainer/primaryContainer':
-              (c.onPrimaryContainer, c.primaryContainer),
+          'onPrimaryContainer/primaryContainer': (
+            c.onPrimaryContainer,
+            c.primaryContainer
+          ),
           'onSurface/surface': (c.onSurface, c.surface),
           'onSurface/background': (c.onSurface, c.surfaceContainerLow),
           'onSurfaceVariant/surface': (c.onSurfaceVariant, c.surface),
-          'onSurfaceVariant/background':
-              (c.onSurfaceVariant, c.surfaceContainerLow),
+          'onSurfaceVariant/background': (
+            c.onSurfaceVariant,
+            c.surfaceContainerLow
+          ),
           'onError/error': (c.onError, c.error),
-          'onErrorContainer/errorContainer':
-              (c.onErrorContainer, c.errorContainer),
-          'onInverseSurface/inverseSurface':
-              (c.onInverseSurface, c.inverseSurface),
+          'onErrorContainer/errorContainer': (
+            c.onErrorContainer,
+            c.errorContainer
+          ),
+          'onInverseSurface/inverseSurface': (
+            c.onInverseSurface,
+            c.inverseSurface
+          ),
           'primary/surface': (c.primary, c.surface),
           'error/surface': (c.error, c.surface),
           'success/successContainer': (x.success, x.successContainer),
@@ -135,15 +143,16 @@ void main() {
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
       for (final audience in HelpAudience.values) {
-        testWidgets('HelpPage renders (${locale.languageCode}, ${audience.name})',
+        testWidgets(
+            'HelpPage renders (${locale.languageCode}, ${audience.name})',
             (tester) async {
-          await tester.pumpWidget(
-              _app(HelpPage(audience: audience), locale: locale));
+          await tester
+              .pumpWidget(_app(HelpPage(audience: audience), locale: locale));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          final first =
-              kHelpTopics.firstWhere((t) => t.audience == audience);
-          expect(find.text(first.title.of(tester.element(find.byType(HelpPage)))),
+          final first = kHelpTopics.firstWhere((t) => t.audience == audience);
+          expect(
+              find.text(first.title.of(tester.element(find.byType(HelpPage)))),
               findsWidgets);
         });
       }
@@ -180,21 +189,28 @@ void main() {
                 child: child,
               ),
               routes: [
-                GoRoute(path: '/admin', builder: (_, __) => const Text('page-home')),
                 GoRoute(
-                    path: '/admin/people', builder: (_, __) => const Text('page-people')),
+                    path: '/admin',
+                    builder: (_, __) => const Text('page-home')),
+                GoRoute(
+                    path: '/admin/people',
+                    builder: (_, __) => const Text('page-people')),
                 GoRoute(
                     path: '/admin/people/:id',
                     builder: (_, __) => const Text('page-person')),
                 GoRoute(
-                    path: '/admin/config', builder: (_, __) => const Text('page-config')),
-                GoRoute(path: '/admin/help', builder: (_, __) => const Text('page-help')),
+                    path: '/admin/config',
+                    builder: (_, __) => const Text('page-config')),
+                GoRoute(
+                    path: '/admin/help',
+                    builder: (_, __) => const Text('page-help')),
               ],
             ),
           ],
         );
 
-    Future<void> pumpShell(WidgetTester tester, Size size, String initial) async {
+    Future<void> pumpShell(
+        WidgetTester tester, Size size, String initial) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -218,9 +234,12 @@ void main() {
       expect(find.text('GroupB'), findsOneWidget);
       expect(find.text('page-person'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
-      final selected = tester.widgetList<Semantics>(find.byType(Semantics)).where(
-          (s) => s.properties.selected == true && s.properties.label == 'People');
-      expect(selected, isNotEmpty, reason: 'nested route keeps parent selected');
+      final selected = tester
+          .widgetList<Semantics>(find.byType(Semantics))
+          .where((s) =>
+              s.properties.selected == true && s.properties.label == 'People');
+      expect(selected, isNotEmpty,
+          reason: 'nested route keeps parent selected');
       expect(tester.takeException(), isNull);
     });
 

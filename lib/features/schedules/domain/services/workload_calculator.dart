@@ -38,19 +38,16 @@ class WorkloadCalculator {
     required List<Employee> employees,
     required SystemSettings settings,
   }) {
-    final start = DateTime(
-        weekStart.year, weekStart.month, weekStart.day);
+    final start = DateTime(weekStart.year, weekStart.month, weekStart.day);
     final end = start.add(const Duration(days: 7));
     final weekAssignments = assignments
         .where((a) =>
-            !a.startDateTime.isBefore(start) &&
-            a.startDateTime.isBefore(end))
+            !a.startDateTime.isBefore(start) && a.startDateTime.isBefore(end))
         .toList();
 
     final result = <EmployeeWorkload>[];
     for (final e in employees.where((e) => e.isActive)) {
-      final mine =
-          weekAssignments.where((a) => a.employeeId == e.id).toList();
+      final mine = weekAssignments.where((a) => a.employeeId == e.id).toList();
       final hours =
           mine.fold<double>(0, (s, a) => s + a.duration.inMinutes / 60);
       final limit =
@@ -65,12 +62,9 @@ class WorkloadCalculator {
             .toSet()
             .length,
         nightShifts: mine.where((a) => _isNight(a)).length,
-        weekendShifts:
-            mine.where((a) => a.startDateTime.weekday >= 6).length,
-        longShifts:
-            mine.where((a) => a.duration.inHours >= 12).length,
-        overtimeHours:
-            hours > limit ? hours - limit : 0,
+        weekendShifts: mine.where((a) => a.startDateTime.weekday >= 6).length,
+        longShifts: mine.where((a) => a.duration.inHours >= 12).length,
+        overtimeHours: hours > limit ? hours - limit : 0,
       ));
     }
     return result;
@@ -82,16 +76,13 @@ class WorkloadCalculator {
         workloads.length;
   }
 
-  bool isSignificantlyOverworked(
-      EmployeeWorkload w, double teamAverageHours) {
+  bool isSignificantlyOverworked(EmployeeWorkload w, double teamAverageHours) {
     if (teamAverageHours <= 0) return false;
-    return w.totalHours >= teamAverageHours * overloadRatio &&
-        w.totalHours > 0;
+    return w.totalHours >= teamAverageHours * overloadRatio && w.totalHours > 0;
   }
 
   bool _isNight(ScheduleAssignment a) =>
       a.isOvernight ||
       a.startDateTime.hour >= 21 ||
-      (a.endDateTime.hour <= 6 &&
-          a.endDateTime.day != a.startDateTime.day);
+      (a.endDateTime.hour <= 6 && a.endDateTime.day != a.startDateTime.day);
 }

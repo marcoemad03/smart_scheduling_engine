@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/core/locale/locale_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
@@ -47,15 +48,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(Icons.cloud_off_outlined, size: 64,
-                          color: Theme.of(context).colorScheme.error),
+                      Icon(Icons.cloud_off_outlined,
+                          size: 64, color: Theme.of(context).colorScheme.error),
                       const SizedBox(height: 16),
                       Text(
                         l10n.appName,
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
@@ -96,7 +100,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         child: TextButton.icon(
                           icon: const Icon(Icons.translate, size: 18),
                           label: Text(
-                              Localizations.localeOf(context).languageCode == 'ar'
+                              Localizations.localeOf(context).languageCode ==
+                                      'ar'
                                   ? 'English'
                                   : 'العربية'),
                           onPressed: () {
@@ -104,7 +109,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 ref.read(localeControllerProvider).languageCode;
                             ref
                                 .read(localeControllerProvider.notifier)
-                                .setLocale(Locale(current == 'ar' ? 'en' : 'ar'));
+                                .setLocale(
+                                    Locale(current == 'ar' ? 'en' : 'ar'));
                           },
                         ),
                       ),
@@ -118,24 +124,30 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               errorBuilder: (_, __, ___) => Icon(
                                   Icons.local_hospital_outlined,
                                   size: 56,
-                                  color: Theme.of(context).colorScheme.primary)),
+                                  color:
+                                      Theme.of(context).colorScheme.primary)),
                         ),
                       ),
                       const SizedBox(height: 16),
                       Text(
                         l10n.appName,
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         l10n.loginToContinue,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32),
@@ -149,8 +161,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username],
                         validator: (value) {
-                          if (value == null || value.isEmpty) return l10n.emailRequired;
-                          if (!Validators.isValidEmail(value)) return l10n.invalidEmail;
+                          if (value == null || value.isEmpty)
+                            return l10n.emailRequired;
+                          if (!Validators.isValidEmail(value))
+                            return l10n.invalidEmail;
                           return null;
                         },
                       ),
@@ -162,9 +176,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             icon: Icon(
-                              _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                              _obscurePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
                             ),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword),
                           ),
                         ),
                         obscureText: _obscurePassword,
@@ -172,7 +189,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         autofillHints: const [AutofillHints.password],
                         onFieldSubmitted: (_) => _attemptSignIn(),
                         validator: (value) {
-                          if (value == null || value.isEmpty) return l10n.passwordRequired;
+                          if (value == null || value.isEmpty)
+                            return l10n.passwordRequired;
                           if (value.length < 6) return l10n.passwordTooShort;
                           return null;
                         },
@@ -192,7 +210,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                       .toString()
                                       .replaceFirst('AppException: ', '')
                                       .replaceFirst('Exception: ', '')),
-                              style: TextStyle(color: Theme.of(context).colorScheme.error),
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 8),
@@ -209,7 +228,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           if (user != null) {
                             WidgetsBinding.instance.addPostFrameCallback((_) {
                               // Navigate based on role
-                              if (user.role.toString().contains('admin')) {
+                              if (user.role != UserRole.employee) {
                                 context.go('/admin');
                               } else {
                                 context.go('/employee');
@@ -232,7 +251,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         l10n.loginHelp,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -248,9 +268,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _attemptSignIn() {
     if (_formKey.currentState?.validate() ?? false) {
       ref.read(authViewModelProvider.notifier).signIn(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
     }
   }
 }

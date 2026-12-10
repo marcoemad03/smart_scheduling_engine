@@ -56,7 +56,8 @@ List<EmployeeWeekReport> buildEmployeeReports({
       ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
     final worked = <DateTime>{
       for (final a in mine)
-        DateTime(a.scheduledDate.year, a.scheduledDate.month, a.scheduledDate.day)
+        DateTime(
+            a.scheduledDate.year, a.scheduledDate.month, a.scheduledDate.day)
     };
     reports.add(EmployeeWeekReport(
       employee: e,

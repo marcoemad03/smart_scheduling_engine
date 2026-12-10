@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -15,9 +16,8 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
     _sub = firestore
         .collection('employees')
         .snapshots()
-        .map((s) => s.docs
-            .map((d) => Employee.fromMap(d.id, d.data()))
-            .toList())
+        .map(
+            (s) => s.docs.map((d) => Employee.fromMap(d.id, d.data())).toList())
         .listen((list) {
       list.sort((a, b) => a.fullName.compareTo(b.fullName));
       state = AsyncValue.data(list);
@@ -31,6 +31,7 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
       'createdAt': Timestamp.fromDate(e.createdAt),
       'updatedAt': Timestamp.fromDate(DateTime.now()),
     }, SetOptions(merge: true));
+    logAudit(firestore, 'save', 'employee', e.fullName);
   }
 
   /// Hard-deletes the employee profile document. The Firebase Auth account
@@ -38,6 +39,7 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
   /// employee instead to revoke scheduling access.
   Future<void> delete(Employee e) async {
     await firestore.collection('employees').doc(e.id).delete();
+    logAudit(firestore, 'delete', 'employee', e.fullName);
     if (e.hasAccount) {
       // Remove the login profile so the account can no longer sign in to
       // this app (the Auth record itself remains but has no profile).
@@ -91,7 +93,8 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
 }
 
 final employeesViewModelProvider =
-    StateNotifierProvider<EmployeesViewModel, AsyncValue<List<Employee>>>((ref) {
+    StateNotifierProvider<EmployeesViewModel, AsyncValue<List<Employee>>>(
+        (ref) {
   return EmployeesViewModel(ref.watch(firebaseFirestoreProvider));
 });
 

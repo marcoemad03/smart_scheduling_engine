@@ -250,8 +250,7 @@ void main() {
       expect(docs.single['isNightShift'], true);
     });
 
-    testWidgets('two templates with the same name are refused',
-        (tester) async {
+    testWidgets('two templates with the same name are refused', (tester) async {
       final db = FakeFirebaseFirestore();
       await _seedTemplate(db, 't1', 'Morning');
       await _pump(tester, const ShiftTemplatePage(), db: db);
@@ -263,7 +262,8 @@ void main() {
     });
 
     testWidgets('dialog fits a phone', (tester) async {
-      await _pump(tester, const ShiftTemplatePage(), size: const Size(360, 700));
+      await _pump(tester, const ShiftTemplatePage(),
+          size: const Size(360, 700));
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -329,7 +329,8 @@ void main() {
         await _pump(tester, const EmployeeListPage(), size: size, db: db);
         expect(tester.takeException(), isNull);
         // Every card action is reachable on screen.
-        final menu = tester.getCenter(find.byType(PopupMenuButton<String>).first);
+        final menu =
+            tester.getCenter(find.byType(PopupMenuButton<String>).first);
         expect(menu.dx, lessThan(size.width));
       }
     });
@@ -402,8 +403,10 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       final doc = await db.collection('employees').doc('e1').get();
-      expect(doc.data()!.containsKey('preferredAreaIds') == false ||
-          (doc['preferredAreaIds'] as List).isEmpty, true);
+      expect(
+          doc.data()!.containsKey('preferredAreaIds') == false ||
+              (doc['preferredAreaIds'] as List).isEmpty,
+          true);
     });
 
     testWidgets('deleting an employee also removes their scheduled shifts',
@@ -424,9 +427,10 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
       expect((await db.collection('employees').get()).docs, hasLength(1));
-      final left =
-          (await db.collection('weeklySchedules').doc('w1').get())['assignments']
-              as List;
+      final left = (await db
+          .collection('weeklySchedules')
+          .doc('w1')
+          .get())['assignments'] as List;
       expect(left, hasLength(1));
       expect(left.single['employeeId'], 'e2');
     });
@@ -444,7 +448,9 @@ void main() {
 
   group('Staffing planner', () {
     Future<FakeFirebaseFirestore> seeded(WidgetTester tester,
-        {Size size = const Size(1280, 1000), Locale? locale, bool team = false}) async {
+        {Size size = const Size(1280, 1000),
+        Locale? locale,
+        bool team = false}) async {
       final db = FakeFirebaseFirestore();
       await _seedArea(db, 'a1', 'Emergency');
       await _seedArea(db, 'a2', 'Pharmacy', order: 2);
@@ -460,8 +466,8 @@ void main() {
       return db;
     }
 
-    Finder cell(String shift, String day, int n) => find.bySemanticsLabel(
-        'Emergency, $shift, $day: $n people');
+    Finder cell(String shift, String day, int n) =>
+        find.bySemanticsLabel('Emergency, $shift, $day: $n people');
 
     testWidgets('without areas or shifts it explains what to do first',
         (tester) async {
@@ -572,6 +578,108 @@ void main() {
           isTrue);
     });
 
+    testWidgets('patterns: copy one day to all others', (tester) async {
+      final db = FakeFirebaseFirestore();
+      await _seedArea(db, 'a1', 'Emergency');
+      await _seedTemplate(db, 't1', 'Morning');
+      await db.collection('staffingRequirements').doc('m').set({
+        'requirementId': 'm',
+        'areaId': 'a1',
+        'dayOfWeek': 1,
+        'shiftTemplateId': 't1',
+        'requiredCount': 4,
+      });
+      await _pump(tester, const StaffingRequirementsPage(),
+          db: db, size: const Size(1280, 1000));
+      await tester.tap(find.text('Patterns'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('All other days'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final docs = (await db.collection('staffingRequirements').get()).docs;
+      expect(docs, hasLength(1));
+      expect(docs.single['dayOfWeek'], 0);
+      expect(docs.single['requiredCount'], 4);
+    });
+
+    testWidgets('patterns: remove 1 from chosen days never goes below 0',
+        (tester) async {
+      final db = FakeFirebaseFirestore();
+      await _seedArea(db, 'a1', 'Emergency');
+      await _seedTemplate(db, 't1', 'Morning');
+      await db.collection('staffingRequirements').doc('m').set({
+        'requirementId': 'm',
+        'areaId': 'a1',
+        'dayOfWeek': 0,
+        'shiftTemplateId': 't1',
+        'requiredCount': 1,
+      });
+      await _pump(tester, const StaffingRequirementsPage(),
+          db: db, size: const Size(1280, 1000));
+      await tester.tap(find.text('Patterns'));
+      await tester.pumpAndSettle();
+      // Second chip group (adjust): pick Friday and Saturday.
+      await tester.tap(find.widgetWithText(FilterChip, 'Friday').last);
+      await tester.tap(find.widgetWithText(FilterChip, 'Saturday').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final docs = (await db.collection('staffingRequirements').get()).docs;
+      expect(docs.map((d) => d['dayOfWeek']).toSet(), {1, 2, 3, 4, 7});
+      expect(docs.every((d) => d['requiredCount'] == 1), isTrue);
+    });
+
+    testWidgets('a saved pattern can be applied to another area',
+        (tester) async {
+      final db = FakeFirebaseFirestore();
+      await _seedArea(db, 'a1', 'Emergency');
+      await _seedArea(db, 'a2', 'Pharmacy', order: 2);
+      await _seedTemplate(db, 't1', 'Morning');
+      await db.collection('staffingRequirements').doc('m').set({
+        'requirementId': 'm',
+        'areaId': 'a1',
+        'dayOfWeek': 5,
+        'shiftTemplateId': 't1',
+        'requiredCount': 3,
+      });
+      await _pump(tester, const StaffingRequirementsPage(),
+          db: db, size: const Size(1280, 1000));
+
+      // Save Emergency's week as "Eid".
+      await tester.tap(find.text('Saved patterns'));
+      await tester.pumpAndSettle();
+      expect(find.text('No saved patterns yet.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Eid');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save this week'));
+      await tester.pumpAndSettle();
+      final saved = (await db.collection('staffingPatterns').get()).docs;
+      expect(saved.single['name'], 'Eid');
+
+      // Apply it to Pharmacy and save.
+      await tester.tap(find.textContaining('Pharmacy'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved patterns'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Eid'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final pharmacy = (await db
+              .collection('staffingRequirements')
+              .where('areaId', isEqualTo: 'a2')
+              .get())
+          .docs;
+      expect(pharmacy.single['dayOfWeek'], 5);
+      expect(pharmacy.single['requiredCount'], 3);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('another area can be copied in as a draft', (tester) async {
       final db = FakeFirebaseFirestore();
       await _seedArea(db, 'a1', 'Emergency');
@@ -623,13 +731,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
-      await seeded(tester, size: const Size(360, 740), locale: const Locale('ar'));
+      await seeded(tester,
+          size: const Size(360, 740), locale: const Locale('ar'));
       expect(tester.takeException(), isNull);
     });
   });
 
   group('Guided setup', () {
-    Future<void> next(WidgetTester tester, [String label = 'Save and continue']) async {
+    Future<void> next(WidgetTester tester,
+        [String label = 'Save and continue']) async {
       final f = find.text(label);
       await tester.ensureVisible(f);
       await tester.tap(f);
@@ -644,7 +754,8 @@ void main() {
       await next(tester); // shifts
       final shifts = (await db.collection('shiftTemplates').get()).docs;
       expect(shifts, hasLength(3));
-      expect(shifts.any((d) => d['name'] == 'Night' && d['isNightShift'] == true),
+      expect(
+          shifts.any((d) => d['name'] == 'Night' && d['isNightShift'] == true),
           isTrue);
       await next(tester); // headcount
       final rules = (await db.collection('staffingRequirements').get()).docs;

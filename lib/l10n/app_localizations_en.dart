@@ -1404,7 +1404,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleAdminHint =>
-      'Admins can create, edit and publish schedules and manage employees.';
+      'Admin: everything. Supervisor: builds and publishes schedules, decides requests and attendance, but cannot change areas, shifts, staffing, employees or settings. Employee: sees their own schedule.';
 
   @override
   String get roleNeedsAccount => 'Link a login account to assign a role.';
@@ -2716,4 +2716,380 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plSaveFailed => 'Could not save all changes. Try again.';
+
+  @override
+  String get ptTitle => 'Patterns';
+
+  @override
+  String get ptCopyDay => 'Copy one day to other days';
+
+  @override
+  String get ptFrom => 'Copy from';
+
+  @override
+  String get ptTo => 'Paste into';
+
+  @override
+  String get ptAllOthers => 'All other days';
+
+  @override
+  String get ptAdjust => 'Raise or lower whole days';
+
+  @override
+  String get ptApply => 'Apply';
+
+  @override
+  String get ptRaise => 'Add 1';
+
+  @override
+  String get ptLower => 'Remove 1';
+
+  @override
+  String get ptApplyHint =>
+      'Applies to every shift of this area. Nothing is saved until you press Save changes.';
+
+  @override
+  String pfSummary(String first) {
+    return 'Before you generate: $first';
+  }
+
+  @override
+  String pfMore(int count) {
+    return '$count more checks on the dashboard.';
+  }
+
+  @override
+  String get srTitle => 'Shift responses';
+
+  @override
+  String get srHint =>
+      'How employees answered their published shifts. A declined shift needs a replacement.';
+
+  @override
+  String get srDeclined => 'Declined';
+
+  @override
+  String get srAll => 'All answers';
+
+  @override
+  String get srNoDeclined => 'Nobody has declined a shift';
+
+  @override
+  String get srNone => 'No answers yet';
+
+  @override
+  String get srDeclinedLabel => 'Declined';
+
+  @override
+  String get srConfirmedLabel => 'Confirmed';
+
+  @override
+  String get srOpenSchedule => 'Open schedule';
+
+  @override
+  String get navShiftResponses => 'Shift responses';
+
+  @override
+  String attnDeclined(int count) {
+    return '$count shifts were declined by employees.';
+  }
+
+  @override
+  String get myConfirm => 'Confirm';
+
+  @override
+  String get myDecline => 'Decline';
+
+  @override
+  String get myConfirmed => 'Confirmed';
+
+  @override
+  String get myDeclined => 'Declined';
+
+  @override
+  String get myAwaiting => 'Awaiting your answer';
+
+  @override
+  String get myChange => 'Change';
+
+  @override
+  String get myDeclineTitle => 'Decline this shift?';
+
+  @override
+  String get myDeclineBody =>
+      'Your manager will be told so a replacement can be found. You can add a reason.';
+
+  @override
+  String get myDeclineReason => 'Reason (optional)';
+
+  @override
+  String get myAnswerFailed => 'Could not send your answer. Try again.';
+
+  @override
+  String get myAnswerSent => 'Answer sent';
+
+  @override
+  String get auTitle => 'Change history';
+
+  @override
+  String get navAudit => 'Change history';
+
+  @override
+  String get auEmpty => 'No changes recorded yet';
+
+  @override
+  String get auSaved => 'Saved';
+
+  @override
+  String get auDeleted => 'Deleted';
+
+  @override
+  String get auPublished => 'Published';
+
+  @override
+  String get auUnpublished => 'Unpublished';
+
+  @override
+  String get auEmployee => 'Employee';
+
+  @override
+  String get auArea => 'Area';
+
+  @override
+  String get auShift => 'Shift';
+
+  @override
+  String get auStaffing => 'Staffing';
+
+  @override
+  String get auSchedule => 'Schedule';
+
+  @override
+  String get inTitle => 'Fairness and workload';
+
+  @override
+  String get navInsights => 'Fairness';
+
+  @override
+  String inWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last $count weeks',
+      one: 'This week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inWeekend => 'Weekend days';
+
+  @override
+  String get inEmpty => 'No shifts in this period yet';
+
+  @override
+  String get inName => 'Name';
+
+  @override
+  String get inHours => 'Hours';
+
+  @override
+  String get inShifts => 'Shifts';
+
+  @override
+  String get inNights => 'Nights';
+
+  @override
+  String get inWeekends => 'Weekends';
+
+  @override
+  String get inOvertime => 'Overtime';
+
+  @override
+  String inScore(String label, int score) {
+    return '$label fairness: $score%';
+  }
+
+  @override
+  String get inScoreHint => '100% means everyone carries the same share.';
+
+  @override
+  String get inCopy => 'Copy for Excel';
+
+  @override
+  String get inCopied => 'Copied. Paste it into Excel or Google Sheets.';
+
+  @override
+  String srShift(String when) {
+    return 'Shift: $when';
+  }
+
+  @override
+  String get inCopyShifts => 'Copy shift list';
+
+  @override
+  String get inDate => 'Date';
+
+  @override
+  String get inStart => 'Start';
+
+  @override
+  String get inEnd => 'End';
+
+  @override
+  String get inArea => 'Area';
+
+  @override
+  String get inCoverage => 'Coverage by week';
+
+  @override
+  String get inCoverageHint => 'Compared with the current staffing needs.';
+
+  @override
+  String inWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get spTitle => 'Saved patterns';
+
+  @override
+  String get spHint =>
+      'Save this area\'s week under a name (for example \"Ramadan\" or \"Eid\"), then apply it to any area in one tap. Applying only changes the grid; press Save to keep it.';
+
+  @override
+  String get spName => 'Pattern name';
+
+  @override
+  String get spSave => 'Save this week';
+
+  @override
+  String get spReplaces => 'A pattern with this name will be replaced.';
+
+  @override
+  String get spEmpty => 'No saved patterns yet.';
+
+  @override
+  String spSaved(String name) {
+    return 'Pattern \"$name\" saved';
+  }
+
+  @override
+  String spApplied(String name) {
+    return 'Pattern \"$name\" applied. Review, then press Save.';
+  }
+
+  @override
+  String spDelete(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String spSlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posts a week',
+      one: '1 post a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ntPublished => 'Your schedule is out';
+
+  @override
+  String get ntChanged => 'Your schedule changed';
+
+  @override
+  String ntWeekShifts(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shifts',
+      one: '1 shift',
+    );
+    return 'Week of $date: $_temp0';
+  }
+
+  @override
+  String ntWeekNone(String date) {
+    return 'Week of $date: you have no shifts';
+  }
+
+  @override
+  String get ntLeaveApproved => 'Your leave was approved';
+
+  @override
+  String get ntLeaveRejected => 'Your leave was not approved';
+
+  @override
+  String get ntSwapApproved => 'Your swap was approved';
+
+  @override
+  String get ntSwapRejected => 'Your swap was not approved';
+
+  @override
+  String get ntUnread => 'New';
+
+  @override
+  String get prMenu => 'Print or save as PDF';
+
+  @override
+  String get prNothing => 'This week has no shifts to print yet.';
+
+  @override
+  String prTitle(String week) {
+    return 'Schedule, week of $week';
+  }
+
+  @override
+  String prTitleDraft(String week) {
+    return 'Schedule (draft), week of $week';
+  }
+
+  @override
+  String get prOff => 'Off';
+
+  @override
+  String prPrinted(String when) {
+    return 'Printed $when';
+  }
+
+  @override
+  String get prFailed => 'Could not prepare the PDF. Try again.';
+
+  @override
+  String get roleSupervisor => 'Supervisor';
+
+  @override
+  String get bkTitle => 'Backup';
+
+  @override
+  String get bkHint =>
+      'Download all scheduling data (areas, shifts, staffing, employees, schedules, requests, attendance) as one file. Keep it somewhere safe. Logins are not included.';
+
+  @override
+  String get bkDownload => 'Download backup';
+
+  @override
+  String bkDone(String where) {
+    return 'Backup saved: $where';
+  }
+
+  @override
+  String get bkFailed => 'The backup could not be made. Try again.';
+
+  @override
+  String get auTabChanges => 'Changes';
+
+  @override
+  String get auTabErrors => 'App errors';
+
+  @override
+  String get auErrorsEmpty => 'No app errors reported';
+
+  @override
+  String get auErrorsHint =>
+      'Errors that happened on someone\'s screen. Send these to whoever maintains the app.';
 }

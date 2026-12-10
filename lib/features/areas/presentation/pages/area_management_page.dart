@@ -106,8 +106,8 @@ class _AreaList extends ConsumerWidget {
             ),
             Expanded(
               child: ReorderableListView.builder(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg,
-                    AppSpacing.md, AppSpacing.lg, 96),
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 96),
                 buildDefaultDragHandles: false,
                 itemCount: areas.length,
                 onReorder: (from, to) {
@@ -182,11 +182,14 @@ class _AreaTile extends ConsumerWidget {
             children: [
               if (!area.isActive)
                 StatusPill(label: l10n.inactive, tone: Tone.neutral),
-              Switch(
-                value: area.isActive,
-                onChanged: (v) => ref
-                    .read(areaActionsProvider)
-                    .updateArea(area.copyWith(isActive: v)),
+              Semantics(
+                label: '${l10n.active}: ${area.name}',
+                child: Switch(
+                  value: area.isActive,
+                  onChanged: (v) => ref
+                      .read(areaActionsProvider)
+                      .updateArea(area.copyWith(isActive: v)),
+                ),
               ),
               PopupMenuButton<String>(
                 tooltip: l10n.fxMoreActions,
@@ -408,8 +411,8 @@ class _AreaFormState extends ConsumerState<_AreaForm> {
                     selected: _icon == e.key,
                     selectedColor: c.primary,
                     tooltip: e.key,
-                    onSelected: (_) => setState(
-                        () => _icon = _icon == e.key ? null : e.key),
+                    onSelected: (_) =>
+                        setState(() => _icon = _icon == e.key ? null : e.key),
                   ),
               ],
             ),

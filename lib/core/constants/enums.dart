@@ -1,5 +1,5 @@
 // Enums
-enum UserRole { admin, employee }
+enum UserRole { admin, supervisor, employee }
 
 enum ScheduleStatus { draft, published, archived }
 
@@ -17,4 +17,3 @@ enum ConflictType {
   staffingNotSatisfied,
   consecutiveDaysExceeded,
 }
-

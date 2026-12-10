@@ -64,7 +64,8 @@ const List<LText> kAdminQuickStart = [
       'Set staffing needs: how many people each area and shift needs, per day.'),
   LText('أضف الموظفين (كل موظف يأخذ حساب دخول).',
       'Add employees (each one gets a login).'),
-  LText('افتح «الجدول» واضغط «البناء الذكي»، عاين الخطة ثم طبّقها، وعالج النواقص إن وُجدت.',
+  LText(
+      'افتح «الجدول» واضغط «البناء الذكي»، عاين الخطة ثم طبّقها، وعالج النواقص إن وُجدت.',
       'Open "Schedule", press "Smart build", preview the plan, apply it, then fix any gaps.'),
   LText('اضغط «نشر» ليظهر الجدول للموظفين.',
       'Press "Publish" so employees can see the schedule.'),
@@ -78,12 +79,14 @@ const List<GlossaryEntry> kGlossary = [
   ),
   GlossaryEntry(
     LText('قالب وردية', 'Shift template'),
-    LText('فترة عمل جاهزة بوقت بداية ومدة، مثل «صباحي 08:00–16:00». تُستخدم لتعريف الاحتياج.',
+    LText(
+        'فترة عمل جاهزة بوقت بداية ومدة، مثل «صباحي 08:00–16:00». تُستخدم لتعريف الاحتياج.',
         'A ready-made work block with a start time and length, e.g. "Morning 08:00–16:00". Used to define needs.'),
   ),
   GlossaryEntry(
     LText('الاحتياج', 'Staffing need'),
-    LText('عدد الموظفين المطلوب في منطقة ووردية ويوم معيّن. هو ما يقيس عليه النظام النقص والزيادة.',
+    LText(
+        'عدد الموظفين المطلوب في منطقة ووردية ويوم معيّن. هو ما يقيس عليه النظام النقص والزيادة.',
         'How many people an area needs in a shift on a given day. The system measures shortage and surplus against it.'),
   ),
   GlossaryEntry(
@@ -93,12 +96,14 @@ const List<GlossaryEntry> kGlossary = [
   ),
   GlossaryEntry(
     LText('مسودة / منشور', 'Draft / Published'),
-    LText('المسودة يراها المدير فقط ويمكن تعديلها بحرية. المنشور يظهر للموظفين.',
+    LText(
+        'المسودة يراها المدير فقط ويمكن تعديلها بحرية. المنشور يظهر للموظفين.',
         'A draft is visible only to managers and freely editable. Published is what employees see.'),
   ),
   GlossaryEntry(
     LText('تنبيه (تعارض)', 'Alert (conflict)'),
-    LText('مشكلة في الجدول: موظف في مكانين معاً، راحة أقل من الحد، إجازة، تجاوز ساعات… الأحمر خطأ والبرتقالي تحذير.',
+    LText(
+        'مشكلة في الجدول: موظف في مكانين معاً، راحة أقل من الحد، إجازة، تجاوز ساعات… الأحمر خطأ والبرتقالي تحذير.',
         'A problem in the schedule: someone in two places, too little rest, leave, too many hours… Red is an error, orange a warning.'),
   ),
   GlossaryEntry(
@@ -108,7 +113,8 @@ const List<GlossaryEntry> kGlossary = [
   ),
   GlossaryEntry(
     LText('وردية ليلية', 'Overnight shift'),
-    LText('وردية تعبر منتصف الليل (مثل 22:00 → 06:00). تُحسب على اليوم الذي بدأت فيه.',
+    LText(
+        'وردية تعبر منتصف الليل (مثل 22:00 → 06:00). تُحسب على اليوم الذي بدأت فيه.',
         'A shift that crosses midnight (e.g. 22:00 → 06:00). It counts on the day it started.'),
   ),
 ];
@@ -125,7 +131,8 @@ const List<HelpTopic> kHelpTopics = [
         'صورة سريعة عن اليوم والأسبوع: من يعمل، هل النقص مغطّى، وما الذي ينتظر قرارك.',
         'A quick picture of today and this week: who is working, whether needs are covered, and what awaits your decision.'),
     steps: [
-      LText('ابدأ من قائمة «ابدأ من هنا» إن كانت ظاهرة؛ تختفي بعد إكمال الإعداد.',
+      LText(
+          'ابدأ من قائمة «ابدأ من هنا» إن كانت ظاهرة؛ تختفي بعد إكمال الإعداد.',
           'Start with the "Get started" checklist if it shows; it disappears once setup is done.'),
       LText('اقرأ بطاقات اليوم: المجدولون مقابل المطلوبين ونسبة التغطية.',
           'Read today\'s cards: scheduled vs required and the coverage %.'),
@@ -133,7 +140,8 @@ const List<HelpTopic> kHelpTopics = [
           'Tap any shortcut to jump straight to the work.'),
     ],
     tips: [
-      LText('الصف الأحمر في جدول عبء العمل يعني موظفاً تجاوز المتوسط بشكل واضح.',
+      LText(
+          'الصف الأحمر في جدول عبء العمل يعني موظفاً تجاوز المتوسط بشكل واضح.',
           'A red row in the workload table means someone is well above the team average.'),
     ],
   ),
@@ -147,26 +155,33 @@ const List<HelpTopic> kHelpTopics = [
         'المكان الذي تبني فيه جدول الأسبوع: تولّده تلقائياً ثم تراجعه وتنشره.',
         'Where you build the week: smart-build it, fix the gaps, then review and publish.'),
     steps: [
-      LText('اختر الأسبوع بالأسهم في الأعلى.', 'Pick the week with the arrows at the top.'),
-      LText('اضغط «البناء الذكي»: اختر «املأ النواقص» أو «أعد البناء»، وحدّد من يدخل الجدول، ثم عاين الخطة وطبّقها.',
+      LText('اختر الأسبوع بالأسهم في الأعلى.',
+          'Pick the week with the arrows at the top.'),
+      LText(
+          'اضغط «البناء الذكي»: اختر «املأ النواقص» أو «أعد البناء»، وحدّد من يدخل الجدول، ثم عاين الخطة وطبّقها.',
           'Press "Smart build": choose "fill the gaps" or "rebuild", pick who is included, preview the plan and apply it.'),
-      LText('إن بقيت نواقص اضغط «عالج النواقص»: لكل نقص أفضل المتاحين، وضغطة على الاسم تُسند الوردية.',
+      LText(
+          'إن بقيت نواقص اضغط «عالج النواقص»: لكل نقص أفضل المتاحين، وضغطة على الاسم تُسند الوردية.',
           'If gaps remain press "Fix gaps": each gap lists the best available people, and one tap assigns.'),
       LText('اختر يوماً من الشريط؛ ستجد كل منطقة وموظفيها وحالة تغطيتها.',
           'Pick a day from the strip; each area is shown with its staff and coverage.'),
-      LText('اضغط «إضافة موظف» في أي منطقة، أو اضغط على اسم لتعديله أو نقله أو حذفه.',
+      LText(
+          'اضغط «إضافة موظف» في أي منطقة، أو اضغط على اسم لتعديله أو نقله أو حذفه.',
           'Press "Add person" in an area, or tap a name to edit, move or delete.'),
-      LText('أو افتح تبويب «سحب وإفلات»: اسحب موظفاً من الشريط السفلي وأفلته على وردية. على الموبايل اضغط مطولاً أولاً.',
+      LText(
+          'أو افتح تبويب «سحب وإفلات»: اسحب موظفاً من الشريط السفلي وأفلته على وردية. على الموبايل اضغط مطولاً أولاً.',
           'Or open the "Drag & drop" tab: drag a person from the bottom strip onto a shift. On a phone, press and hold first.'),
       LText('راجع التنبيهات (حمراء/برتقالية) ثم اضغط «حفظ» ثم «نشر».',
           'Review the alerts (red/orange), then "Save" and "Publish".'),
     ],
     tips: [
-      LText('الخطة تُعاين أولاً ولا تُطبّق إلا بموافقتك، وبعد التطبيق يمكنك «تراجع».',
+      LText(
+          'الخطة تُعاين أولاً ولا تُطبّق إلا بموافقتك، وبعد التطبيق يمكنك «تراجع».',
           'The plan is only a preview until you apply it, and you can Undo afterwards.'),
       LText('تبويب «الأسبوع» يعرض كل الموظفين مقابل الأيام في نظرة واحدة.',
           'The "Week" tab shows all staff against all days at a glance.'),
-      LText('بعد النشر يسألك التطبيق إن كنت تريد إرسال كل موظف ورديّاته على واتساب؛ وتجد «جداول الموظفين» في «المزيد» لتقرير باسم كل موظف.',
+      LText(
+          'بعد النشر يسألك التطبيق إن كنت تريد إرسال كل موظف ورديّاته على واتساب؛ وتجد «جداول الموظفين» في «المزيد» لتقرير باسم كل موظف.',
           'After publishing, the app offers to send each person their shifts on WhatsApp; "Staff schedules" in "More" gives a report per person.'),
       LText('النشر لا يمنع التعديل: اضغط «إلغاء النشر» لتعود مسودة.',
           'Publishing is not final: use "Unpublish" to go back to a draft.'),
@@ -184,7 +199,8 @@ const List<HelpTopic> kHelpTopics = [
         'طريقة بديلة لبناء الجدول: تبدأ من كل وردية مطلوبة وتختار لها الموظفين المناسبين.',
         'An alternative way to build: start from each required shift and pick suitable people.'),
     steps: [
-      LText('اختر الخانة (منطقة + وردية + يوم).', 'Pick a slot (area + shift + day).'),
+      LText('اختر الخانة (منطقة + وردية + يوم).',
+          'Pick a slot (area + shift + day).'),
       LText('اختر من قائمة «المناسبين»؛ غير المناسبين يظهر سبب استبعادهم.',
           'Choose from the "suitable" list; unsuitable people show why.'),
     ],
@@ -201,8 +217,10 @@ const List<HelpTopic> kHelpTopics = [
     steps: [
       LText('اكتب أمراً مثل: «assign Sara to Emergency Monday morning».',
           'Type a command like: "assign Sara to Emergency Monday morning".'),
-      LText('اضغط «معاينة» لترى ما سيتغير.', 'Press "Preview" to see what will change.'),
-      LText('اضغط «تطبيق» أو تجاهل الاقتراح.', 'Press "Apply" or ignore the proposal.'),
+      LText('اضغط «معاينة» لترى ما سيتغير.',
+          'Press "Preview" to see what will change.'),
+      LText('اضغط «تطبيق» أو تجاهل الاقتراح.',
+          'Press "Apply" or ignore the proposal.'),
     ],
     tips: [
       LText('المساعد يفهم الأوامر الإنجليزية فقط حالياً.',
@@ -253,7 +271,8 @@ const List<HelpTopic> kHelpTopics = [
     audience: HelpAudience.admin,
     icon: Icons.event_available_outlined,
     title: LText('طلبات الإجازة', 'Leave requests'),
-    purpose: LText('اقبل أو ارفض طلبات الإجازة. الإجازة المقبولة يتجنبها المولّد.',
+    purpose: LText(
+        'اقبل أو ارفض طلبات الإجازة. الإجازة المقبولة يتجنبها المولّد.',
         'Approve or reject leave requests. Approved leave is avoided by the generator.'),
     steps: [
       LText('افتح الطلب المعلّق.', 'Open a pending request.'),
@@ -261,7 +280,8 @@ const List<HelpTopic> kHelpTopics = [
           'Press "Approve" or "Reject"; the employee is notified automatically.'),
     ],
     tips: [
-      LText('بعد قبول إجازة تحقق من الجدول إن كان الموظف مجدولاً في تلك الأيام.',
+      LText(
+          'بعد قبول إجازة تحقق من الجدول إن كان الموظف مجدولاً في تلك الأيام.',
           'After approving leave, check whether the person is already scheduled on those days.'),
     ],
   ),
@@ -274,7 +294,8 @@ const List<HelpTopic> kHelpTopics = [
     purpose: LText('موظف يطلب تبديل ورديته مع زميل. أنت تقرر.',
         'An employee asks to swap a shift with a colleague. You decide.'),
     steps: [
-      LText('راجع الطلب والوردية المعنية.', 'Review the request and the shift.'),
+      LText(
+          'راجع الطلب والوردية المعنية.', 'Review the request and the shift.'),
       LText('اضغط «قبول» أو «رفض».', 'Press "Approve" or "Reject".'),
     ],
     tips: [
@@ -291,7 +312,8 @@ const List<HelpTopic> kHelpTopics = [
     purpose: LText('أماكن العمل في الاستقبال. أول خطوة في الإعداد.',
         'The workplaces in reception. The first setup step.'),
     steps: [
-      LText('اضغط «إضافة» واكتب اسم المنطقة.', 'Press "Add" and type the area name.'),
+      LText('اضغط «إضافة» واكتب اسم المنطقة.',
+          'Press "Add" and type the area name.'),
       LText('عطّل المنطقة التي لم تعد تعمل بدل حذفها لتبقى سجلاتها.',
           'Deactivate an area instead of deleting it so its history remains.'),
     ],
@@ -306,7 +328,8 @@ const List<HelpTopic> kHelpTopics = [
         'The ready-made work blocks that needs and schedules are built from.'),
     steps: [
       LText('اضغط «إضافة قالب».', 'Press "Add template".'),
-      LText('اكتب الاسم ووقت البداية والمدة. الوردية العابرة لمنتصف الليل تُعلَّم ليلية.',
+      LText(
+          'اكتب الاسم ووقت البداية والمدة. الوردية العابرة لمنتصف الليل تُعلَّم ليلية.',
           'Enter name, start time and length. A shift crossing midnight is marked overnight.'),
     ],
   ),
@@ -316,7 +339,8 @@ const List<HelpTopic> kHelpTopics = [
     audience: HelpAudience.admin,
     icon: Icons.badge_outlined,
     title: LText('الاحتياج من الموظفين', 'Staffing needs'),
-    purpose: LText('كم موظفاً تحتاج كل منطقة في كل وردية وكل يوم. أساس التوليد التلقائي وحساب النقص.',
+    purpose: LText(
+        'كم موظفاً تحتاج كل منطقة في كل وردية وكل يوم. أساس التوليد التلقائي وحساب النقص.',
         'How many people each area needs per shift and day. The basis for auto-generation and shortage checks.'),
     steps: [
       LText('اختر المنطقة.', 'Pick the area.'),
@@ -343,7 +367,8 @@ const List<HelpTopic> kHelpTopics = [
           'Set the maximum consecutive working days and the overtime allowance.'),
     ],
     tips: [
-      LText('بعض الخيارات (ساعات العمل، الورديات الطويلة والمقسّمة) تُحفظ لكنها غير مُطبّقة على المولّد بعد.',
+      LText(
+          'بعض الخيارات (ساعات العمل، الورديات الطويلة والمقسّمة) تُحفظ لكنها غير مُطبّقة على المولّد بعد.',
           'Some options (working hours, long and split shifts) are saved but not yet enforced by the generator.'),
     ],
   ),
@@ -377,7 +402,8 @@ const List<HelpTopic> kHelpTopics = [
     purpose: LText('ورديات الأسبوع كما نشرها المدير.',
         'Your shifts for the week, as published by your manager.'),
     steps: [
-      LText('تنقّل بين الأسابيع بالأسهم.', 'Move between weeks with the arrows.'),
+      LText(
+          'تنقّل بين الأسابيع بالأسهم.', 'Move between weeks with the arrows.'),
       LText('لتبديل وردية مع زميل افتح «تبديل الورديات».',
           'To swap a shift with a colleague, open "Shift swaps".'),
     ],
@@ -392,11 +418,14 @@ const List<HelpTopic> kHelpTopics = [
     audience: HelpAudience.employee,
     icon: Icons.event_busy_outlined,
     title: LText('توفّري', 'My availability'),
-    purpose: LText('أخبر النظام بالأوقات التي لا تستطيع العمل فيها حتى لا تُجدول فيها.',
+    purpose: LText(
+        'أخبر النظام بالأوقات التي لا تستطيع العمل فيها حتى لا تُجدول فيها.',
         'Tell the system when you cannot work so you are not scheduled then.'),
     steps: [
-      LText('اضغط «إضافة» واختر اليوم والوقت.', 'Press "Add" and pick the day and time.'),
-      LText('فعّل «متكرر» إن كان يتكرر كل أسبوع.', 'Turn on "Recurring" if it repeats weekly.'),
+      LText('اضغط «إضافة» واختر اليوم والوقت.',
+          'Press "Add" and pick the day and time.'),
+      LText('فعّل «متكرر» إن كان يتكرر كل أسبوع.',
+          'Turn on "Recurring" if it repeats weekly.'),
     ],
   ),
   HelpTopic(
@@ -405,7 +434,8 @@ const List<HelpTopic> kHelpTopics = [
     audience: HelpAudience.employee,
     icon: Icons.beach_access_outlined,
     title: LText('إجازاتي', 'My leave'),
-    purpose: LText('اطلب إجازة وتابع حالتها.', 'Request leave and follow its status.'),
+    purpose: LText(
+        'اطلب إجازة وتابع حالتها.', 'Request leave and follow its status.'),
     steps: [
       LText('اضغط «طلب إجازة» واختر النوع والتواريخ.',
           'Press "Request leave" and choose the type and dates.'),
@@ -432,7 +462,8 @@ const List<HelpTopic> kHelpTopics = [
     audience: HelpAudience.employee,
     icon: Icons.fact_check_outlined,
     title: LText('سجل حضوري', 'My attendance'),
-    purpose: LText('ورديات الأسبوع مع أزرار تسجيل الحضور والانصراف وسجلك السابق.',
+    purpose: LText(
+        'ورديات الأسبوع مع أزرار تسجيل الحضور والانصراف وسجلك السابق.',
         'Your shifts with the check-in / check-out buttons, plus your history.'),
     steps: [
       LText('عند بدء ورديتك اضغط «تسجيل حضور» على بطاقتها.',
@@ -455,7 +486,8 @@ const List<HelpTopic> kHelpTopics = [
     audience: HelpAudience.employee,
     icon: Icons.person_outline,
     title: LText('ملفي', 'My profile'),
-    purpose: LText('بياناتك وإعداداتك الشخصية.', 'Your details and personal settings.'),
+    purpose: LText(
+        'بياناتك وإعداداتك الشخصية.', 'Your details and personal settings.'),
   ),
 ];
 
@@ -465,7 +497,8 @@ HelpTopic? helpTopicForPath(String path) {
   HelpTopic? best;
   for (final t in kHelpTopics) {
     final isRoot = t.route == '/admin' || t.route == '/employee';
-    final matches = path == t.route || (!isRoot && path.startsWith('${t.route}/'));
+    final matches =
+        path == t.route || (!isRoot && path.startsWith('${t.route}/'));
     if (matches && (best == null || t.route.length > best.route.length)) {
       best = t;
     }

@@ -22,8 +22,8 @@ class ConflictPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final vm = ref.read(schedulerViewModelProvider.notifier);
-    final overridden = ref.watch(schedulerViewModelProvider
-        .select((s) => s.overriddenAssignmentIds));
+    final overridden = ref.watch(
+        schedulerViewModelProvider.select((s) => s.overriddenAssignmentIds));
 
     if (conflicts.isEmpty) {
       final l10n = AppLocalizations.of(context)!;
@@ -44,8 +44,8 @@ class ConflictPanel extends ConsumerWidget {
         ),
         title: Text(l10n.conflictsDetected),
         children: conflicts.map((c) {
-          final isOverridden = c.assignmentId1 != null &&
-              overridden.contains(c.assignmentId1);
+          final isOverridden =
+              c.assignmentId1 != null && overridden.contains(c.assignmentId1);
           return ListTile(
             leading: Icon(
               c.severity == ConflictSeverity.error
@@ -80,8 +80,8 @@ class ConflictPanel extends ConsumerWidget {
   String _contextLabel(AppLocalizations l10n, ScheduleConflict c) {
     final parts = <String>[];
     if (c.employeeId != null) {
-      parts.add(
-          l10n.employeeColon(employeeNames[c.employeeId] ?? c.employeeId ?? ''));
+      parts.add(l10n
+          .employeeColon(employeeNames[c.employeeId] ?? c.employeeId ?? ''));
     }
     if (c.areaId != null) {
       parts.add(l10n.areaColon(areaNames[c.areaId] ?? c.areaId ?? ''));

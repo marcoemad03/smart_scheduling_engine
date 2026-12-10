@@ -1,5 +1,6 @@
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
+import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/readiness_card.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -9,6 +10,7 @@ import 'package:reception_workforce_scheduler/core/utils/directional_icons.dart'
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/dialogs/generation_report_dialog.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/print_schedule.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/viewmodels/scheduler_view_model.dart';
 import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
@@ -32,9 +34,8 @@ class _Slot {
     required this.day,
   });
 
-  DateTime get start =>
-      DateTime(day.year, day.month, day.day, template.startMinute ~/ 60,
-          template.startMinute % 60);
+  DateTime get start => DateTime(day.year, day.month, day.day,
+      template.startMinute ~/ 60, template.startMinute % 60);
   DateTime get end => start.add(Duration(minutes: template.durationMinutes));
 
   bool matches(ScheduleAssignment a) {
@@ -93,20 +94,17 @@ class ScheduleBuilderPage extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           PopupMenuButton<String>(
-            onSelected: (action) =>
-                _onMenu(context, ref, action, state, slots),
+            onSelected: (action) => _onMenu(context, ref, action, state, slots),
             itemBuilder: (ctx) => [
-              PopupMenuItem(
-                  value: 'autofill', child: Text(l10n.autoFill)),
-              PopupMenuItem(
-                  value: 'copyprev', child: Text(l10n.copyPrevWeek)),
-              PopupMenuItem(
-                  value: 'savetpl', child: Text(l10n.saveTemplate)),
-              PopupMenuItem(
-                  value: 'applytpl', child: Text(l10n.applyTemplate)),
+              PopupMenuItem(value: 'autofill', child: Text(l10n.autoFill)),
+              PopupMenuItem(value: 'copyprev', child: Text(l10n.copyPrevWeek)),
+              PopupMenuItem(value: 'savetpl', child: Text(l10n.saveTemplate)),
+              PopupMenuItem(value: 'applytpl', child: Text(l10n.applyTemplate)),
               PopupMenuItem(value: 'save', child: Text(l10n.saveDraft)),
               PopupMenuItem(value: 'publish', child: Text(l10n.publish)),
               PopupMenuItem(value: 'unpublish', child: Text(l10n.unpublish)),
+              const PopupMenuDivider(),
+              PopupMenuItem(value: 'print', child: Text(l10n.prMenu)),
             ],
           ),
           const SizedBox(width: 8),
@@ -118,7 +116,12 @@ class ScheduleBuilderPage extends ConsumerWidget {
               ? Center(child: Text(l10n.errorPrefix(state.error!)))
               : state.schedule == null
                   ? const SizedBox.shrink()
-                  : _buildBody(context, ref, state, slots, weeklyHours),
+                  : Column(children: [
+                      PreflightBanner(state: state),
+                      Expanded(
+                          child: _buildBody(
+                              context, ref, state, slots, weeklyHours)),
+                    ]),
       persistentFooterButtons: [
         Row(mainAxisSize: MainAxisSize.min, children: [
           FilledButton.icon(
@@ -136,10 +139,9 @@ class ScheduleBuilderPage extends ConsumerWidget {
           const SizedBox(width: 8),
           FilledButton.tonalIcon(
             icon: const Icon(Icons.publish),
-            label: Text(
-                state.schedule?.status == ScheduleStatus.published
-                    ? l10n.unpublish
-                    : l10n.publish),
+            label: Text(state.schedule?.status == ScheduleStatus.published
+                ? l10n.unpublish
+                : l10n.publish),
             onPressed: () {
               final notifier = ref.read(schedulerViewModelProvider.notifier);
               if (state.schedule?.status == ScheduleStatus.published) {
@@ -159,9 +161,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
   /// Builds the Area × Shift slots for the visible week from the staffing
   /// requirements (the single source for what must be covered).
   List<_Slot> _buildSlots(SchedulerState state) {
-    final templates = {
-      for (final t in state.shiftTemplates) t.templateId: t
-    };
+    final templates = {for (final t in state.shiftTemplates) t.templateId: t};
     final resolved =
         resolveRequirements(state.staffingRequirements, state.shiftTemplates);
     final weekStart = DateTimeUtils.getStartOfWeek(state.weekStart);
@@ -208,8 +208,8 @@ class ScheduleBuilderPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final settings = state.settings ?? _defaultSettings();
     final pool = state.employees.toList()
-      ..sort((a, b) => (weeklyHours[b.id] ?? 0)
-          .compareTo(weeklyHours[a.id] ?? 0));
+      ..sort(
+          (a, b) => (weeklyHours[b.id] ?? 0).compareTo(weeklyHours[a.id] ?? 0));
 
     return Container(
       width: compact ? double.infinity : 280,
@@ -248,8 +248,8 @@ class ScheduleBuilderPage extends ConsumerWidget {
     );
   }
 
-  Widget _poolCard(BuildContext context, Employee e, double hours,
-      double limit, bool overloaded, bool nearLimit, bool dragging) {
+  Widget _poolCard(BuildContext context, Employee e, double hours, double limit,
+      bool overloaded, bool nearLimit, bool dragging) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       color: dragging ? Theme.of(context).colorScheme.primaryContainer : null,
@@ -257,24 +257,23 @@ class ScheduleBuilderPage extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Row(children: [
           Expanded(
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(e.fullName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
-                  Text(
-                      '${hours.toStringAsFixed(1)}h / ${limit.toStringAsFixed(0)}h',
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: overloaded
-                              ? Colors.red
-                              : nearLimit
-                                  ? Colors.orange
-                                  : Colors.grey)),
-                ]),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(e.fullName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
+              Text(
+                  '${hours.toStringAsFixed(1)}h / ${limit.toStringAsFixed(0)}h',
+                  style: TextStyle(
+                      fontSize: 11,
+                      color: overloaded
+                          ? Colors.red
+                          : nearLimit
+                              ? Colors.orange
+                              : Colors.grey)),
+            ]),
           ),
           if (overloaded)
             const Icon(Icons.warning_amber_rounded,
@@ -300,22 +299,28 @@ class ScheduleBuilderPage extends ConsumerWidget {
         children: [
           _employeePool(context, ref, state, weeklyHours),
           const VerticalDivider(width: 1),
-          Expanded(child: _shiftGroupedGrid(context, ref, state, slots, weeklyHours)),
+          Expanded(
+              child:
+                  _shiftGroupedGrid(context, ref, state, slots, weeklyHours)),
         ],
       );
     }
     return Column(children: [
       _employeePool(context, ref, state, weeklyHours, compact: true),
       const Divider(height: 1),
-      Expanded(child: _shiftGroupedGrid(context, ref, state, slots, weeklyHours)),
+      Expanded(
+          child: _shiftGroupedGrid(context, ref, state, slots, weeklyHours)),
     ]);
   }
 
   // ------------------------------------------------------- shift grouped grid
 
   Widget _shiftGroupedGrid(
-      BuildContext context, WidgetRef ref, SchedulerState state,
-      List<_Slot> slots, Map<String, double> weeklyHours) {
+      BuildContext context,
+      WidgetRef ref,
+      SchedulerState state,
+      List<_Slot> slots,
+      Map<String, double> weeklyHours) {
     final l10n = AppLocalizations.of(context)!;
     final weekStart = DateTimeUtils.getStartOfWeek(state.weekStart);
     final areaNames = {for (final a in state.areas) a.areaId: a.name};
@@ -323,7 +328,9 @@ class ScheduleBuilderPage extends ConsumerWidget {
     // Group slots by shift group.
     final shiftGroups = <String, List<_Slot>>{};
     for (final s in slots) {
-      final group = ref.read(schedulerViewModelProvider.notifier).getShiftGroupLabel(s.template);
+      final group = ref
+          .read(schedulerViewModelProvider.notifier)
+          .getShiftGroupLabel(s.template);
       shiftGroups.putIfAbsent(group, () => []).add(s);
     }
 
@@ -340,55 +347,59 @@ class ScheduleBuilderPage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            // Day header row.
-            Row(children: [
-              const SizedBox(width: 190),
-              for (var d = 0; d < 7; d++)
-                SizedBox(
-                  width: 230,
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Column(children: [
-                      Text(DateFormat('EEE').format(weekStart.add(Duration(days: d))),
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                      Row(mainAxisSize: MainAxisSize.min, children: [
+              // Day header row.
+              Row(children: [
+                const SizedBox(width: 190),
+                for (var d = 0; d < 7; d++)
+                  SizedBox(
+                    width: 230,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Column(children: [
                         Text(
-                            DateFormat('MMM d').format(
-                                weekStart.add(Duration(days: d))),
-                            style: const TextStyle(fontSize: 11)),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.copy, size: 14),
-                          tooltip: l10n.copyDay,
-                          onPressed: () => ref
-                              .read(schedulerViewModelProvider.notifier)
-                              .copyDay(
-                                weekStart.add(Duration(days: d)),
-                                weekStart
-                                    .add(Duration(days: (d + 1) % 7)),
-                              ),
-                        ),
+                            DateFormat('EEE')
+                                .format(weekStart.add(Duration(days: d))),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                        Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(
+                              DateFormat('MMM d')
+                                  .format(weekStart.add(Duration(days: d))),
+                              style: const TextStyle(fontSize: 11)),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.copy, size: 14),
+                            tooltip: l10n.copyDay,
+                            onPressed: () => ref
+                                .read(schedulerViewModelProvider.notifier)
+                                .copyDay(
+                                  weekStart.add(Duration(days: d)),
+                                  weekStart.add(Duration(days: (d + 1) % 7)),
+                                ),
+                          ),
+                        ]),
                       ]),
-                    ]),
+                    ),
                   ),
-                ),
-            ]),
-            // One section per shift group.
-            for (final group in orderedGroups) ...[
-              _shiftGroupHeader(context, group, l10n),
-              for (final slot in shiftGroups[group]!)
-                _areaDayRow(context, ref, state, slot, weeklyHours, areaNames, l10n),
-              const SizedBox(height: 12),
+              ]),
+              // One section per shift group.
+              for (final group in orderedGroups) ...[
+                _shiftGroupHeader(context, group, l10n),
+                for (final slot in shiftGroups[group]!)
+                  _areaDayRow(
+                      context, ref, state, slot, weeklyHours, areaNames, l10n),
+                const SizedBox(height: 12),
+              ],
+              const SizedBox(height: 24),
             ],
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
-    ),
     );
   }
 
-  Widget _shiftGroupHeader(BuildContext context, String group, AppLocalizations l10n) {
+  Widget _shiftGroupHeader(
+      BuildContext context, String group, AppLocalizations l10n) {
     Color headerColor;
     switch (group) {
       case 'Morning':
@@ -413,9 +424,11 @@ class ScheduleBuilderPage extends ConsumerWidget {
         border: Border.all(color: headerColor.withOpacity(0.4)),
       ),
       child: Text(
-        group == 'Morning' ? l10n.morningShift :
-        group == 'Evening' ? l10n.eveningShift :
-        l10n.nightShift,
+        group == 'Morning'
+            ? l10n.morningShift
+            : group == 'Evening'
+                ? l10n.eveningShift
+                : l10n.nightShift,
         style: TextStyle(
           fontWeight: FontWeight.bold,
           color: headerColor,
@@ -428,9 +441,13 @@ class ScheduleBuilderPage extends ConsumerWidget {
   // ---------------------------------------------------------- area day row
 
   Widget _areaDayRow(
-      BuildContext context, WidgetRef ref, SchedulerState state,
-      _Slot slot, Map<String, double> weeklyHours,
-      Map<String, String> areaNames, AppLocalizations l10n) {
+      BuildContext context,
+      WidgetRef ref,
+      SchedulerState state,
+      _Slot slot,
+      Map<String, double> weeklyHours,
+      Map<String, String> areaNames,
+      AppLocalizations l10n) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -438,24 +455,20 @@ class ScheduleBuilderPage extends ConsumerWidget {
           width: 190,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                      areaNames[slot.areaId] ?? slot.areaId,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12)),
-                  Text(
-                      '${slot.template.name} '
-                      '${_windowLabel(slot.template)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 10, color: Colors.grey)),
-                ]),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(areaNames[slot.areaId] ?? slot.areaId,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 12)),
+              Text(
+                  '${slot.template.name} '
+                  '${_windowLabel(slot.template)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10, color: Colors.grey)),
+            ]),
           ),
         ),
         for (var d = 0; d < 7; d++)
@@ -466,7 +479,8 @@ class ScheduleBuilderPage extends ConsumerWidget {
             slot,
             weeklyHours,
             l10n,
-            day: DateTimeUtils.getStartOfWeek(state.weekStart).add(Duration(days: d)),
+            day: DateTimeUtils.getStartOfWeek(state.weekStart)
+                .add(Duration(days: d)),
           ),
       ],
     );
@@ -475,21 +489,27 @@ class ScheduleBuilderPage extends ConsumerWidget {
   // ----------------------------------------------------------- area day cell
 
   Widget _areaDayCell(
-      BuildContext context, WidgetRef ref, SchedulerState state,
-      _Slot slot, Map<String, double> weeklyHours, AppLocalizations l10n, {
-      required DateTime day,
+    BuildContext context,
+    WidgetRef ref,
+    SchedulerState state,
+    _Slot slot,
+    Map<String, double> weeklyHours,
+    AppLocalizations l10n, {
+    required DateTime day,
   }) {
-    final daySlot = slot.assignments.where((a) =>
-        a.areaId == slot.areaId &&
-        a.scheduledDate.year == day.year &&
-        a.scheduledDate.month == day.month &&
-        a.scheduledDate.day == day.day &&
-        (a.shiftTemplateId == slot.templateId || _matchesTemplateWindow(a, slot))
-    ).toList();
+    final daySlot = slot.assignments
+        .where((a) =>
+            a.areaId == slot.areaId &&
+            a.scheduledDate.year == day.year &&
+            a.scheduledDate.month == day.month &&
+            a.scheduledDate.day == day.day &&
+            (a.shiftTemplateId == slot.templateId ||
+                _matchesTemplateWindow(a, slot)))
+        .toList();
 
     final assigned = daySlot.length;
-    final hasConflict = daySlot.any((a) =>
-        (state.conflictsByAssignment[a.id] ?? const []).isNotEmpty);
+    final hasConflict = daySlot
+        .any((a) => (state.conflictsByAssignment[a.id] ?? const []).isNotEmpty);
     final color = hasConflict
         ? Colors.deepOrange
         : assigned < slot.required
@@ -499,7 +519,8 @@ class ScheduleBuilderPage extends ConsumerWidget {
                 : Colors.green;
 
     return GestureDetector(
-      onTap: () => _showEmployeePicker(context, ref, state, slot, day, weeklyHours, l10n),
+      onTap: () => _showEmployeePicker(
+          context, ref, state, slot, day, weeklyHours, l10n),
       child: Container(
         width: 230,
         height: 74,
@@ -519,15 +540,13 @@ class ScheduleBuilderPage extends ConsumerWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  l10n.requiredAssignedLabel(
-                      '${slot.required}', '$assigned'),
+                  l10n.requiredAssignedLabel('${slot.required}', '$assigned'),
                   style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: color),
+                      fontSize: 10, fontWeight: FontWeight.bold, color: color),
                 ),
               ),
-              Icon(Icons.arrow_drop_down, size: 16, color: Colors.grey.shade600),
+              Icon(Icons.arrow_drop_down,
+                  size: 16, color: Colors.grey.shade600),
             ]),
             Expanded(
               child: Wrap(
@@ -560,7 +579,8 @@ class ScheduleBuilderPage extends ConsumerWidget {
 
   Widget _assignmentChip(BuildContext context, WidgetRef ref,
       SchedulerState state, ScheduleAssignment a, bool hasConflict) {
-    final employee = state.employees.where((e) => e.id == a.employeeId).toList();
+    final employee =
+        state.employees.where((e) => e.id == a.employeeId).toList();
     final emp = employee.isNotEmpty ? employee.first : null;
     final conflicts = state.conflictsByAssignment[a.id] ?? const [];
     return InkWell(
@@ -570,8 +590,8 @@ class ScheduleBuilderPage extends ConsumerWidget {
         decoration: BoxDecoration(
           color: hasConflict ? Colors.deepOrange.withOpacity(0.15) : null,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-              color: hasConflict ? Colors.deepOrange : Colors.grey),
+          border:
+              Border.all(color: hasConflict ? Colors.deepOrange : Colors.grey),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (conflicts.isNotEmpty) ...[
@@ -594,16 +614,24 @@ class ScheduleBuilderPage extends ConsumerWidget {
   bool _matchesTemplateWindow(ScheduleAssignment a, _Slot slot) {
     final overlapStart =
         a.startDateTime.isAfter(slot.start) ? a.startDateTime : slot.start;
-    final overlapEnd = a.endDateTime.isBefore(slot.end) ? a.endDateTime : slot.end;
+    final overlapEnd =
+        a.endDateTime.isBefore(slot.end) ? a.endDateTime : slot.end;
     return overlapEnd.difference(overlapStart).inMinutes >= 30;
   }
 
   // -------------------------------------------------------- employee picker
 
-  void _showEmployeePicker(BuildContext context, WidgetRef ref, SchedulerState state,
-      _Slot slot, DateTime day, Map<String, double> weeklyHours, AppLocalizations l10n) {
+  void _showEmployeePicker(
+      BuildContext context,
+      WidgetRef ref,
+      SchedulerState state,
+      _Slot slot,
+      DateTime day,
+      Map<String, double> weeklyHours,
+      AppLocalizations l10n) {
     final viewModel = ref.read(schedulerViewModelProvider.notifier);
-    final unsuitable = viewModel.getUnsuitableReasons(slot.areaId, day, slot.template);
+    final unsuitable =
+        viewModel.getUnsuitableReasons(slot.areaId, day, slot.template);
     final assignedIds = slot.assignments.map((a) => a.employeeId).toSet();
     final areaName = state.areas.where((a) => a.areaId == slot.areaId).toList();
     final area = areaName.isNotEmpty ? areaName.first.name : slot.areaId;
@@ -613,14 +641,16 @@ class ScheduleBuilderPage extends ConsumerWidget {
       if (assignedIds.contains(e.id)) return false;
       return !unsuitable.containsKey(e.id);
     }).toList()
-      ..sort((a, b) => (weeklyHours[a.id] ?? 0).compareTo(weeklyHours[b.id] ?? 0));
+      ..sort(
+          (a, b) => (weeklyHours[a.id] ?? 0).compareTo(weeklyHours[b.id] ?? 0));
 
     // Build unsuitable employee list.
     final unsuitableEmployees = state.employees.where((e) {
       if (assignedIds.contains(e.id)) return false;
       return unsuitable.containsKey(e.id);
     }).toList()
-      ..sort((a, b) => (weeklyHours[a.id] ?? 0).compareTo(weeklyHours[b.id] ?? 0));
+      ..sort(
+          (a, b) => (weeklyHours[a.id] ?? 0).compareTo(weeklyHours[b.id] ?? 0));
 
     showModalBottomSheet(
       context: context,
@@ -631,7 +661,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Row(children: [
-               Expanded(
+              Expanded(
                 child: Text(
                   '$area • ${slot.template.name}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -650,26 +680,35 @@ class ScheduleBuilderPage extends ConsumerWidget {
               children: [
                 if (eligible.isNotEmpty) ...[
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Text(l10n.suitableEmployees,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 13)),
                   ),
                   for (final e in eligible)
-                    _employeePickerTile(context, ref, state, e, slot, day, weeklyHours, l10n, viewModel, unsuitable, assignedIds),
+                    _employeePickerTile(context, ref, state, e, slot, day,
+                        weeklyHours, l10n, viewModel, unsuitable, assignedIds),
                 ],
                 if (unsuitableEmployees.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: Text(l10n.unsuitableEmployees,
-                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Colors.grey.shade600)),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                            color: Colors.grey.shade600)),
                   ),
                   for (final e in unsuitableEmployees)
-                    _employeePickerTile(context, ref, state, e, slot, day, weeklyHours, l10n, viewModel, unsuitable, assignedIds, isUnsuitable: true),
+                    _employeePickerTile(context, ref, state, e, slot, day,
+                        weeklyHours, l10n, viewModel, unsuitable, assignedIds,
+                        isUnsuitable: true),
                 ],
                 if (eligible.isEmpty && unsuitableEmployees.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(l10n.noSuggestions, textAlign: TextAlign.center),
+                    child:
+                        Text(l10n.noSuggestions, textAlign: TextAlign.center),
                   ),
               ],
             ),
@@ -680,14 +719,22 @@ class ScheduleBuilderPage extends ConsumerWidget {
   }
 
   Widget _employeePickerTile(
-      BuildContext context, WidgetRef ref, SchedulerState state,
-      Employee e, _Slot slot, DateTime day, Map<String, double> weeklyHours,
-      AppLocalizations l10n, SchedulerViewModel viewModel,
-      Map<String, List<String>> unsuitable, Set<String> assignedIds,
+      BuildContext context,
+      WidgetRef ref,
+      SchedulerState state,
+      Employee e,
+      _Slot slot,
+      DateTime day,
+      Map<String, double> weeklyHours,
+      AppLocalizations l10n,
+      SchedulerViewModel viewModel,
+      Map<String, List<String>> unsuitable,
+      Set<String> assignedIds,
       {bool isUnsuitable = false}) {
     final hours = weeklyHours[e.id] ?? 0;
     final settings = state.settings ?? _defaultSettings();
-    final limit = e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
+    final limit =
+        e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
     final allowed = viewModel.isEmployeeAllowedInArea(e.id, slot.areaId);
     final leave = viewModel.getLeaveRequestForEmployeeOnDay(e.id, day);
     final available = viewModel.isEmployeeAvailable(e.id, slot.start, slot.end);
@@ -710,10 +757,10 @@ class ScheduleBuilderPage extends ConsumerWidget {
       final otherTemplates = state.shiftTemplates
           .where((t) => t.templateId == other.shiftTemplateId)
           .toList();
-      final otherAreas = state.areas
-          .where((a) => a.areaId == other.areaId)
-          .toList();
-      assignedShiftLabel = '${otherTemplates.isNotEmpty ? otherTemplates.first.name : l10n.selectEmployee} — ${otherAreas.isNotEmpty ? otherAreas.first.name : other.areaId}';
+      final otherAreas =
+          state.areas.where((a) => a.areaId == other.areaId).toList();
+      assignedShiftLabel =
+          '${otherTemplates.isNotEmpty ? otherTemplates.first.name : l10n.selectEmployee} — ${otherAreas.isNotEmpty ? otherAreas.first.name : other.areaId}';
     }
 
     return ListTile(
@@ -721,11 +768,16 @@ class ScheduleBuilderPage extends ConsumerWidget {
       enabled: !isUnsuitable,
       leading: CircleAvatar(
         radius: 14,
-        backgroundColor: isUnsuitable ? Colors.grey.shade300 : Colors.green.shade100,
+        backgroundColor:
+            isUnsuitable ? Colors.grey.shade300 : Colors.green.shade100,
         child: Icon(
-          isUnsuitable ? Icons.block : (allowed ? Icons.check : Icons.warning_amber),
+          isUnsuitable
+              ? Icons.block
+              : (allowed ? Icons.check : Icons.warning_amber),
           size: 14,
-          color: isUnsuitable ? Colors.grey : (allowed ? Colors.green : Colors.orange),
+          color: isUnsuitable
+              ? Colors.grey
+              : (allowed ? Colors.green : Colors.orange),
         ),
       ),
       title: Text(
@@ -733,7 +785,8 @@ class ScheduleBuilderPage extends ConsumerWidget {
         style: TextStyle(
           fontSize: 13,
           color: isUnsuitable ? Colors.grey : null,
-          decoration: alreadyAssignedElsewhere ? TextDecoration.lineThrough : null,
+          decoration:
+              alreadyAssignedElsewhere ? TextDecoration.lineThrough : null,
         ),
       ),
       subtitle: Column(
@@ -747,29 +800,43 @@ class ScheduleBuilderPage extends ConsumerWidget {
             Row(children: [
               const Icon(Icons.warning_amber, size: 12, color: Colors.orange),
               const SizedBox(width: 4),
-              Text(l10n.leaveRequested, style: const TextStyle(fontSize: 11, color: Colors.orange)),
+              Text(l10n.leaveRequested,
+                  style: const TextStyle(fontSize: 11, color: Colors.orange)),
             ]),
           if (!available)
-            Text(l10n.reasonUnavailable, style: const TextStyle(fontSize: 11, color: Colors.red)),
+            Text(l10n.reasonUnavailable,
+                style: const TextStyle(fontSize: 11, color: Colors.red)),
           if (conflict)
-            Text(l10n.reasonConflict, style: const TextStyle(fontSize: 11, color: Colors.red)),
+            Text(l10n.reasonConflict,
+                style: const TextStyle(fontSize: 11, color: Colors.red)),
           if (!allowed)
-            Text(l10n.reasonNotAllowed, style: const TextStyle(fontSize: 11, color: Colors.orange)),
+            Text(l10n.reasonNotAllowed,
+                style: const TextStyle(fontSize: 11, color: Colors.orange)),
           if (alreadyAssignedElsewhere && assignedShiftLabel != null)
             Text(
-              l10n.alreadyAssigned(assignedShiftLabel.split(' — ')[0], assignedShiftLabel.split(' — ')[1]),
-              style: TextStyle(fontSize: 11, color: Colors.orange.shade700, fontStyle: FontStyle.italic),
+              l10n.alreadyAssigned(assignedShiftLabel.split(' — ')[0],
+                  assignedShiftLabel.split(' — ')[1]),
+              style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.orange.shade700,
+                  fontStyle: FontStyle.italic),
             ),
           if (isUnsuitable)
             Text(
               reasons.map((r) {
                 switch (r) {
-                  case 'overloaded': return l10n.reasonOverloaded;
-                  case 'notAllowed': return l10n.reasonNotAllowed;
-                  case 'conflict': return l10n.reasonConflict;
-                  case 'leave': return l10n.leaveRequested;
-                  case 'unavailable': return l10n.reasonUnavailable;
-                  default: return r;
+                  case 'overloaded':
+                    return l10n.reasonOverloaded;
+                  case 'notAllowed':
+                    return l10n.reasonNotAllowed;
+                  case 'conflict':
+                    return l10n.reasonConflict;
+                  case 'leave':
+                    return l10n.leaveRequested;
+                  case 'unavailable':
+                    return l10n.reasonUnavailable;
+                  default:
+                    return r;
                 }
               }).join(', '),
               style: const TextStyle(fontSize: 11, color: Colors.red),
@@ -778,200 +845,206 @@ class ScheduleBuilderPage extends ConsumerWidget {
       ),
       trailing: assignedIds.contains(e.id)
           ? IconButton(
-              icon: const Icon(Icons.remove_circle, color: Colors.red, size: 20),
+              icon:
+                  const Icon(Icons.remove_circle, color: Colors.red, size: 20),
               onPressed: () {
-                 Navigator.pop(context);
-                 ScheduleAssignment? existing;
-                 for (final a in slot.assignments) {
-                   if (a.employeeId == e.id) {
-                     existing = a;
-                     break;
-                   }
-                 }
-                 if (existing != null) {
-                  ref.read(schedulerViewModelProvider.notifier).deleteAssignment(existing.id);
+                Navigator.pop(context);
+                ScheduleAssignment? existing;
+                for (final a in slot.assignments) {
+                  if (a.employeeId == e.id) {
+                    existing = a;
+                    break;
+                  }
+                }
+                if (existing != null) {
+                  ref
+                      .read(schedulerViewModelProvider.notifier)
+                      .deleteAssignment(existing.id);
                 }
               },
             )
           : TextButton(
-              onPressed: isUnsuitable ? null : () {
-                Navigator.pop(context);
-                _assignEmployee(context, ref, state, slot, e.id);
-              },
+              onPressed: isUnsuitable
+                  ? null
+                  : () {
+                      Navigator.pop(context);
+                      _assignEmployee(context, ref, state, slot, e.id);
+                    },
               child: Text(l10n.add),
             ),
     );
   }
 }
 
-  // ---------------------------------------------------------- actions
+// ---------------------------------------------------------- actions
 
-  void _assignEmployee(BuildContext context, WidgetRef ref, SchedulerState state,
-      _Slot slot, String employeeId) {
-    final employees = state.employees.where((e) => e.id == employeeId).toList();
-    if (employees.isEmpty) return;
-    final employee = employees.first;
-    if (!employee.isAllowedInArea(slot.areaId)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(AppLocalizations.of(context)!
-            .areaNotAllowedWarning(
-                slot.areaId)),
-        backgroundColor: Colors.orange,
-      ));
-    }
-    ref.read(schedulerViewModelProvider.notifier).addAssignment(
-          employeeId: employeeId,
-          areaId: slot.areaId,
-          date: slot.day,
-          startTime: TimeOfDay.fromDateTime(slot.start),
-          endTime: TimeOfDay.fromDateTime(slot.end),
-          shiftTemplateId: slot.templateId,
-        );
+void _assignEmployee(BuildContext context, WidgetRef ref, SchedulerState state,
+    _Slot slot, String employeeId) {
+  final employees = state.employees.where((e) => e.id == employeeId).toList();
+  if (employees.isEmpty) return;
+  final employee = employees.first;
+  if (!employee.isAllowedInArea(slot.areaId)) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(
+          AppLocalizations.of(context)!.areaNotAllowedWarning(slot.areaId)),
+      backgroundColor: Colors.orange,
+    ));
   }
+  ref.read(schedulerViewModelProvider.notifier).addAssignment(
+        employeeId: employeeId,
+        areaId: slot.areaId,
+        date: slot.day,
+        startTime: TimeOfDay.fromDateTime(slot.start),
+        endTime: TimeOfDay.fromDateTime(slot.end),
+        shiftTemplateId: slot.templateId,
+      );
+}
 
-  void _assignmentMenu(
-      BuildContext context, WidgetRef ref, ScheduleAssignment a) {
-    final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(
-          leading: const Icon(Icons.copy),
-          title: Text(l10n.duplicate),
-          onTap: () {
-            Navigator.pop(ctx);
-            ref.read(schedulerViewModelProvider.notifier).duplicateAssignment(a.id);
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.delete, color: Colors.red),
-          title: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
-          onTap: () {
-            Navigator.pop(ctx);
-            ref.read(schedulerViewModelProvider.notifier).deleteAssignment(a.id);
-          },
-        ),
-      ]),
-    );
-  }
-
-  // ------------------------------------------------------- menu actions
-
-  void _onMenu(BuildContext context, WidgetRef ref, String action,
-      SchedulerState state, List<_Slot> slots) {
-    switch (action) {
-      case 'autofill':
-        _autoFill(context, ref);
-        break;
-      case 'copyprev':
-        ref.read(schedulerViewModelProvider.notifier).copyPreviousWeek();
-        break;
-      case 'savetpl':
-        _saveTemplate(context, ref);
-        break;
-      case 'applytpl':
-        _applyTemplate(context, ref);
-        break;
-      case 'save':
-        _saveDraft(context, ref);
-        break;
-      case 'publish':
-        ref.read(schedulerViewModelProvider.notifier).publish();
-        break;
-      case 'unpublish':
-        ref.read(schedulerViewModelProvider.notifier).unpublish();
-        break;
-    }
-  }
-
-  Future<void> _autoFill(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final state = ref.read(schedulerViewModelProvider);
-    final result =
-        await ref.read(schedulerViewModelProvider.notifier).generateSchedule();
-    if (result == null) return;
-    if (!context.mounted) return;
-    final areaNames = {for (final a in state.areas) a.areaId: a.name};
-    final employeeNames = {
-      for (final e in state.employees) e.id: e.fullName
-    };
-    await showDialog(
-      context: context,
-      builder: (_) => GenerationReportDialog(
-        result: result,
-        areaNames: areaNames,
-        employeeNames: employeeNames,
+void _assignmentMenu(
+    BuildContext context, WidgetRef ref, ScheduleAssignment a) {
+  final l10n = AppLocalizations.of(context)!;
+  showModalBottomSheet(
+    context: context,
+    builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
+      ListTile(
+        leading: const Icon(Icons.copy),
+        title: Text(l10n.duplicate),
+        onTap: () {
+          Navigator.pop(ctx);
+          ref
+              .read(schedulerViewModelProvider.notifier)
+              .duplicateAssignment(a.id);
+        },
       ),
-    );
-    messenger.showSnackBar(SnackBar(
-        content: Text(l10n.autoFillDone), backgroundColor: Colors.purple));
-  }
-
-  Future<void> _saveDraft(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    await ref.read(schedulerViewModelProvider.notifier).saveDraft();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.draftSaved)));
-  }
-
-  Future<void> _saveTemplate(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.saveTemplate),
-        content: TextField(
-            controller: controller,
-            decoration: InputDecoration(labelText: l10n.templateName)),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: Text(l10n.save)),
-        ],
+      ListTile(
+        leading: const Icon(Icons.delete, color: Colors.red),
+        title: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+        onTap: () {
+          Navigator.pop(ctx);
+          ref.read(schedulerViewModelProvider.notifier).deleteAssignment(a.id);
+        },
       ),
-    );
-    if (name != null && name.isNotEmpty) {
-      await ref.read(schedulerViewModelProvider.notifier).saveAsTemplate(name);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.templateSaved)));
-      }
-    }
-  }
+    ]),
+  );
+}
 
-  Future<void> _applyTemplate(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    final repository = ref.read(scheduleRepositoryProvider);
-    final templates = await repository.getScheduleTemplates();
-    if (!context.mounted) return;
-    if (templates.isEmpty) {
+// ------------------------------------------------------- menu actions
+
+void _onMenu(BuildContext context, WidgetRef ref, String action,
+    SchedulerState state, List<_Slot> slots) {
+  switch (action) {
+    case 'autofill':
+      _autoFill(context, ref);
+      break;
+    case 'copyprev':
+      ref.read(schedulerViewModelProvider.notifier).copyPreviousWeek();
+      break;
+    case 'savetpl':
+      _saveTemplate(context, ref);
+      break;
+    case 'applytpl':
+      _applyTemplate(context, ref);
+      break;
+    case 'save':
+      _saveDraft(context, ref);
+      break;
+    case 'publish':
+      ref.read(schedulerViewModelProvider.notifier).publish();
+      break;
+    case 'unpublish':
+      ref.read(schedulerViewModelProvider.notifier).unpublish();
+      break;
+    case 'print':
+      printSchedule(context, state);
+      break;
+  }
+}
+
+Future<void> _autoFill(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
+  final state = ref.read(schedulerViewModelProvider);
+  final result =
+      await ref.read(schedulerViewModelProvider.notifier).generateSchedule();
+  if (result == null) return;
+  if (!context.mounted) return;
+  final areaNames = {for (final a in state.areas) a.areaId: a.name};
+  final employeeNames = {for (final e in state.employees) e.id: e.fullName};
+  await showDialog(
+    context: context,
+    builder: (_) => GenerationReportDialog(
+      result: result,
+      areaNames: areaNames,
+      employeeNames: employeeNames,
+    ),
+  );
+  messenger.showSnackBar(SnackBar(
+      content: Text(l10n.autoFillDone), backgroundColor: Colors.purple));
+}
+
+Future<void> _saveDraft(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
+  await ref.read(schedulerViewModelProvider.notifier).saveDraft();
+  messenger.showSnackBar(SnackBar(content: Text(l10n.draftSaved)));
+}
+
+Future<void> _saveTemplate(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final controller = TextEditingController();
+  final name = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.saveTemplate),
+      content: TextField(
+          controller: controller,
+          decoration: InputDecoration(labelText: l10n.templateName)),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: Text(l10n.save)),
+      ],
+    ),
+  );
+  if (name != null && name.isNotEmpty) {
+    await ref.read(schedulerViewModelProvider.notifier).saveAsTemplate(name);
+    if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.noSavedTemplates)));
-      return;
-    }
-    final selected = await showDialog<WeeklySchedule>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Text(l10n.chooseTemplate),
-        children: templates
-            .map((t) => SimpleDialogOption(
-                  onPressed: () => Navigator.pop(ctx, t),
-                  child: Text(
-                      '${DateFormat('MMM d, yyyy').format(t.weekStartDate)} • ${t.assignments.length}'),
-                ))
-            .toList(),
-      ),
-    );
-    if (selected != null) {
-      await ref.read(schedulerViewModelProvider.notifier).applyTemplate(selected);
+          .showSnackBar(SnackBar(content: Text(l10n.templateSaved)));
     }
   }
+}
 
-  SystemSettings _defaultSettings() {
-    return SystemSettings.defaults();
+Future<void> _applyTemplate(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final repository = ref.read(scheduleRepositoryProvider);
+  final templates = await repository.getScheduleTemplates();
+  if (!context.mounted) return;
+  if (templates.isEmpty) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.noSavedTemplates)));
+    return;
   }
+  final selected = await showDialog<WeeklySchedule>(
+    context: context,
+    builder: (ctx) => SimpleDialog(
+      title: Text(l10n.chooseTemplate),
+      children: templates
+          .map((t) => SimpleDialogOption(
+                onPressed: () => Navigator.pop(ctx, t),
+                child: Text(
+                    '${DateFormat('MMM d, yyyy').format(t.weekStartDate)} • ${t.assignments.length}'),
+              ))
+          .toList(),
+    ),
+  );
+  if (selected != null) {
+    await ref.read(schedulerViewModelProvider.notifier).applyTemplate(selected);
+  }
+}
+
+SystemSettings _defaultSettings() {
+  return SystemSettings.defaults();
+}

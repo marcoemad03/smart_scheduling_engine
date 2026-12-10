@@ -20,7 +20,8 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
   Future<WeeklySchedule?> getPublishedScheduleByWeek(DateTime weekStart) async {
     try {
       final model = await remoteDataSource.getScheduleByWeekOnce(weekStart);
-      if (model == null || model.status != ScheduleStatus.published) return null;
+      if (model == null || model.status != ScheduleStatus.published)
+        return null;
       return model.toDomain();
     } on FirebaseException catch (e) {
       // Security rules hide weeks that are drafts or do not exist from
@@ -34,9 +35,10 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
   Stream<WeeklySchedule?> watchPublishedScheduleByWeek(DateTime weekStart) {
     return remoteDataSource
         .getScheduleByWeek(weekStart)
-        .map((model) => (model != null && model.status == ScheduleStatus.published)
-            ? model.toDomain()
-            : null)
+        .map((model) =>
+            (model != null && model.status == ScheduleStatus.published)
+                ? model.toDomain()
+                : null)
         .handleError((Object e) {
       if (e is FirebaseException && e.code == 'permission-denied') return;
       throw e;
@@ -80,14 +82,12 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
   }
 
   @override
-  Future<void> saveScheduleTemplate(WeeklySchedule template, String name) async {
+  Future<void> saveScheduleTemplate(
+      WeeklySchedule template, String name) async {
     final model = WeeklyScheduleModel.fromDomain(template);
     final data = model.toJson();
     data['templateName'] = name;
     data['createdAt'] = Timestamp.fromDate(DateTime.now());
-    await FirebaseFirestore.instance
-        .collection('scheduleTemplates')
-        .add(data);
+    await FirebaseFirestore.instance.collection('scheduleTemplates').add(data);
   }
 }
-

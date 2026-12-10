@@ -28,4 +28,3 @@ class SwapRequest {
 }
 
 enum SwapStatus { pending, approved, rejected, cancelled }
-

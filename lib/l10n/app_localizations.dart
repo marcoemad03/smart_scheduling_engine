@@ -2657,7 +2657,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleAdminHint.
   ///
   /// In en, this message translates to:
-  /// **'Admins can create, edit and publish schedules and manage employees.'**
+  /// **'Admin: everything. Supervisor: builds and publishes schedules, decides requests and attendance, but cannot change areas, shifts, staffing, employees or settings. Employee: sees their own schedule.'**
   String get roleAdminHint;
 
   /// No description provided for @roleNeedsAccount.
@@ -4783,6 +4783,642 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save all changes. Try again.'**
   String get plSaveFailed;
+
+  /// No description provided for @ptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns'**
+  String get ptTitle;
+
+  /// No description provided for @ptCopyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy one day to other days'**
+  String get ptCopyDay;
+
+  /// No description provided for @ptFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy from'**
+  String get ptFrom;
+
+  /// No description provided for @ptTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste into'**
+  String get ptTo;
+
+  /// No description provided for @ptAllOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'All other days'**
+  String get ptAllOthers;
+
+  /// No description provided for @ptAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise or lower whole days'**
+  String get ptAdjust;
+
+  /// No description provided for @ptApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get ptApply;
+
+  /// No description provided for @ptRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 1'**
+  String get ptRaise;
+
+  /// No description provided for @ptLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove 1'**
+  String get ptLower;
+
+  /// No description provided for @ptApplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to every shift of this area. Nothing is saved until you press Save changes.'**
+  String get ptApplyHint;
+
+  /// No description provided for @pfSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you generate: {first}'**
+  String pfSummary(String first);
+
+  /// No description provided for @pfMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more checks on the dashboard.'**
+  String pfMore(int count);
+
+  /// No description provided for @srTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift responses'**
+  String get srTitle;
+
+  /// No description provided for @srHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How employees answered their published shifts. A declined shift needs a replacement.'**
+  String get srHint;
+
+  /// No description provided for @srDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get srDeclined;
+
+  /// No description provided for @srAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All answers'**
+  String get srAll;
+
+  /// No description provided for @srNoDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has declined a shift'**
+  String get srNoDeclined;
+
+  /// No description provided for @srNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No answers yet'**
+  String get srNone;
+
+  /// No description provided for @srDeclinedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get srDeclinedLabel;
+
+  /// No description provided for @srConfirmedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get srConfirmedLabel;
+
+  /// No description provided for @srOpenSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Open schedule'**
+  String get srOpenSchedule;
+
+  /// No description provided for @navShiftResponses.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift responses'**
+  String get navShiftResponses;
+
+  /// No description provided for @attnDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shifts were declined by employees.'**
+  String attnDeclined(int count);
+
+  /// No description provided for @myConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get myConfirm;
+
+  /// No description provided for @myDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get myDecline;
+
+  /// No description provided for @myConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get myConfirmed;
+
+  /// No description provided for @myDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get myDeclined;
+
+  /// No description provided for @myAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting your answer'**
+  String get myAwaiting;
+
+  /// No description provided for @myChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get myChange;
+
+  /// No description provided for @myDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this shift?'**
+  String get myDeclineTitle;
+
+  /// No description provided for @myDeclineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your manager will be told so a replacement can be found. You can add a reason.'**
+  String get myDeclineBody;
+
+  /// No description provided for @myDeclineReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get myDeclineReason;
+
+  /// No description provided for @myAnswerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your answer. Try again.'**
+  String get myAnswerFailed;
+
+  /// No description provided for @myAnswerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer sent'**
+  String get myAnswerSent;
+
+  /// No description provided for @auTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change history'**
+  String get auTitle;
+
+  /// No description provided for @navAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change history'**
+  String get navAudit;
+
+  /// No description provided for @auEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes recorded yet'**
+  String get auEmpty;
+
+  /// No description provided for @auSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get auSaved;
+
+  /// No description provided for @auDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get auDeleted;
+
+  /// No description provided for @auPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get auPublished;
+
+  /// No description provided for @auUnpublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublished'**
+  String get auUnpublished;
+
+  /// No description provided for @auEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get auEmployee;
+
+  /// No description provided for @auArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get auArea;
+
+  /// No description provided for @auShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get auShift;
+
+  /// No description provided for @auStaffing.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing'**
+  String get auStaffing;
+
+  /// No description provided for @auSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get auSchedule;
+
+  /// No description provided for @inTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairness and workload'**
+  String get inTitle;
+
+  /// No description provided for @navInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairness'**
+  String get navInsights;
+
+  /// No description provided for @inWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This week} other{Last {count} weeks}}'**
+  String inWeeks(int count);
+
+  /// No description provided for @inWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend days'**
+  String get inWeekend;
+
+  /// No description provided for @inEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts in this period yet'**
+  String get inEmpty;
+
+  /// No description provided for @inName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get inName;
+
+  /// No description provided for @inHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get inHours;
+
+  /// No description provided for @inShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts'**
+  String get inShifts;
+
+  /// No description provided for @inNights.
+  ///
+  /// In en, this message translates to:
+  /// **'Nights'**
+  String get inNights;
+
+  /// No description provided for @inWeekends.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekends'**
+  String get inWeekends;
+
+  /// No description provided for @inOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get inOvertime;
+
+  /// No description provided for @inScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} fairness: {score}%'**
+  String inScore(String label, int score);
+
+  /// No description provided for @inScoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'100% means everyone carries the same share.'**
+  String get inScoreHint;
+
+  /// No description provided for @inCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy for Excel'**
+  String get inCopy;
+
+  /// No description provided for @inCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Paste it into Excel or Google Sheets.'**
+  String get inCopied;
+
+  /// No description provided for @srShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift: {when}'**
+  String srShift(String when);
+
+  /// No description provided for @inCopyShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy shift list'**
+  String get inCopyShifts;
+
+  /// No description provided for @inDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get inDate;
+
+  /// No description provided for @inStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get inStart;
+
+  /// No description provided for @inEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get inEnd;
+
+  /// No description provided for @inArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get inArea;
+
+  /// No description provided for @inCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage by week'**
+  String get inCoverage;
+
+  /// No description provided for @inCoverageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the current staffing needs.'**
+  String get inCoverageHint;
+
+  /// No description provided for @inWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {date}'**
+  String inWeekOf(String date);
+
+  /// No description provided for @spTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved patterns'**
+  String get spTitle;
+
+  /// No description provided for @spHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this area\'s week under a name (for example \"Ramadan\" or \"Eid\"), then apply it to any area in one tap. Applying only changes the grid; press Save to keep it.'**
+  String get spHint;
+
+  /// No description provided for @spName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern name'**
+  String get spName;
+
+  /// No description provided for @spSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this week'**
+  String get spSave;
+
+  /// No description provided for @spReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'A pattern with this name will be replaced.'**
+  String get spReplaces;
+
+  /// No description provided for @spEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved patterns yet.'**
+  String get spEmpty;
+
+  /// No description provided for @spSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern \"{name}\" saved'**
+  String spSaved(String name);
+
+  /// No description provided for @spApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern \"{name}\" applied. Review, then press Save.'**
+  String spApplied(String name);
+
+  /// No description provided for @spDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String spDelete(String name);
+
+  /// No description provided for @spSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post a week} other{{count} posts a week}}'**
+  String spSlots(int count);
+
+  /// No description provided for @ntPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your schedule is out'**
+  String get ntPublished;
+
+  /// No description provided for @ntChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your schedule changed'**
+  String get ntChanged;
+
+  /// No description provided for @ntWeekShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {date}: {count, plural, =1{1 shift} other{{count} shifts}}'**
+  String ntWeekShifts(String date, int count);
+
+  /// No description provided for @ntWeekNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {date}: you have no shifts'**
+  String ntWeekNone(String date);
+
+  /// No description provided for @ntLeaveApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your leave was approved'**
+  String get ntLeaveApproved;
+
+  /// No description provided for @ntLeaveRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your leave was not approved'**
+  String get ntLeaveRejected;
+
+  /// No description provided for @ntSwapApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your swap was approved'**
+  String get ntSwapApproved;
+
+  /// No description provided for @ntSwapRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your swap was not approved'**
+  String get ntSwapRejected;
+
+  /// No description provided for @ntUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get ntUnread;
+
+  /// No description provided for @prMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Print or save as PDF'**
+  String get prMenu;
+
+  /// No description provided for @prNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'This week has no shifts to print yet.'**
+  String get prNothing;
+
+  /// No description provided for @prTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule, week of {week}'**
+  String prTitle(String week);
+
+  /// No description provided for @prTitleDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule (draft), week of {week}'**
+  String prTitleDraft(String week);
+
+  /// No description provided for @prOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get prOff;
+
+  /// No description provided for @prPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed {when}'**
+  String prPrinted(String when);
+
+  /// No description provided for @prFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the PDF. Try again.'**
+  String get prFailed;
+
+  /// No description provided for @roleSupervisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor'**
+  String get roleSupervisor;
+
+  /// No description provided for @bkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get bkTitle;
+
+  /// No description provided for @bkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all scheduling data (areas, shifts, staffing, employees, schedules, requests, attendance) as one file. Keep it somewhere safe. Logins are not included.'**
+  String get bkHint;
+
+  /// No description provided for @bkDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download backup'**
+  String get bkDownload;
+
+  /// No description provided for @bkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved: {where}'**
+  String bkDone(String where);
+
+  /// No description provided for @bkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be made. Try again.'**
+  String get bkFailed;
+
+  /// No description provided for @auTabChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get auTabChanges;
+
+  /// No description provided for @auTabErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'App errors'**
+  String get auTabErrors;
+
+  /// No description provided for @auErrorsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No app errors reported'**
+  String get auErrorsEmpty;
+
+  /// No description provided for @auErrorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors that happened on someone\'s screen. Send these to whoever maintains the app.'**
+  String get auErrorsHint;
 }
 
 class _AppLocalizationsDelegate

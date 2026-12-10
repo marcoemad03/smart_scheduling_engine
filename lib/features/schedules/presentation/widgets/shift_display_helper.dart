@@ -19,7 +19,8 @@ class ShiftDisplayHelper {
     return "$hour:$minute";
   }
 
-  static Color getShiftColor(BuildContext context, ScheduleAssignment assignment) {
+  static Color getShiftColor(
+      BuildContext context, ScheduleAssignment assignment) {
     if (assignment.isOvernight) {
       return Theme.of(context).colorScheme.tertiary;
     }
