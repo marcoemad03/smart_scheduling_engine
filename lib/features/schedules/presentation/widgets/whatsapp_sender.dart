@@ -5,6 +5,7 @@ import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/employee_report.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/whatsapp_link.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/print_schedule.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -114,6 +115,40 @@ Future<bool> openWhatsAppFor({
       .read(whatsappSentProvider.notifier)
       .update((m) => {...m, key: report.fingerprint});
   return true;
+}
+
+/// Asked right after publishing. Employees already get the new schedule in
+/// the app (and as a phone notification); this offers WhatsApp on top.
+Future<void> askToShareAfterPublish(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final choice = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: const Icon(Icons.check_circle_outline),
+      title: Text(l10n.waAfterPublishTitle),
+      content: Text(l10n.waAfterPublishBody),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, 'later'),
+            child: Text(l10n.waAfterPublishLater)),
+        OutlinedButton.icon(
+            icon: const Icon(Icons.groups_outlined),
+            onPressed: () => Navigator.pop(ctx, 'group'),
+            label: Text(l10n.waAfterPublishGroup)),
+        FilledButton.icon(
+            icon: const Icon(Icons.chat),
+            onPressed: () => Navigator.pop(ctx, 'each'),
+            label: Text(l10n.waAfterPublishYes)),
+      ],
+    ),
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case 'each':
+      await showWhatsAppSender(context);
+    case 'group':
+      await showScheduleImage(context, ref.read(schedulerViewModelProvider));
+  }
 }
 
 /// The "send everyone their schedule" screen.
@@ -229,7 +264,18 @@ class _WhatsAppSenderDialogState extends ConsumerState<_WhatsAppSenderDialog> {
                   Text(l10n.waIntro,
                       style: theme.textTheme.bodyMedium
                           ?.copyWith(color: c.onSurfaceVariant)),
+                  const SizedBox(height: AppSpacing.md),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.groups_outlined),
+                      label: Text(l10n.imMenu),
+                      onPressed: () => showScheduleImage(context, state),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
+                  Text(l10n.imPrivateTitle, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.sm),
                   TextField(
                     controller: _note,
                     maxLines: 2,

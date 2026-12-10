@@ -56,3 +56,9 @@ hs_err_pid*.log
 # Build / tool caches
 android/build/
 .firebase/
+
+# Packaged app builds
+/dist/
+
+# Node tools
+node_modules/

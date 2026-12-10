@@ -1,0 +1,16 @@
+{
+  "name": "reception-notifier",
+  "private": true,
+  "type": "module",
+  "description": "Clock-in/out reminders and push notifications, run by GitHub Actions.",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.10.0"
+  }
+}

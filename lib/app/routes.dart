@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:reception_workforce_scheduler/features/notifications/data/push_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 import 'package:reception_workforce_scheduler/app/app_shell.dart';
@@ -87,39 +88,129 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) => AdminDashboardShell(child: child),
         routes: [
-          GoRoute(path: '/admin', name: 'admin', builder: (context, state) => const AdminDashboardPage()),
-          GoRoute(path: '/admin/employees', name: 'employees', builder: (context, state) => const EmployeeListPage()),
-          GoRoute(path: '/admin/employees/:id', name: 'employeeDetails', builder: (context, state) => EmployeeDetailsPage(employeeId: state.pathParameters['id'] ?? '')),
-          GoRoute(path: '/admin/responses', name: 'responses', builder: (context, state) => const ShiftResponsesPage()),
-          GoRoute(path: '/admin/insights', name: 'insights', builder: (context, state) => const InsightsPage()),
-          GoRoute(path: '/admin/audit', name: 'audit', builder: (context, state) => const AuditPage()),
-          GoRoute(path: '/admin/setup', name: 'setup', builder: (context, state) => const SetupWizardPage()),
-          GoRoute(path: '/admin/areas', name: 'areas', builder: (context, state) => const AreaManagementPage()),
-          GoRoute(path: '/admin/shifts', name: 'shifts', builder: (context, state) => const ShiftTemplatePage()),
-          GoRoute(path: '/admin/staffing', name: 'staffing', builder: (context, state) => const StaffingRequirementsPage()),
-          GoRoute(path: '/admin/schedules', name: 'schedules', builder: (context, state) => const WeeklySchedulerPage()),
-          GoRoute(path: '/admin/schedule-report', name: 'scheduleReport', builder: (context, state) => const EmployeeReportsPage()),
-          GoRoute(path: '/admin/builder', name: 'builder', builder: (context, state) => const ScheduleBuilderPage()),
-          GoRoute(path: '/admin/assistant', name: 'assistant', builder: (context, state) => const AiAssistantPage()),
-          GoRoute(path: '/admin/leaves', name: 'leaves', builder: (context, state) => const AdminLeaveRequestsPage()),
-          GoRoute(path: '/admin/swaps', name: 'swaps', builder: (context, state) => const AdminSwapRequestsPage()),
-          GoRoute(path: '/admin/attendance', name: 'attendance', builder: (context, state) => const AdminAttendancePage()),
-          GoRoute(path: '/admin/settings', name: 'settings', builder: (context, state) => const SystemSettingsPage()),
-          GoRoute(path: '/admin/help', name: 'adminHelp', builder: (context, state) => const HelpPage(audience: HelpAudience.admin)),
+          GoRoute(
+              path: '/admin',
+              name: 'admin',
+              builder: (context, state) => const AdminDashboardPage()),
+          GoRoute(
+              path: '/admin/employees',
+              name: 'employees',
+              builder: (context, state) => const EmployeeListPage()),
+          GoRoute(
+              path: '/admin/employees/:id',
+              name: 'employeeDetails',
+              builder: (context, state) => EmployeeDetailsPage(
+                  employeeId: state.pathParameters['id'] ?? '')),
+          GoRoute(
+              path: '/admin/responses',
+              name: 'responses',
+              builder: (context, state) => const ShiftResponsesPage()),
+          GoRoute(
+              path: '/admin/insights',
+              name: 'insights',
+              builder: (context, state) => const InsightsPage()),
+          GoRoute(
+              path: '/admin/audit',
+              name: 'audit',
+              builder: (context, state) => const AuditPage()),
+          GoRoute(
+              path: '/admin/setup',
+              name: 'setup',
+              builder: (context, state) => const SetupWizardPage()),
+          GoRoute(
+              path: '/admin/areas',
+              name: 'areas',
+              builder: (context, state) => const AreaManagementPage()),
+          GoRoute(
+              path: '/admin/shifts',
+              name: 'shifts',
+              builder: (context, state) => const ShiftTemplatePage()),
+          GoRoute(
+              path: '/admin/staffing',
+              name: 'staffing',
+              builder: (context, state) => const StaffingRequirementsPage()),
+          GoRoute(
+              path: '/admin/schedules',
+              name: 'schedules',
+              builder: (context, state) => const WeeklySchedulerPage()),
+          GoRoute(
+              path: '/admin/schedule-report',
+              name: 'scheduleReport',
+              builder: (context, state) => const EmployeeReportsPage()),
+          GoRoute(
+              path: '/admin/builder',
+              name: 'builder',
+              builder: (context, state) => const ScheduleBuilderPage()),
+          GoRoute(
+              path: '/admin/assistant',
+              name: 'assistant',
+              builder: (context, state) => const AiAssistantPage()),
+          GoRoute(
+              path: '/admin/leaves',
+              name: 'leaves',
+              builder: (context, state) => const AdminLeaveRequestsPage()),
+          GoRoute(
+              path: '/admin/swaps',
+              name: 'swaps',
+              builder: (context, state) => const AdminSwapRequestsPage()),
+          GoRoute(
+              path: '/admin/attendance',
+              name: 'attendance',
+              builder: (context, state) => const AdminAttendancePage()),
+          GoRoute(
+              path: '/admin/settings',
+              name: 'settings',
+              builder: (context, state) => const SystemSettingsPage()),
+          GoRoute(
+              path: '/admin/help',
+              name: 'adminHelp',
+              builder: (context, state) =>
+                  const HelpPage(audience: HelpAudience.admin)),
         ],
       ),
       ShellRoute(
-        builder: (context, state, child) => EmployeeDashboardShell(child: child),
+        builder: (context, state, child) =>
+            EmployeeDashboardShell(child: child),
         routes: [
-          GoRoute(path: '/employee', name: 'employee', builder: (context, state) => const EmployeeDashboardPage()),
-          GoRoute(path: '/employee/schedule', name: 'my_schedule', builder: (context, state) => EmployeeWeeklySchedulePage(initialWeek: DateTime.tryParse(state.uri.queryParameters['week'] ?? ''))),
-          GoRoute(path: '/employee/availability', name: 'availability', builder: (context, state) => const AvailabilityPage()),
-          GoRoute(path: '/employee/leaves', name: 'my_leaves', builder: (context, state) => const MyLeavesPage()),
-          GoRoute(path: '/employee/swaps', name: 'my_swaps', builder: (context, state) => const MySwapsPage()),
-          GoRoute(path: '/employee/attendance', name: 'my_attendance', builder: (context, state) => const MyAttendancePage()),
-          GoRoute(path: '/employee/notifications', name: 'notifications', builder: (context, state) => const NotificationsPage()),
-          GoRoute(path: '/employee/profile', name: 'my_profile', builder: (context, state) => const EmployeeProfilePage()),
-          GoRoute(path: '/employee/help', name: 'employeeHelp', builder: (context, state) => const HelpPage(audience: HelpAudience.employee)),
+          GoRoute(
+              path: '/employee',
+              name: 'employee',
+              builder: (context, state) => const EmployeeDashboardPage()),
+          GoRoute(
+              path: '/employee/schedule',
+              name: 'my_schedule',
+              builder: (context, state) => EmployeeWeeklySchedulePage(
+                  initialWeek: DateTime.tryParse(
+                      state.uri.queryParameters['week'] ?? ''))),
+          GoRoute(
+              path: '/employee/availability',
+              name: 'availability',
+              builder: (context, state) => const AvailabilityPage()),
+          GoRoute(
+              path: '/employee/leaves',
+              name: 'my_leaves',
+              builder: (context, state) => const MyLeavesPage()),
+          GoRoute(
+              path: '/employee/swaps',
+              name: 'my_swaps',
+              builder: (context, state) => const MySwapsPage()),
+          GoRoute(
+              path: '/employee/attendance',
+              name: 'my_attendance',
+              builder: (context, state) => const MyAttendancePage()),
+          GoRoute(
+              path: '/employee/notifications',
+              name: 'notifications',
+              builder: (context, state) => const NotificationsPage()),
+          GoRoute(
+              path: '/employee/profile',
+              name: 'my_profile',
+              builder: (context, state) => const EmployeeProfilePage()),
+          GoRoute(
+              path: '/employee/help',
+              name: 'employeeHelp',
+              builder: (context, state) =>
+                  const HelpPage(audience: HelpAudience.employee)),
         ],
       ),
     ],
@@ -135,8 +226,7 @@ class AuthRoleNotifier extends ChangeNotifier {
   AuthRoleNotifier() {
     if (!firebaseAvailable) return;
     try {
-      _authSub =
-          FirebaseAuth.instance.authStateChanges().listen((user) async {
+      _authSub = FirebaseAuth.instance.authStateChanges().listen((user) async {
         if (_disposed) return;
         await _roleSub?.cancel();
         _roleSub = null;
@@ -185,34 +275,80 @@ class AdminDashboardShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final supervisor = ref.watch(currentRoleProvider).valueOrNull == 'supervisor';
+    final supervisor =
+        ref.watch(currentRoleProvider).valueOrNull == 'supervisor';
     // Repairs users/{uid}.linkedEmployeeId for existing accounts, once.
     if (!supervisor) ref.watch(accountLinksSyncProvider);
     final groups = [
-        ShellGroup(label: l10n.groupOverview, items: [
-          ShellItem(icon: Icons.dashboard_outlined, label: l10n.navDashboard, route: '/admin', pinned: true),
-        ]),
-        ShellGroup(label: l10n.groupScheduling, items: [
-          ShellItem(icon: Icons.calendar_month_outlined, label: l10n.navSchedules, route: '/admin/schedules', pinned: true, alsoRoutes: const ['/admin/builder', '/admin/schedule-report']),
-          ShellItem(icon: Icons.smart_toy_outlined, label: l10n.navAiAssistant, route: '/admin/assistant'),
-        ]),
-        ShellGroup(label: l10n.groupTeam, items: [
-          ShellItem(icon: Icons.people_outline, label: l10n.navEmployees, route: '/admin/employees', pinned: true),
-          ShellItem(icon: Icons.check_circle_outline, label: l10n.navAttendance, route: '/admin/attendance'),
-          ShellItem(icon: Icons.balance, label: l10n.navInsights, route: '/admin/insights'),
-        ]),
-        ShellGroup(label: l10n.groupRequests, items: [
-          ShellItem(icon: Icons.event_available_outlined, label: l10n.navLeaves, route: '/admin/leaves', pinned: true),
-          ShellItem(icon: Icons.swap_horiz_outlined, label: l10n.navSwaps, route: '/admin/swaps'),
-          ShellItem(icon: Icons.mark_email_read_outlined, label: l10n.navShiftResponses, route: '/admin/responses'),
-        ]),
-        ShellGroup(label: l10n.groupSetup, items: [
-          ShellItem(icon: Icons.room_outlined, label: l10n.navAreas, route: '/admin/areas'),
-          ShellItem(icon: Icons.schedule_outlined, label: l10n.navShifts, route: '/admin/shifts'),
-          ShellItem(icon: Icons.badge_outlined, label: l10n.navStaffing, route: '/admin/staffing'),
-          ShellItem(icon: Icons.settings_outlined, label: l10n.navSettings, route: '/admin/settings'),
-          ShellItem(icon: Icons.history, label: l10n.navAudit, route: '/admin/audit'),
-        ]),
+      ShellGroup(label: l10n.groupOverview, items: [
+        ShellItem(
+            icon: Icons.dashboard_outlined,
+            label: l10n.navDashboard,
+            route: '/admin',
+            pinned: true),
+      ]),
+      ShellGroup(label: l10n.groupScheduling, items: [
+        ShellItem(
+            icon: Icons.calendar_month_outlined,
+            label: l10n.navSchedules,
+            route: '/admin/schedules',
+            pinned: true,
+            alsoRoutes: const ['/admin/builder', '/admin/schedule-report']),
+        ShellItem(
+            icon: Icons.smart_toy_outlined,
+            label: l10n.navAiAssistant,
+            route: '/admin/assistant'),
+      ]),
+      ShellGroup(label: l10n.groupTeam, items: [
+        ShellItem(
+            icon: Icons.people_outline,
+            label: l10n.navEmployees,
+            route: '/admin/employees',
+            pinned: true),
+        ShellItem(
+            icon: Icons.check_circle_outline,
+            label: l10n.navAttendance,
+            route: '/admin/attendance'),
+        ShellItem(
+            icon: Icons.balance,
+            label: l10n.navInsights,
+            route: '/admin/insights'),
+      ]),
+      ShellGroup(label: l10n.groupRequests, items: [
+        ShellItem(
+            icon: Icons.event_available_outlined,
+            label: l10n.navLeaves,
+            route: '/admin/leaves',
+            pinned: true),
+        ShellItem(
+            icon: Icons.swap_horiz_outlined,
+            label: l10n.navSwaps,
+            route: '/admin/swaps'),
+        ShellItem(
+            icon: Icons.mark_email_read_outlined,
+            label: l10n.navShiftResponses,
+            route: '/admin/responses'),
+      ]),
+      ShellGroup(label: l10n.groupSetup, items: [
+        ShellItem(
+            icon: Icons.room_outlined,
+            label: l10n.navAreas,
+            route: '/admin/areas'),
+        ShellItem(
+            icon: Icons.schedule_outlined,
+            label: l10n.navShifts,
+            route: '/admin/shifts'),
+        ShellItem(
+            icon: Icons.badge_outlined,
+            label: l10n.navStaffing,
+            route: '/admin/staffing'),
+        ShellItem(
+            icon: Icons.settings_outlined,
+            label: l10n.navSettings,
+            route: '/admin/settings'),
+        ShellItem(
+            icon: Icons.history, label: l10n.navAudit, route: '/admin/audit'),
+      ]),
     ];
     return AppShell(
       helpRoute: '/admin/help',
@@ -239,22 +375,52 @@ class EmployeeDashboardShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final unread = ref.watch(unreadNotificationCountProvider);
+    ref.watch(pushTokenSyncProvider);
     return AppShell(
       helpRoute: '/employee/help',
       groups: [
         ShellGroup(label: l10n.groupMySchedule, items: [
-          ShellItem(icon: Icons.home_outlined, label: l10n.navDashboard, route: '/employee', pinned: true),
-          ShellItem(icon: Icons.calendar_month_outlined, label: l10n.navMySchedule, route: '/employee/schedule', pinned: true),
-          ShellItem(icon: Icons.fact_check_outlined, label: l10n.navAttendance, route: '/employee/attendance', pinned: true),
+          ShellItem(
+              icon: Icons.home_outlined,
+              label: l10n.navDashboard,
+              route: '/employee',
+              pinned: true),
+          ShellItem(
+              icon: Icons.calendar_month_outlined,
+              label: l10n.navMySchedule,
+              route: '/employee/schedule',
+              pinned: true),
+          ShellItem(
+              icon: Icons.fact_check_outlined,
+              label: l10n.navAttendance,
+              route: '/employee/attendance',
+              pinned: true),
         ]),
         ShellGroup(label: l10n.groupMyRequests, items: [
-          ShellItem(icon: Icons.event_available_outlined, label: l10n.navLeaves, route: '/employee/leaves'),
-          ShellItem(icon: Icons.swap_horiz_outlined, label: l10n.navSwaps, route: '/employee/swaps'),
-          ShellItem(icon: Icons.access_time_outlined, label: l10n.navAvailability, route: '/employee/availability'),
+          ShellItem(
+              icon: Icons.event_available_outlined,
+              label: l10n.navLeaves,
+              route: '/employee/leaves'),
+          ShellItem(
+              icon: Icons.swap_horiz_outlined,
+              label: l10n.navSwaps,
+              route: '/employee/swaps'),
+          ShellItem(
+              icon: Icons.access_time_outlined,
+              label: l10n.navAvailability,
+              route: '/employee/availability'),
         ]),
         ShellGroup(label: l10n.groupMyAccount, items: [
-          ShellItem(icon: Icons.notifications_outlined, label: l10n.navNotifications, route: '/employee/notifications', badge: unread, pinned: true),
-          ShellItem(icon: Icons.person_outline, label: l10n.myProfile, route: '/employee/profile'),
+          ShellItem(
+              icon: Icons.notifications_outlined,
+              label: l10n.navNotifications,
+              route: '/employee/notifications',
+              badge: unread,
+              pinned: true),
+          ShellItem(
+              icon: Icons.person_outline,
+              label: l10n.myProfile,
+              route: '/employee/profile'),
         ]),
       ],
       child: child,

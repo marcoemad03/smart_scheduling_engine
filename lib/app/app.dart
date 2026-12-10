@@ -39,15 +39,18 @@ class ReceptionSchedulerApp extends ConsumerWidget {
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded, color: Colors.orange.shade800, size: 20),
+                        Icon(Icons.warning_amber_rounded,
+                            color: Colors.orange.shade800, size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             AppLocalizations.of(context)!.firebaseOfflineBanner,
-                            style: TextStyle(color: Colors.orange.shade900, fontSize: 13),
+                            style: TextStyle(
+                                color: Colors.orange.shade900, fontSize: 13),
                           ),
                         ),
                       ],

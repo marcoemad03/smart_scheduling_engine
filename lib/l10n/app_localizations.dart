@@ -4061,13 +4061,13 @@ abstract class AppLocalizations {
   /// No description provided for @waAfterPublishBody.
   ///
   /// In en, this message translates to:
-  /// **'Send each employee their shifts on WhatsApp now?'**
+  /// **'Everyone gets the new schedule in the app and as a notification. Also send it on WhatsApp?'**
   String get waAfterPublishBody;
 
   /// No description provided for @waAfterPublishYes.
   ///
   /// In en, this message translates to:
-  /// **'Send on WhatsApp'**
+  /// **'Each person privately'**
   String get waAfterPublishYes;
 
   /// No description provided for @waAfterPublishLater.
@@ -5419,6 +5419,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Errors that happened on someone\'s screen. Send these to whoever maintains the app.'**
   String get auErrorsHint;
+
+  /// No description provided for @imMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule picture for WhatsApp'**
+  String get imMenu;
+
+  /// No description provided for @imTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule picture'**
+  String get imTitle;
+
+  /// No description provided for @imMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the picture…'**
+  String get imMaking;
+
+  /// No description provided for @imHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it to the staff WhatsApp group, or save it and attach it in the group.'**
+  String get imHint;
+
+  /// No description provided for @imShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get imShare;
+
+  /// No description provided for @imSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save picture'**
+  String get imSave;
+
+  /// No description provided for @imSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {where}'**
+  String imSaved(String where);
+
+  /// No description provided for @imFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be made. Try again.'**
+  String get imFailed;
+
+  /// No description provided for @imPrivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private message to each person'**
+  String get imPrivateTitle;
+
+  /// No description provided for @puTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified on this device'**
+  String get puTitle;
+
+  /// No description provided for @puWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new schedule, request decisions and a reminder before each clock-in and clock-out, even when the app is closed.'**
+  String get puWhy;
+
+  /// No description provided for @puTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get puTurnOn;
+
+  /// No description provided for @puOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are on for this device.'**
+  String get puOn;
+
+  /// No description provided for @puOnDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications turned on.'**
+  String get puOnDone;
+
+  /// No description provided for @puBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked for this site. Allow them in the browser\'s site settings, then reopen the app.'**
+  String get puBlocked;
+
+  /// No description provided for @puFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications could not be turned on.'**
+  String get puFailed;
+
+  /// No description provided for @puIphone.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone: in Safari tap Share, then \"Add to Home Screen\", and open the app from that icon. Then turn notifications on here.'**
+  String get puIphone;
+
+  /// No description provided for @puUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser cannot show notifications. Use Chrome, Edge or Safari, or install the app from the browser menu.'**
+  String get puUnsupported;
+
+  /// No description provided for @rmSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock-in reminders'**
+  String get rmSection;
+
+  /// No description provided for @rmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent automatically as a phone notification before each shift starts and ends, to everyone on the published schedule who turned notifications on.'**
+  String get rmHint;
+
+  /// No description provided for @rmEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reminders'**
+  String get rmEnabled;
+
+  /// No description provided for @rmBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes before the shift starts'**
+  String get rmBeforeStart;
+
+  /// No description provided for @rmBeforeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes before the shift ends'**
+  String get rmBeforeEnd;
+
+  /// No description provided for @rmLastRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender last ran: {when}'**
+  String rmLastRun(String when);
+
+  /// No description provided for @rmNeverRan.
+  ///
+  /// In en, this message translates to:
+  /// **'The sender has not run yet. It starts once the GitHub key is added (see docs/NOTIFICATIONS_SETUP.md).'**
+  String get rmNeverRan;
+
+  /// No description provided for @rmSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings saved.'**
+  String get rmSaved;
+
+  /// No description provided for @waAfterPublishGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture for the group'**
+  String get waAfterPublishGroup;
+
+  /// No description provided for @puTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test notification'**
+  String get puTest;
+
+  /// No description provided for @puTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications work ✅'**
+  String get puTestTitle;
+
+  /// No description provided for @puTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how your reminders will look.'**
+  String get puTestBody;
+
+  /// No description provided for @puTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Did a notification appear? In 5–10 minutes a second one comes from the server: that one proves reminders will reach you.'**
+  String get puTestSent;
+
+  /// No description provided for @puServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server test ✅'**
+  String get puServerTitle;
+
+  /// No description provided for @puServerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders will reach this device.'**
+  String get puServerBody;
 }
 
 class _AppLocalizationsDelegate

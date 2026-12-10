@@ -710,25 +710,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
       }
     });
     if (!ok || !mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.check_circle_outline),
-        title: Text(l10n.waAfterPublishTitle),
-        content: Text(l10n.waAfterPublishBody),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.waAfterPublishLater)),
-          FilledButton.icon(
-              icon: const Icon(Icons.chat),
-              onPressed: () => Navigator.pop(ctx, true),
-              label: Text(l10n.waAfterPublishYes)),
-        ],
-      ),
-    );
-    if (go == true && mounted) await showWhatsAppSender(context);
+    await askToShareAfterPublish(context, ref);
   }
 
   Future<void> _save() => _guard(context, () async {

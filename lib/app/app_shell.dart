@@ -96,8 +96,10 @@ class AppShell extends ConsumerWidget {
         child: Row(
           children: [
             width >= wideBreakpoint
-                ? _Sidebar(groups: groups, helpRoute: helpRoute, selected: selected)
-                : _Rail(groups: groups, helpRoute: helpRoute, selected: selected),
+                ? _Sidebar(
+                    groups: groups, helpRoute: helpRoute, selected: selected)
+                : _Rail(
+                    groups: groups, helpRoute: helpRoute, selected: selected),
             Expanded(child: child),
           ],
         ),
@@ -126,8 +128,7 @@ class AppShell extends ConsumerWidget {
         destinations: [
           for (final item in pinned)
             NavigationDestination(icon: _icon(item), label: item.label),
-          NavigationDestination(
-              icon: const Icon(Icons.menu), label: l10n.more),
+          NavigationDestination(icon: const Icon(Icons.menu), label: l10n.more),
         ],
       ),
     );
@@ -153,11 +154,12 @@ class AppShell extends ConsumerWidget {
                 for (final g in groups) ...[
                   if (g.label != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.xs),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.xl,
+                          AppSpacing.md, AppSpacing.xl, AppSpacing.xs),
                       child: Text(g.label!,
                           style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                              color: Theme.of(ctx).colorScheme.onSurfaceVariant)),
+                              color:
+                                  Theme.of(ctx).colorScheme.onSurfaceVariant)),
                     ),
                   for (final item in g.items)
                     ListTile(
@@ -237,8 +239,8 @@ class _Sidebar extends ConsumerWidget {
                 for (final g in groups) ...[
                   if (g.label != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.xs),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.md,
+                          AppSpacing.lg, AppSpacing.md, AppSpacing.xs),
                       child: Text(g.label!,
                           style: theme.textTheme.labelMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
@@ -275,7 +277,8 @@ class _Sidebar extends ConsumerWidget {
                     child: Row(
                       children: [
                         Icon(Icons.account_circle_outlined,
-                            size: 18, color: theme.colorScheme.onSurfaceVariant),
+                            size: 18,
+                            color: theme.colorScheme.onSurfaceVariant),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(email,
@@ -460,7 +463,8 @@ class _Rail extends ConsumerWidget {
                 width: 40,
                 height: 40,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox(width: 40, height: 40)),
+                errorBuilder: (_, __, ___) =>
+                    const SizedBox(width: 40, height: 40)),
           ),
           const SizedBox(height: AppSpacing.sm),
           Expanded(

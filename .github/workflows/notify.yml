@@ -1,0 +1,46 @@
+name: Reminders
+
+# Sends clock-in/clock-out reminders and push notifications (tools/notifier).
+# The free Firebase plan has no Cloud Functions, so this scheduled job does the
+# sending. GitHub may start scheduled runs some minutes late; the reminder
+# sender also accepts a run up to 10 minutes after the moment.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Waiting for setup
+        if: env.HAS_KEY != 'true'
+        run: echo "Add the FIREBASE_SERVICE_ACCOUNT secret to start sending (docs/NOTIFICATIONS_SETUP.md)."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/notifier/package-lock.json
+      - name: Install
+        if: env.HAS_KEY == 'true'
+        working-directory: tools/notifier
+        run: npm ci --omit=dev
+      - name: Send
+        if: env.HAS_KEY == 'true'
+        working-directory: tools/notifier
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node index.mjs

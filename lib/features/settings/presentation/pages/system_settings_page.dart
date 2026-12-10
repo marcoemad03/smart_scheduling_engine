@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/settings/presentation/widgets/reminder_settings_section.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -271,6 +272,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                   onChanged: (v) => setState(() => _attendance = v),
                 ),
               ]),
+              const ReminderSettingsSection(),
               _section(context, l10n.bkTitle, [
                 Text(l10n.bkHint),
                 const SizedBox(height: 12),

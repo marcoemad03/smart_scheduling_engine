@@ -2277,10 +2277,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waAfterPublishBody =>
-      'Send each employee their shifts on WhatsApp now?';
+      'Everyone gets the new schedule in the app and as a notification. Also send it on WhatsApp?';
 
   @override
-  String get waAfterPublishYes => 'Send on WhatsApp';
+  String get waAfterPublishYes => 'Each person privately';
 
   @override
   String get waAfterPublishLater => 'Later';
@@ -3092,4 +3092,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get auErrorsHint =>
       'Errors that happened on someone\'s screen. Send these to whoever maintains the app.';
+
+  @override
+  String get imMenu => 'Schedule picture for WhatsApp';
+
+  @override
+  String get imTitle => 'Schedule picture';
+
+  @override
+  String get imMaking => 'Making the picture…';
+
+  @override
+  String get imHint =>
+      'Share it to the staff WhatsApp group, or save it and attach it in the group.';
+
+  @override
+  String get imShare => 'Share';
+
+  @override
+  String get imSave => 'Save picture';
+
+  @override
+  String imSaved(String where) {
+    return 'Saved: $where';
+  }
+
+  @override
+  String get imFailed => 'The picture could not be made. Try again.';
+
+  @override
+  String get imPrivateTitle => 'Private message to each person';
+
+  @override
+  String get puTitle => 'Get notified on this device';
+
+  @override
+  String get puWhy =>
+      'Your new schedule, request decisions and a reminder before each clock-in and clock-out, even when the app is closed.';
+
+  @override
+  String get puTurnOn => 'Turn on';
+
+  @override
+  String get puOn => 'Notifications are on for this device.';
+
+  @override
+  String get puOnDone => 'Notifications turned on.';
+
+  @override
+  String get puBlocked =>
+      'Notifications are blocked for this site. Allow them in the browser\'s site settings, then reopen the app.';
+
+  @override
+  String get puFailed => 'Notifications could not be turned on.';
+
+  @override
+  String get puIphone =>
+      'On iPhone: in Safari tap Share, then \"Add to Home Screen\", and open the app from that icon. Then turn notifications on here.';
+
+  @override
+  String get puUnsupported =>
+      'This browser cannot show notifications. Use Chrome, Edge or Safari, or install the app from the browser menu.';
+
+  @override
+  String get rmSection => 'Clock-in reminders';
+
+  @override
+  String get rmHint =>
+      'Sent automatically as a phone notification before each shift starts and ends, to everyone on the published schedule who turned notifications on.';
+
+  @override
+  String get rmEnabled => 'Send reminders';
+
+  @override
+  String get rmBeforeStart => 'Minutes before the shift starts';
+
+  @override
+  String get rmBeforeEnd => 'Minutes before the shift ends';
+
+  @override
+  String rmLastRun(String when) {
+    return 'Sender last ran: $when';
+  }
+
+  @override
+  String get rmNeverRan =>
+      'The sender has not run yet. It starts once the GitHub key is added (see docs/NOTIFICATIONS_SETUP.md).';
+
+  @override
+  String get rmSaved => 'Reminder settings saved.';
+
+  @override
+  String get waAfterPublishGroup => 'Picture for the group';
+
+  @override
+  String get puTest => 'Test notification';
+
+  @override
+  String get puTestTitle => 'Notifications work ✅';
+
+  @override
+  String get puTestBody => 'This is how your reminders will look.';
+
+  @override
+  String get puTestSent =>
+      'Did a notification appear? In 5–10 minutes a second one comes from the server: that one proves reminders will reach you.';
+
+  @override
+  String get puServerTitle => 'Server test ✅';
+
+  @override
+  String get puServerBody => 'Reminders will reach this device.';
 }

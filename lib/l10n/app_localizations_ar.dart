@@ -9,10 +9,10 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'مجدول الاستقبال';
+  String get appName => 'جدول الاستقبال';
 
   @override
-  String get startingApp => 'جارٍ تشغيل مجدول الاستقبال…';
+  String get startingApp => 'جارٍ تشغيل جدول الاستقبال…';
 
   @override
   String get firebaseInitFailed => 'فشل في تهيئة Firebase';
@@ -2279,10 +2279,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waAfterPublishTitle => 'تم نشر الجدول';
 
   @override
-  String get waAfterPublishBody => 'هل ترسل لكل موظف ورديّاته على واتساب الآن؟';
+  String get waAfterPublishBody =>
+      'كل الموظفين هيوصلهم الجدول في البرنامج وكإشعار. تبعته على واتساب كمان؟';
 
   @override
-  String get waAfterPublishYes => 'إرسال على واتساب';
+  String get waAfterPublishYes => 'لكل موظف على الخاص';
 
   @override
   String get waAfterPublishLater => 'لاحقاً';
@@ -3091,4 +3092,115 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get auErrorsHint =>
       'أخطاء حدثت على شاشة أحد المستخدمين. أرسلها لمن يصون البرنامج.';
+
+  @override
+  String get imMenu => 'صورة الجدول للواتساب';
+
+  @override
+  String get imTitle => 'صورة الجدول';
+
+  @override
+  String get imMaking => 'جارٍ تجهيز الصورة…';
+
+  @override
+  String get imHint =>
+      'شاركها في جروب الموظفين على واتساب، أو احفظها وأرفقها في الجروب.';
+
+  @override
+  String get imShare => 'مشاركة';
+
+  @override
+  String get imSave => 'حفظ الصورة';
+
+  @override
+  String imSaved(String where) {
+    return 'تم الحفظ: $where';
+  }
+
+  @override
+  String get imFailed => 'تعذّر تجهيز الصورة. حاول مرة أخرى.';
+
+  @override
+  String get imPrivateTitle => 'رسالة خاصة لكل موظف';
+
+  @override
+  String get puTitle => 'استقبل الإشعارات على الجهاز ده';
+
+  @override
+  String get puWhy =>
+      'جدولك الجديد، والرد على طلباتك، وتذكير قبل كل بصمة حضور وانصراف، حتى والبرنامج مقفول.';
+
+  @override
+  String get puTurnOn => 'تشغيل';
+
+  @override
+  String get puOn => 'الإشعارات شغالة على الجهاز ده.';
+
+  @override
+  String get puOnDone => 'تم تشغيل الإشعارات.';
+
+  @override
+  String get puBlocked =>
+      'الإشعارات مقفولة للموقع ده. اسمح بيها من إعدادات الموقع في المتصفح، وبعدين افتح البرنامج تاني.';
+
+  @override
+  String get puFailed => 'تعذّر تشغيل الإشعارات.';
+
+  @override
+  String get puIphone =>
+      'على الآيفون: من سفاري اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»، وافتح البرنامج من الأيقونة دي. بعدها شغّل الإشعارات من هنا.';
+
+  @override
+  String get puUnsupported =>
+      'المتصفح ده مش بيدعم الإشعارات. استخدم كروم أو إيدج أو سفاري، أو ثبّت البرنامج من قائمة المتصفح.';
+
+  @override
+  String get rmSection => 'تذكير البصمة';
+
+  @override
+  String get rmHint =>
+      'بيتبعت لوحده كإشعار على الموبايل قبل بداية ونهاية كل وردية، لكل اللي في الجدول المنشور وشغّل الإشعارات.';
+
+  @override
+  String get rmEnabled => 'إرسال التذكير';
+
+  @override
+  String get rmBeforeStart => 'قبل بداية الوردية بكام دقيقة';
+
+  @override
+  String get rmBeforeEnd => 'قبل نهاية الوردية بكام دقيقة';
+
+  @override
+  String rmLastRun(String when) {
+    return 'آخر تشغيل للمُرسِل: $when';
+  }
+
+  @override
+  String get rmNeverRan =>
+      'المُرسِل لسه ما اشتغلش. بيبدأ بعد إضافة مفتاح GitHub (شوف docs/NOTIFICATIONS_SETUP.md).';
+
+  @override
+  String get rmSaved => 'تم حفظ إعدادات التذكير.';
+
+  @override
+  String get waAfterPublishGroup => 'صورة للجروب';
+
+  @override
+  String get puTest => 'إشعار تجربة';
+
+  @override
+  String get puTestTitle => 'الإشعارات شغالة ✅';
+
+  @override
+  String get puTestBody => 'كده هيوصلك تذكير البصمة.';
+
+  @override
+  String get puTestSent =>
+      'ظهرلك إشعار؟ كمان 5–10 دقائق هيوصلك إشعار تاني من السيرفر، وده معناه إن تذكير البصمة هيوصلك.';
+
+  @override
+  String get puServerTitle => 'تجربة من السيرفر ✅';
+
+  @override
+  String get puServerBody => 'تذكير البصمة هيوصل للجهاز ده.';
 }

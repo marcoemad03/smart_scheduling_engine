@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/today_shift_card.dart';
 import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:reception_workforce_scheduler/features/notifications/presentation/widgets/push_card.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/employee_shift_status.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/employee_schedule_providers.dart';
 
@@ -61,6 +62,8 @@ class EmployeeDashboardPage extends ConsumerWidget {
                         .textTheme
                         .headlineMedium
                         ?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const PushCard(compact: true),
                 if (nothingPublished) ...[
                   const SizedBox(height: 8),
                   Card(

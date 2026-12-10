@@ -7,6 +7,7 @@ import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:reception_workforce_scheduler/features/notifications/domain/entities/app_notification.dart';
 import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:reception_workforce_scheduler/features/notifications/presentation/widgets/push_card.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
 class NotificationsPage extends ConsumerWidget {
@@ -31,13 +32,25 @@ class NotificationsPage extends ConsumerWidget {
         ),
         data: (list) {
           if (list.isEmpty) {
-            return EmptyState(
-                icon: Icons.notifications_none, title: l10n.noNotificationsYet);
+            return Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(AppSpacing.md),
+                  child: PushCard(),
+                ),
+                Expanded(
+                  child: EmptyState(
+                      icon: Icons.notifications_none,
+                      title: l10n.noNotificationsYet),
+                ),
+              ],
+            );
           }
           return ListView.builder(
             padding: const EdgeInsets.all(AppSpacing.md),
-            itemCount: list.length,
-            itemBuilder: (context, i) => _NotificationCard(list[i]),
+            itemCount: list.length + 1,
+            itemBuilder: (context, i) =>
+                i == 0 ? const PushCard() : _NotificationCard(list[i - 1]),
           );
         },
       ),
@@ -79,6 +92,9 @@ class _NotificationCard extends ConsumerWidget {
                 : '/employee/schedule?week=${DateFormat('yyyy-MM-dd').format(n.weekStart!)}',
             'leave_approved' || 'leave_rejected' => '/employee/leaves',
             'swap_approved' || 'swap_rejected' => '/employee/swaps',
+            'clock_in_reminder' ||
+            'clock_out_reminder' =>
+              '/employee/attendance',
             _ => null,
           };
           if (target != null) context.go(target);
@@ -92,6 +108,8 @@ class _NotificationCard extends ConsumerWidget {
         'schedule_changed' => Icons.edit_calendar,
         'leave_approved' || 'leave_rejected' => Icons.event_busy,
         'swap_approved' || 'swap_rejected' => Icons.swap_horiz,
+        'clock_in_reminder' => Icons.fingerprint,
+        'clock_out_reminder' => Icons.logout,
         _ => Icons.notifications,
       };
 }

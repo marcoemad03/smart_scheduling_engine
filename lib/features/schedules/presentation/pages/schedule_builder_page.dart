@@ -11,6 +11,7 @@ import 'package:reception_workforce_scheduler/features/employees/domain/entities
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/dialogs/generation_report_dialog.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/print_schedule.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/whatsapp_sender.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/viewmodels/scheduler_view_model.dart';
 import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
@@ -105,6 +106,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
               PopupMenuItem(value: 'unpublish', child: Text(l10n.unpublish)),
               const PopupMenuDivider(),
               PopupMenuItem(value: 'print', child: Text(l10n.prMenu)),
+              PopupMenuItem(value: 'image', child: Text(l10n.imMenu)),
             ],
           ),
           const SizedBox(width: 8),
@@ -949,7 +951,7 @@ void _onMenu(BuildContext context, WidgetRef ref, String action,
       _saveDraft(context, ref);
       break;
     case 'publish':
-      ref.read(schedulerViewModelProvider.notifier).publish();
+      _publishAndShare(context, ref);
       break;
     case 'unpublish':
       ref.read(schedulerViewModelProvider.notifier).unpublish();
@@ -957,7 +959,27 @@ void _onMenu(BuildContext context, WidgetRef ref, String action,
     case 'print':
       printSchedule(context, state);
       break;
+    case 'image':
+      showScheduleImage(context, state);
+      break;
   }
+}
+
+Future<void> _publishAndShare(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await ref.read(schedulerViewModelProvider.notifier).publish();
+  } catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text('$e')));
+    return;
+  }
+  if (!context.mounted) return;
+  // publish() reports problems through the view model instead of throwing.
+  if (ref.read(schedulerViewModelProvider).schedule?.status !=
+      ScheduleStatus.published) {
+    return;
+  }
+  await askToShareAfterPublish(context, ref);
 }
 
 Future<void> _autoFill(BuildContext context, WidgetRef ref) async {

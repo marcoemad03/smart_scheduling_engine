@@ -1,11 +1,11 @@
 {
-    "name": "Reception Scheduler",
-    "short_name": "Scheduler",
+    "name": "جدول الاستقبال",
+    "short_name": "جدول الاستقبال",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Reception workforce scheduling.",
+    "description": "جدول ورديات الاستقبال",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
@@ -31,5 +31,7 @@
             "type": "image/png",
             "purpose": "maskable"
         }
-    ]
+    ],
+    "lang": "ar",
+    "dir": "rtl"
 }

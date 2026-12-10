@@ -175,8 +175,13 @@ void main() {
         await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('Mona Tester'), findsOneWidget);
-        expect(find.text('Omar Tester'), findsOneWidget);
+        // On a phone the list starts below the group-picture button.
+        final list = find.byType(Scrollable).last;
+        for (final name in ['Mona Tester', 'Omar Tester']) {
+          await tester.scrollUntilVisible(find.text(name), 200,
+              scrollable: list);
+          expect(find.text(name), findsOneWidget);
+        }
         // Idle has no shifts, so they are not listed.
         expect(find.text('Idle Tester'), findsNothing);
       });
