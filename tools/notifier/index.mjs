@@ -32,8 +32,23 @@ const errors = [];
  * [ttlSeconds] drops the message if the phone stays offline longer (a
  * reminder that arrives hours late is useless).
  */
-async function push(employeeId, { title, body }, link, ttlSeconds) {
-  const snap = await db.collection('pushTokens').where('employeeId', '==', employeeId).get();
+async function push(employeeId, message, link, ttlSeconds) {
+  const uid = (await employee(employeeId))?.authUid ?? '';
+  if (!uid) return 0;
+  return pushToUid(uid, message, link, ttlSeconds);
+}
+
+const employeeCache = new Map();
+async function employee(id) {
+  if (!employeeCache.has(id)) {
+    const d = await db.collection('employees').doc(id).get();
+    employeeCache.set(id, d.exists ? d.data() : null);
+  }
+  return employeeCache.get(id);
+}
+
+async function pushToUid(uid, { title, body }, link, ttlSeconds) {
+  const snap = await db.collection('pushTokens').where('uid', '==', uid).get();
   const tokens = snap.docs.map((d) => d.id);
   if (tokens.length === 0) return 0;
   const res = await messaging.sendEachForMulticast({
@@ -56,7 +71,7 @@ async function push(employeeId, { title, body }, link, ttlSeconds) {
     if (code === 'messaging/registration-token-not-registered' ||
         code === 'messaging/invalid-registration-token' ||
         code === 'messaging/invalid-argument') dead.push(tokens[i]);
-    else if (r.error) errors.push(`push ${employeeId}: ${code} ${r.error.message}`);
+    else if (r.error) errors.push(`push ${uid}: ${code} ${r.error.message}`);
   });
   await Promise.all(dead.map((t) => db.collection('pushTokens').doc(t).delete()));
   stats.pushed += res.successCount;
@@ -86,6 +101,7 @@ async function sendReminders(now, settings) {
 
   const employees = await db.collection('employees').get();
   const people = new Map(employees.docs.map((d) => [d.id, d.data()]));
+  for (const [id, data] of people) employeeCache.set(id, data);
 
   for (const r of due) {
     const a = r.assignment;
@@ -131,12 +147,8 @@ async function answerPushTests() {
     const { title, body } = d.data();
     try {
       await d.ref.delete();
-      const tokens = await db.collection('pushTokens').where('uid', '==', d.id).get();
-      const employeeIds = new Set(tokens.docs.map((t) => t.data().employeeId));
-      for (const employeeId of employeeIds) {
-        await push(employeeId, { title: String(title ?? ''), body: String(body ?? '') },
-          `${APP_URL}/#/employee/notifications`, 30 * 60);
-      }
+      await pushToUid(d.id, { title: String(title ?? ''), body: String(body ?? '') },
+        `${APP_URL}/#/employee/notifications`, 30 * 60);
     } catch (e) {
       stats.failures++;
       errors.push(`push test ${d.id}: ${e.message}`);

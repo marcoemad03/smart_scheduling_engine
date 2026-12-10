@@ -36,10 +36,11 @@ service cloud.firestore {
     }
 
     function ownsEmployee(employeeId) {
+      let linked = userDoc().get('linkedEmployeeId', '');
       return signedIn() &&
         employeeId is string &&
         employeeId != '' &&
-        userDoc().get('linkedEmployeeId', '') == employeeId &&
+        linked == employeeId &&
         get(/databases/$(database)/documents/employees/$(employeeId)).data.get('authUid', '') == request.auth.uid;
     }
 
@@ -190,20 +191,18 @@ service cloud.firestore {
     }
 
     // ---- Push addresses: each device saves its own; only the sender reads ----
+    // Saved under the login uid only; the sender finds the employee through
+    // employees/{id}.authUid, which only admins can set.
     match /pushTokens/{token} {
-      allow read: if isAdmin() ||
-        (signedIn() && resource.data.uid == request.auth.uid);
-      allow create, update: if ownsEmployee(request.resource.data.employeeId) &&
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn() &&
         request.resource.data.uid == request.auth.uid &&
-        request.resource.data.keys().hasOnly(['employeeId', 'uid', 'platform', 'updatedAt']);
-      allow delete: if isAdmin() ||
-        (signedIn() && resource.data.uid == request.auth.uid);
+        request.resource.data.keys().hasOnly(['uid', 'platform', 'updatedAt']);
     }
 
     // ---- Reminder log: written only by the server-side sender ----
     match /reminderLog/{id} {
-      allow read: if isManager();
-      allow write: if false;
+      allow read, write: if false;
     }
 
     // ---- Error reports: any signed-in user files their own, small report ----
@@ -230,7 +229,7 @@ service cloud.firestore {
 
     // ---- Push test: a signed-in user asks the sender to push to their own devices ----
     match /pushTests/{uid} {
-      allow read, delete: if isAdmin();
+      allow read, delete: if false;
       allow create, update: if signedIn() && request.auth.uid == uid &&
         request.resource.data.keys().hasOnly(['title', 'body', 'at']) &&
         request.resource.data.title is string && request.resource.data.title.size() <= 100 &&

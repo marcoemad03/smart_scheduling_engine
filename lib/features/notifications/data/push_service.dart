@@ -77,7 +77,6 @@ class PushService {
     final token = await m.getToken();
     if (token == null || token.isEmpty) return;
     await _db.collection('pushTokens').doc(token).set({
-      'employeeId': employeeId,
       'uid': uid,
       'platform': 'web',
       'updatedAt': Timestamp.now(),
