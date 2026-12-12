@@ -13,6 +13,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/features/notifications/data/push_service.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 import 'package:reception_workforce_scheduler/app/app_shell.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/services/employee_account_service.dart';
@@ -45,6 +46,9 @@ import '../features/help/help_page.dart';
 
 class AppRoutes {
   static final _authNotifier = AuthRoleNotifier();
+
+  /// Sign-in and role state, for screens that wait on it (the login page).
+  static AuthRoleNotifier get auth => _authNotifier;
   static String? _lastPath;
 
   /// The page asked for before the role was known (e.g. a bookmark).
@@ -247,6 +251,25 @@ class AppRoutes {
 
 class AuthRoleNotifier extends ChangeNotifier {
   String? role;
+  bool _firstEvent = false;
+
+  /// True while a saved sign-in is still being restored or the signed-in
+  /// person's role is still loading. The login form is not shown meanwhile.
+  bool get settling {
+    if (!firebaseAvailable || _gaveUp) return false;
+    if (!_firstEvent) return true;
+    try {
+      return FirebaseAuth.instance.currentUser != null && role == null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Set when restoring takes too long, so the login form shows after all.
+  bool _gaveUp = false;
+  Timer? _giveUpTimer;
+
+  static String _cacheKey(String uid) => 'role_cache_$uid';
   bool _disposed = false;
   StreamSubscription? _authSub;
   StreamSubscription? _roleSub;
@@ -256,10 +279,24 @@ class AuthRoleNotifier extends ChangeNotifier {
     try {
       _authSub = FirebaseAuth.instance.authStateChanges().listen((user) async {
         if (_disposed) return;
+        _firstEvent = true;
         await _roleSub?.cancel();
         _roleSub = null;
         role = null;
+        if (user == null) notifyListeners();
         if (user != null) {
+          // The role seen last time on this device lets the app go straight
+          // on; Firestore confirms (or corrects) it a moment later. Real
+          // access is still enforced by the database rules.
+          SharedPreferences? prefs;
+          try {
+            prefs = await SharedPreferences.getInstance();
+            final cached = prefs.getString(_cacheKey(user.uid));
+            if (cached != null && !_disposed) {
+              role = cached;
+              notifyListeners();
+            }
+          } catch (_) {}
           try {
             _roleSub = FirebaseFirestore.instance
                 .collection('users')
@@ -268,6 +305,9 @@ class AuthRoleNotifier extends ChangeNotifier {
                 .listen((doc) {
               if (_disposed) return;
               final newRole = doc.data()?['role'] as String?;
+              if (newRole != null) {
+                prefs?.setString(_cacheKey(user.uid), newRole);
+              }
               if (newRole != null && newRole != role) {
                 role = newRole;
                 notifyListeners();
@@ -284,12 +324,23 @@ class AuthRoleNotifier extends ChangeNotifier {
         }
         notifyListeners();
       });
-    } catch (_) {}
+      // Never leave someone on the waiting screen: after a while show the
+      // login form anyway.
+      _giveUpTimer = Timer(const Duration(seconds: 10), () {
+        if (_disposed || !settling) return;
+        _gaveUp = true;
+        notifyListeners();
+      });
+    } catch (_) {
+      // Sign-in could not start: nothing to wait for.
+      _firstEvent = true;
+    }
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _giveUpTimer?.cancel();
     _authSub?.cancel();
     _roleSub?.cancel();
     super.dispose();

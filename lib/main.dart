@@ -50,7 +50,7 @@ class _BootstrapApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final initialLocale = Locale(initialLocaleCode);
     return FutureBuilder<FirebaseApp?>(
-      future: _initFirebase(),
+      future: _firebaseReady,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return _BootstrapMaterialApp(
@@ -81,7 +81,10 @@ class _BootstrapApp extends StatelessWidget {
     );
   }
 
-  Future<FirebaseApp?> _initFirebase() async {
+  // Started once: building again must not start Firebase again.
+  static final Future<FirebaseApp?> _firebaseReady = _initFirebase();
+
+  static Future<FirebaseApp?> _initFirebase() async {
     try {
       final app = await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reception_workforce_scheduler/app/routes.dart' show AppRoutes;
 import 'package:reception_workforce_scheduler/core/l10n/error_localizer.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/core/utils/validators.dart';
@@ -47,6 +48,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!firebaseAvailable) return _page(context);
+    // While a saved sign-in is restored, show the logo and a spinner rather
+    // than a form the user does not need to fill in.
+    return ListenableBuilder(
+      listenable: AppRoutes.auth,
+      builder: (context, _) =>
+          AppRoutes.auth.settling ? const _Restoring() : _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     if (!firebaseAvailable) {
@@ -294,5 +306,38 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             password: _passwordController.text,
           );
     }
+  }
+}
+
+/// Shown on a fresh open while the saved sign-in is being restored.
+class _Restoring extends StatelessWidget {
+  const _Restoring();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset('assets/images/logo.jpg',
+                  width: 88, height: 88, fit: BoxFit.cover),
+            ),
+            const SizedBox(height: 24),
+            const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(strokeWidth: 3)),
+            const SizedBox(height: 16),
+            Text(l10n.startingApp,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ],
+        ),
+      ),
+    );
   }
 }
