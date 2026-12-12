@@ -7,6 +7,7 @@ import 'package:reception_workforce_scheduler/features/schedules/domain/services
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/shifts/domain/entities/shift_template.dart';
+import 'package:reception_workforce_scheduler/features/shifts/domain/work_periods.dart';
 import 'package:reception_workforce_scheduler/features/availability/domain/entities/availability_block.dart';
 import 'package:reception_workforce_scheduler/features/leaves/domain/entities/leave_request.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/entities/staffing_requirement.dart';
@@ -19,11 +20,16 @@ import 'package:reception_workforce_scheduler/features/settings/domain/entities/
 ///
 /// Hard constraints (an ineligible employee is never assigned):
 /// - no overlapping assignment
-/// - minimum rest period between shifts
 /// - per-employee maximum weekly hours
 /// - maximum consecutive working days
 /// - availability blocks and approved leaves
 /// - area qualification (employee.allowedAreaIds, empty = unrestricted)
+/// - only people with autoSchedule (the manager is placed by hand)
+/// - only the shifts a person normally works (usualShiftIds), when set
+///
+/// A person's usual shift may be long (8-10, 8pm-10am): it fills every part
+/// of the day it covers more than half of. When they have a different fixed
+/// place for another part of the day, the shift is split at that boundary.
 ///
 /// Soft objectives (greedy scoring):
 /// - fair distribution of total hours (highest weight)
@@ -37,7 +43,6 @@ enum AssignBlocker {
   inactive,
   area,
   overlap,
-  rest,
   weeklyHours,
   availability,
   leave,
@@ -81,8 +86,7 @@ class ScheduleGenerator {
       final openings = <_Opening>[];
       for (final req in resolved) {
         if (req.dayOfWeek != 0 && req.dayOfWeek != day.weekday) continue;
-        final need =
-            req.requiredCount - _coveredCount(req, day, fixedAssignments);
+        final need = req.requiredCount - _coveredCount(req, day, working);
         if (need > 0) {
           openings.add(_Opening(req: req, remaining: need));
         }
@@ -105,9 +109,10 @@ class ScheduleGenerator {
           if (aOver != bOver) return aOver - bOver;
           return a.req.areaId.compareTo(b.req.areaId);
         });
-        final req = openings.first.req;
+        final opening = openings.first;
+        final req = opening.req;
         final slot = _slotFor(req, day);
-        final pick = _pickBestEmployee(req.areaId, slot, working);
+        final pick = _pickBestEmployee(req.areaId, slot, working, req: req);
         if (pick == null) {
           unfilled.add(UnfilledSlot(
             date: day,
@@ -119,19 +124,18 @@ class ScheduleGenerator {
           openings.first.remaining = 0;
           continue;
         }
-        working.add(ScheduleAssignment(
-          id: const Uuid().v4(),
-          employeeId: pick.id,
-          areaId: req.areaId,
-          scheduledDate: DateTime(day.year, day.month, day.day),
-          startDateTime: slot.start,
-          endDateTime: slot.end,
-          shiftTemplateId: req.shiftTemplateId,
-          status: AssignmentStatus.draft,
-          createdBy: createdBy,
-          updatedBy: createdBy,
-        ));
-        openings.first.remaining--;
+        final created = _shiftsFor(pick, req, day, working, openings);
+        working.addAll(created);
+        var filledCurrent = false;
+        for (final o in openings) {
+          if (o.remaining <= 0) continue;
+          if (_fills(created, o.req, day)) {
+            o.remaining--;
+            if (identical(o, opening)) filledCurrent = true;
+          }
+        }
+        // Never loop forever on an opening the new shift did not count for.
+        if (!filledCurrent && opening.remaining > 0) opening.remaining--;
       }
     }
 
@@ -228,10 +232,15 @@ class ScheduleGenerator {
     return dayResult.intervals.first.scheduledCount;
   }
 
+  /// People the generator may place: active, not left out (the manager),
+  /// and normally working a shift that fills this window.
+  Iterable<Employee> _pool(ResolvedRequirement? req) => employees.where((e) =>
+      e.isActive && e.autoSchedule && (req == null || _worksWindow(e, req)));
+
   int _eligibleCount(
       String areaId, _TimeWindow slot, List<ScheduleAssignment> working) {
     var n = 0;
-    for (final e in employees) {
+    for (final e in _pool(null)) {
       if (scoreCandidate(e, slot, areaId, working) != null) n++;
     }
     return n;
@@ -240,11 +249,12 @@ class ScheduleGenerator {
   /// Picks the eligible employee with the best (lowest) score, or null when
   /// nobody satisfies all hard constraints.
   Employee? _pickBestEmployee(
-      String areaId, _TimeWindow slot, List<ScheduleAssignment> working) {
+      String areaId, _TimeWindow slot, List<ScheduleAssignment> working,
+      {ResolvedRequirement? req}) {
     Employee? best;
     var bestScore = double.infinity;
 
-    final sortedEmployees = [...employees]
+    final sortedEmployees = [..._pool(req)]
       ..sort((a, b) => a.id.compareTo(b.id));
     for (final e in sortedEmployees) {
       final score = scoreCandidate(e, slot, areaId, working);
@@ -282,8 +292,10 @@ class ScheduleGenerator {
     final slot = _TimeWindow(windowStart, windowEnd);
     final ranked = <GapCandidate>[];
     for (final e in employees) {
-      final score = scoreCandidate(e, slot, areaId, working);
+      var score = scoreCandidate(e, slot, areaId, working);
       if (score == null) continue;
+      // The manager and people outside their usual shifts come last.
+      if (!e.autoSchedule) score += 1000;
       final cap =
           e.maxWeeklyHours > 0 ? e.maxWeeklyHours : settings.maxWeeklyHours;
       ranked.add(GapCandidate(
@@ -332,12 +344,6 @@ class ScheduleGenerator {
       if (slot.start.isBefore(a.endDateTime) &&
           a.startDateTime.isBefore(slot.end)) {
         return AssignBlocker.overlap;
-      }
-      final gapBefore = slot.start.difference(a.endDateTime).inMinutes;
-      final gapAfter = a.startDateTime.difference(slot.end).inMinutes;
-      if ((gapBefore >= 0 && gapBefore < settings.minRestPeriodMinutes) ||
-          (gapAfter >= 0 && gapAfter < settings.minRestPeriodMinutes)) {
-        return AssignBlocker.rest;
       }
     }
 
@@ -401,12 +407,165 @@ class ScheduleGenerator {
     // still breaks ties among the same rank.
     const preferenceWeight = 10.0;
     var score = preferenceWeight * e.preferenceRank(areaId);
+    // A fixed place beats everything else: its owner goes there first and
+    // is only borrowed elsewhere when nobody else can go.
+    final home = e.homeAreaFor(_periodOfWindow(slot));
+    if (home != null) score += home == areaId ? -100.0 : 50.0;
     score += 3.0 * ((currentHours + slotHours) / limit);
     score += 1.0 * (nights + (isNightSlot ? 1 : 0));
     score += 0.5 * (weekendShifts + (isWeekendSlot ? 1 : 0));
     score += 0.01 * slotHours;
     return score;
   }
+
+  // ------------------------------------------------- usual & split shifts
+
+  int _minuteOfDay(DateTime t, DateTime day) =>
+      t.difference(DateTime(day.year, day.month, day.day)).inMinutes;
+
+  WorkPeriod _periodOfWindow(_TimeWindow w) {
+    final day = DateTime(w.start.year, w.start.month, w.start.day);
+    return mainPeriodOf(
+        _minuteOfDay(w.start, day), w.end.difference(w.start).inMinutes);
+  }
+
+  int _reqLength(ResolvedRequirement r) =>
+      (r.isOvernightWindow ? r.endMinute + 1440 : r.endMinute) - r.startMinute;
+
+  int _overlapMinutes(int s1, int e1, int s2, int e2) {
+    final s = s1 > s2 ? s1 : s2;
+    final e = e1 < e2 ? e1 : e2;
+    return e > s ? e - s : 0;
+  }
+
+  /// Whether a stretch [startMinute, endMinute) on the requirement's day
+  /// counts for its window.
+  bool _countsFor(int startMinute, int endMinute, ResolvedRequirement r) {
+    final len = _reqLength(r);
+    return countsForWindow(
+        _overlapMinutes(
+            startMinute, endMinute, r.startMinute, r.startMinute + len),
+        len);
+  }
+
+  List<ShiftTemplateEntity> _usualTemplates(Employee e) {
+    final byId = {for (final t in shiftTemplates) t.templateId: t};
+    return [
+      for (final id in e.usualShiftIds)
+        if (byId[id] != null && byId[id]!.isActive) byId[id]!,
+    ];
+  }
+
+  /// True when [e] has no usual shifts, or one of them fills [req].
+  bool _worksWindow(Employee e, ResolvedRequirement req) {
+    final usual = _usualTemplates(e);
+    if (usual.isEmpty) return true;
+    return usual.any((t) {
+      final s = t.startMinute % 1440;
+      return _countsFor(s, s + t.durationMinutes, req);
+    });
+  }
+
+  /// Whether any of [shifts] (placed on [day]) counts for [req].
+  bool _fills(
+      List<ScheduleAssignment> shifts, ResolvedRequirement req, DateTime day) {
+    final d = DateTime(day.year, day.month, day.day);
+    if (req.dayOfWeek != 0 && req.dayOfWeek != d.weekday) return false;
+    return shifts.any((a) =>
+        a.areaId == req.areaId &&
+        _countsFor(_minuteOfDay(a.startDateTime, d),
+            _minuteOfDay(a.endDateTime, d), req));
+  }
+
+  /// The shift(s) to create when [e] takes [req] on [day]: their best usual
+  /// shift (the one filling the most open needs, then the shortest), split
+  /// where their fixed place changes; or the plain window when they have no
+  /// usual shift that fits.
+  List<ScheduleAssignment> _shiftsFor(
+    Employee e,
+    ResolvedRequirement req,
+    DateTime day,
+    List<ScheduleAssignment> working,
+    List<_Opening> openings,
+  ) {
+    final d = DateTime(day.year, day.month, day.day);
+    final reqPeriod = mainPeriodOf(req.startMinute, _reqLength(req));
+    List<ScheduleAssignment>? best;
+    var bestValue = -1;
+    var bestMinutes = 1 << 30;
+    for (final t in _usualTemplates(e)) {
+      final start = t.startMinute % 1440;
+      if (!_countsFor(start, start + t.durationMinutes, req)) continue;
+      final shifts = _piecesFor(e, req, reqPeriod, d, start, t, working);
+      if (shifts == null) continue;
+      var value = 0;
+      for (final o in openings) {
+        if (o.remaining > 0 && _fills(shifts, o.req, d)) value++;
+      }
+      if (value > bestValue ||
+          (value == bestValue && t.durationMinutes < bestMinutes)) {
+        best = shifts;
+        bestValue = value;
+        bestMinutes = t.durationMinutes;
+      }
+    }
+    if (best != null) return best;
+    final slot = _slotFor(req, d);
+    return [_make(e, req.areaId, d, slot.start, slot.end, req.shiftTemplateId)];
+  }
+
+  /// [t] placed on [day] for [e], cut into one shift per place. The part of
+  /// the day being filled always goes to [req]'s area; other parts go to the
+  /// person's fixed place there, if any. Null when a piece breaks a rule.
+  List<ScheduleAssignment>? _piecesFor(
+    Employee e,
+    ResolvedRequirement req,
+    WorkPeriod reqPeriod,
+    DateTime day,
+    int start,
+    ShiftTemplateEntity t,
+    List<ScheduleAssignment> working,
+  ) {
+    final merged = <List<Object>>[]; // [startMinute, endMinute, areaId]
+    for (final p in splitByPeriod(start, t.durationMinutes)) {
+      final area = p.period == reqPeriod
+          ? req.areaId
+          : (e.homeAreaFor(p.period) ?? req.areaId);
+      if (merged.isNotEmpty && merged.last[2] == area) {
+        merged.last[1] = p.endMinute;
+      } else {
+        merged.add([p.startMinute, p.endMinute, area]);
+      }
+    }
+    final whole = merged.length == 1;
+    final out = <ScheduleAssignment>[];
+    for (final m in merged) {
+      final s = day.add(Duration(minutes: m[0] as int));
+      final en = day.add(Duration(minutes: m[1] as int));
+      final area = m[2] as String;
+      if (_hardBlocker(e, _TimeWindow(s, en), area, [...working, ...out]) !=
+          null) {
+        return null;
+      }
+      out.add(_make(e, area, day, s, en, whole ? t.templateId : null));
+    }
+    return out;
+  }
+
+  ScheduleAssignment _make(Employee e, String areaId, DateTime day,
+          DateTime start, DateTime end, String? templateId) =>
+      ScheduleAssignment(
+        id: const Uuid().v4(),
+        employeeId: e.id,
+        areaId: areaId,
+        scheduledDate: DateTime(day.year, day.month, day.day),
+        startDateTime: start,
+        endDateTime: end,
+        shiftTemplateId: templateId,
+        status: AssignmentStatus.draft,
+        createdBy: createdBy,
+        updatedBy: createdBy,
+      );
 
   bool _overlapsBlock(_TimeWindow slot, AvailabilityBlock block) =>
       block.overlaps(slot.start, slot.end);

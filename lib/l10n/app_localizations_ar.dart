@@ -3203,4 +3203,111 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get puServerBody => 'تذكير البصمة هيوصل للجهاز ده.';
+
+  @override
+  String get wsSection => 'نظام شغله';
+
+  @override
+  String get wsSectionHint => 'الجدول التلقائي بيمشي على الإعدادات دي.';
+
+  @override
+  String get wsAuto => 'يتوزع تلقائي في الجدول';
+
+  @override
+  String get wsAutoOff =>
+      'مش بيتحط تلقائي (زي مدير الاستقبال). تقدر تحطه بإيدك عند الحاجة.';
+
+  @override
+  String get wsHomeMorning => 'مكانه الثابت الصبح';
+
+  @override
+  String get wsHomeEvening => 'مكانه الثابت بليل';
+
+  @override
+  String get wsHomeNight => 'مكانه الثابت في النايت';
+
+  @override
+  String get wsNoHome => 'مفيش، أي مكان';
+
+  @override
+  String get wsUsualShifts => 'الورديات اللي بيشتغلها';
+
+  @override
+  String get wsUsualShiftsHint =>
+      'لو مختارتش حاجة، بياخد وردية الفترة العادية.';
+
+  @override
+  String get periodMorning => 'الصبح';
+
+  @override
+  String get periodEvening => 'بليل';
+
+  @override
+  String get periodNight => 'النايت';
+
+  @override
+  String get rpButton => 'جهّز نظام الاستقبال';
+
+  @override
+  String get rpTitle => 'تجهيز نظام الاستقبال';
+
+  @override
+  String get rpIntro =>
+      'هيضيف الورديات اللي ناقصة، ويحط الأعداد دي لكل يوم في الأسبوع. الأماكن التانية مش هتتغير.';
+
+  @override
+  String get rpShifts => 'ورديات هتتضاف';
+
+  @override
+  String get rpNoShifts => 'كل الورديات موجودة.';
+
+  @override
+  String get rpPlaces => 'العدد: الصبح / بليل / النايت';
+
+  @override
+  String rpRow(String place, int morning, int evening, int night) {
+    return '$place: $morning / $evening / $night';
+  }
+
+  @override
+  String rpMissing(String names) {
+    return 'مش لاقي الأماكن دي، ضيفها من «الأماكن» وارجع: $names';
+  }
+
+  @override
+  String get rpNote =>
+      'المراجعة بليل وأي حاجة بتتغير، عدّلها بعد كده في الجدول لكل يوم.';
+
+  @override
+  String get rpApply => 'طبّق';
+
+  @override
+  String get rpDone => 'اتجهز نظام الاستقبال';
+
+  @override
+  String get rpFailed => 'محصلش حفظ. جرّب تاني.';
+
+  @override
+  String get wgHint =>
+      'اسحب أي وردية لخانة تانية عشان تنقلها، ولو الخانة فيها وردية هيتبدّلوا. اضغط على خانة فاضية عشان تضيف وردية.';
+
+  @override
+  String get wgManual => 'يدوي';
+
+  @override
+  String wgExtraHours(String hours) {
+    return '+$hours س زيادة';
+  }
+
+  @override
+  String get wgCoverage => 'التغطية: موجود / مطلوب';
+
+  @override
+  String get wgMoved => 'اتنقلت الوردية';
+
+  @override
+  String get wgSwapped => 'اتبدّلت الورديتين';
+
+  @override
+  String get wgForce => 'نفّذ برضه';
 }

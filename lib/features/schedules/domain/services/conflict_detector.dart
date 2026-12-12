@@ -70,7 +70,6 @@ class ConflictDetector {
     conflicts.addAll(_detectEmployeeTimeOverlap(assignment, others));
     // NOTE: multiple employees may legitimately share an area simultaneously
     // (configurable staffing counts), so same-area overlap is NOT a conflict.
-    conflicts.addAll(_detectRestPeriodViolation(assignment, others));
     conflicts.addAll(_detectMaxHoursViolation(assignment, others));
     conflicts.addAll(_detectAvailabilityConflict(assignment));
     conflicts.addAll(_detectLeaveConflict(assignment));
@@ -152,41 +151,6 @@ class ConflictDetector {
         assignmentId2: existing.id,
         message: 'Employee already scheduled during this time',
       ));
-    }
-    return conflicts;
-  }
-
-  List<ScheduleConflict> _detectRestPeriodViolation(
-    ScheduleAssignment newAssignment,
-    List<ScheduleAssignment> existing,
-  ) {
-    final conflicts = <ScheduleConflict>[];
-    final employeeAssignments = existing.where(
-      (a) => a.employeeId == newAssignment.employeeId,
-    );
-    for (final existing in employeeAssignments) {
-      if (newAssignment.overlapsWith(existing)) continue;
-      final gapBefore = newAssignment.startDateTime
-          .difference(existing.endDateTime)
-          .inMinutes;
-      final gapAfter = existing.startDateTime
-          .difference(newAssignment.endDateTime)
-          .inMinutes;
-      final gap = newAssignment.startDateTime.isAfter(existing.endDateTime)
-          ? gapBefore
-          : gapAfter;
-      if (gap.abs() < settings.minRestPeriodMinutes && gap != 0) {
-        conflicts.add(ScheduleConflict(
-          id: const Uuid().v4(),
-          type: ConflictType.insufficientRest,
-          severity: ConflictSeverity.warning,
-          employeeId: newAssignment.employeeId,
-          assignmentId1: newAssignment.id,
-          assignmentId2: existing.id,
-          message:
-              'Insufficient rest period (${gap.abs()} mins < ${settings.minRestPeriodMinutes} mins required)',
-        ));
-      }
     }
     return conflicts;
   }

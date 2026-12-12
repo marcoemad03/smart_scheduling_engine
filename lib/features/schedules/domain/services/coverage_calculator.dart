@@ -1,12 +1,14 @@
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
+import 'package:reception_workforce_scheduler/features/shifts/domain/work_periods.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/entities/staffing_requirement.dart';
 
 /// Pure Dart coverage engine. Independent from any UI or persistence layer so
 /// it can be reused by an automated scheduler, tests, or exports.
 ///
 /// Coverage is calculated from actual time ranges, not shift names:
-/// - A shift 08:00 -> 20:00 covers whatever portion of a requirement window
-///   lies between 08:00 and 20:00.
+/// - A person counts for a requirement window when their shifts in that area
+///   cover MORE THAN HALF of it. A shift 08:00 -> 20:00 counts for the
+///   morning (08-15) and the evening (15-22), since it covers 5 of 7 hours.
 /// - Overnight shifts (e.g. 22:00 -> 06:00 next day) are split at midnight:
 ///   the late-night piece is measured on the anchor day and the early-morning
 ///   piece is measured on the following day.
@@ -61,6 +63,7 @@ class CoverageCalculator {
         }
       }
 
+      final counted = _countCovering(assignments, req, dayStart);
       var scheduledMin = 1 << 30;
       var peakMax = 0;
       for (final piece in pieces) {
@@ -93,12 +96,34 @@ class CoverageCalculator {
         startMinute: req.startMinute,
         endMinute: req.endMinute,
         requiredCount: req.requiredCount,
-        scheduledCount: scheduledMin == 1 << 30 ? 0 : scheduledMin,
+        scheduledCount: counted,
         peakScheduledCount: peakMax,
       ));
     }
 
     return DayCoverageResult(date: dayStart, intervals: intervals);
+  }
+
+  /// People whose shifts in [req]'s area cover more than half its window.
+  int _countCovering(List<ScheduleAssignment> assignments,
+      ResolvedRequirement req, DateTime dayStart) {
+    final length =
+        (req.isOvernightWindow ? req.endMinute + 1440 : req.endMinute) -
+            req.startMinute;
+    final winStart = dayStart.add(Duration(minutes: req.startMinute));
+    final winEnd = winStart.add(Duration(minutes: length));
+    final minutesByPerson = <String, int>{};
+    for (final a in assignments) {
+      if (a.areaId != req.areaId) continue;
+      final s = a.startDateTime.isAfter(winStart) ? a.startDateTime : winStart;
+      final e = a.endDateTime.isBefore(winEnd) ? a.endDateTime : winEnd;
+      if (!e.isAfter(s)) continue;
+      minutesByPerson[a.employeeId] =
+          (minutesByPerson[a.employeeId] ?? 0) + e.difference(s).inMinutes;
+    }
+    return minutesByPerson.values
+        .where((m) => countsForWindow(m, length))
+        .length;
   }
 
   WeekCoverageResult calculateForWeek({
@@ -205,8 +230,7 @@ class IntervalCoverage {
   final int endMinute;
   final int requiredCount;
 
-  /// Guaranteed (minimum) number of employees present at any moment inside
-  /// the requirement window.
+  /// People who cover more than half of the requirement window.
   final int scheduledCount;
 
   /// Peak number of employees present at any moment inside the window.

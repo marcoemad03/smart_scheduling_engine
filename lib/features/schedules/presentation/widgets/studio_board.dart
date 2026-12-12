@@ -41,7 +41,6 @@ String blockerText(AppLocalizations l10n, AssignBlocker b) => switch (b) {
       AssignBlocker.inactive => l10n.blkInactive,
       AssignBlocker.area => l10n.blkArea,
       AssignBlocker.overlap => l10n.blkOverlap,
-      AssignBlocker.rest => l10n.blkRest,
       AssignBlocker.weeklyHours => l10n.blkWeeklyHours,
       AssignBlocker.availability => l10n.blkAvailability,
       AssignBlocker.leave => l10n.blkLeave,

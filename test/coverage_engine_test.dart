@@ -100,12 +100,12 @@ void main() {
       );
 
       expect(result.totalRequired, 5);
-      // Morning window: min 2 employees -> OK. Evening window 15:00-22:00:
-      // e2 leaves at 20:00 -> guaranteed level is 0 -> missing 2.
+      // Morning: 2 people -> OK. Evening 15:00-22:00: e2 works until 20:00,
+      // 5 of 7 hours (more than half) -> counts as 1, missing 1.
       // Night: nobody -> missing 1.
-      expect(result.totalScheduled, 2);
-      expect(result.totalMissing, 3);
-      expect(result.coveragePercentage, closeTo(40.0, 0.1));
+      expect(result.totalScheduled, 3);
+      expect(result.totalMissing, 2);
+      expect(result.coveragePercentage, closeTo(60.0, 0.1));
       expect(result.status, CoverageStatus.understaffed);
     });
 
@@ -277,7 +277,6 @@ void main() {
       settings = SystemSettings(
         settingsId: 'default',
         maxWeeklyHours: 48,
-        minRestPeriodMinutes: 480,
         workingHoursStart: 0,
         workingHoursEnd: 1440,
         allowCustomSchedules: true,
@@ -343,16 +342,6 @@ void main() {
       final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.employeeTimeOverlap),
-        isTrue,
-      );
-    });
-
-    test('flags insufficient rest between shifts', () {
-      final existing = [_on(0, 480, 900)]; // ends 15:00
-      final newOne = _on(0, 960, 1320); // starts 16:00 -> only 60m rest
-      final conflicts = detector.detectAssignmentConflicts(newOne, existing);
-      expect(
-        conflicts.any((c) => c.type == ConflictType.insufficientRest),
         isTrue,
       );
     });

@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class SystemSettings {
   final String settingsId;
   final double maxWeeklyHours;
-  final int minRestPeriodMinutes;
   final int workingHoursStart;
   final int workingHoursEnd;
   final bool allowCustomSchedules;
@@ -28,7 +27,6 @@ class SystemSettings {
   SystemSettings({
     required this.settingsId,
     required this.maxWeeklyHours,
-    required this.minRestPeriodMinutes,
     required this.workingHoursStart,
     required this.workingHoursEnd,
     required this.allowCustomSchedules,
@@ -50,7 +48,6 @@ class SystemSettings {
   factory SystemSettings.defaults({String updatedBy = ''}) => SystemSettings(
         settingsId: 'default',
         maxWeeklyHours: 48,
-        minRestPeriodMinutes: 480,
         workingHoursStart: 480,
         workingHoursEnd: 1320,
         allowCustomSchedules: true,
@@ -65,7 +62,6 @@ class SystemSettings {
     return SystemSettings(
       settingsId: id,
       maxWeeklyHours: (d['maxWeeklyHours'] as num?)?.toDouble() ?? 48,
-      minRestPeriodMinutes: d['minRestPeriodMinutes'] as int? ?? 480,
       workingHoursStart: d['workingHoursStart'] as int? ?? 480,
       workingHoursEnd: d['workingHoursEnd'] as int? ?? 1320,
       allowCustomSchedules: d['allowCustomSchedules'] as bool? ?? true,
@@ -88,7 +84,6 @@ class SystemSettings {
 
   Map<String, dynamic> toMap() => {
         'maxWeeklyHours': maxWeeklyHours,
-        'minRestPeriodMinutes': minRestPeriodMinutes,
         'workingHoursStart': workingHoursStart,
         'workingHoursEnd': workingHoursEnd,
         'allowCustomSchedules': allowCustomSchedules,

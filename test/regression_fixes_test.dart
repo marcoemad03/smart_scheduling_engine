@@ -46,7 +46,7 @@ AvailabilityBlock _block({
 
 void main() {
   group('CoverageCalculator overnight windows', () {
-    test('late-night piece uncovered => requirement is NOT covered', () {
+    test('covering less than half of the night => NOT covered', () {
       final monday = _monday();
       final template = ShiftTemplateEntity(
         templateId: 'night',
@@ -71,19 +71,29 @@ void main() {
         template
       ]);
 
-      // Somebody covers only Tuesday 00:00-06:00 (the early-morning piece);
-      // nobody covers Monday 22:00-24:00.
+      // Somebody covers only Tuesday 03:00-06:00: 3 of the 8 night hours.
       final tuesday = monday.add(const Duration(days: 1));
       final result = const CoverageCalculator().calculateForDay(
         day: monday,
         assignments: [
-          _a('a', tuesday, tuesday.add(const Duration(hours: 6))),
+          _a('a', tuesday.add(const Duration(hours: 3)),
+              tuesday.add(const Duration(hours: 6))),
         ],
         requirements: requirement,
       );
 
       expect(result.totalScheduled, 0);
       expect(result.totalMissing, 1);
+
+      // 00:00-06:00 is 6 of 8 hours, more than half: it counts.
+      final most = const CoverageCalculator().calculateForDay(
+        day: monday,
+        assignments: [
+          _a('b', tuesday, tuesday.add(const Duration(hours: 6))),
+        ],
+        requirements: requirement,
+      );
+      expect(most.totalScheduled, 1);
     });
   });
 
@@ -182,7 +192,6 @@ void main() {
     test('SystemSettings.defaults is the single default set', () {
       final s = SystemSettings.defaults();
       expect(s.maxWeeklyHours, 48);
-      expect(s.minRestPeriodMinutes, 480);
       expect(s.maxConsecutiveWorkingDays, 6);
     });
   });

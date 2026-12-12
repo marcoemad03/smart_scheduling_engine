@@ -58,7 +58,6 @@ class SystemSettingsViewModel
     await dataSource.save(SystemSettings(
       settingsId: settings.settingsId,
       maxWeeklyHours: settings.maxWeeklyHours,
-      minRestPeriodMinutes: settings.minRestPeriodMinutes,
       workingHoursStart: settings.workingHoursStart,
       workingHoursEnd: settings.workingHoursEnd,
       allowCustomSchedules: settings.allowCustomSchedules,

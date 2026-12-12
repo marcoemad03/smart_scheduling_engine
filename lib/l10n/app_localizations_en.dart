@@ -3203,4 +3203,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get puServerBody => 'Reminders will reach this device.';
+
+  @override
+  String get wsSection => 'How they work';
+
+  @override
+  String get wsSectionHint => 'The automatic schedule follows these settings.';
+
+  @override
+  String get wsAuto => 'Placed by the automatic schedule';
+
+  @override
+  String get wsAutoOff =>
+      'Left out of the automatic schedule (like the reception manager). You can still place them by hand.';
+
+  @override
+  String get wsHomeMorning => 'Fixed place, morning';
+
+  @override
+  String get wsHomeEvening => 'Fixed place, evening';
+
+  @override
+  String get wsHomeNight => 'Fixed place, night';
+
+  @override
+  String get wsNoHome => 'None, anywhere';
+
+  @override
+  String get wsUsualShifts => 'Shifts they work';
+
+  @override
+  String get wsUsualShiftsHint =>
+      'If none is picked, they get the plain shift of the part of the day.';
+
+  @override
+  String get periodMorning => 'Morning';
+
+  @override
+  String get periodEvening => 'Evening';
+
+  @override
+  String get periodNight => 'Night';
+
+  @override
+  String get rpButton => 'Set up reception';
+
+  @override
+  String get rpTitle => 'Set up reception';
+
+  @override
+  String get rpIntro =>
+      'Adds the missing shifts and sets these numbers for every day of the week. Other places are not changed.';
+
+  @override
+  String get rpShifts => 'Shifts to add';
+
+  @override
+  String get rpNoShifts => 'All shifts already exist.';
+
+  @override
+  String get rpPlaces => 'Numbers: morning / evening / night';
+
+  @override
+  String rpRow(String place, int morning, int evening, int night) {
+    return '$place: $morning / $evening / $night';
+  }
+
+  @override
+  String rpMissing(String names) {
+    return 'These places were not found; add them under Places and come back: $names';
+  }
+
+  @override
+  String get rpNote =>
+      'Change the evening review and anything that varies afterwards, per day, in the grid.';
+
+  @override
+  String get rpApply => 'Apply';
+
+  @override
+  String get rpDone => 'Reception is set up';
+
+  @override
+  String get rpFailed => 'Could not save. Try again.';
+
+  @override
+  String get wgHint =>
+      'Drag a shift onto another cell to move it; onto a cell with a shift to swap them. Tap an empty cell to add a shift.';
+
+  @override
+  String get wgManual => 'Manual';
+
+  @override
+  String wgExtraHours(String hours) {
+    return '+${hours}h extra';
+  }
+
+  @override
+  String get wgCoverage => 'Coverage: filled / needed';
+
+  @override
+  String get wgMoved => 'Shift moved';
+
+  @override
+  String get wgSwapped => 'Shifts swapped';
+
+  @override
+  String get wgForce => 'Do it anyway';
 }

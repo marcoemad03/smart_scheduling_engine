@@ -14,11 +14,13 @@ class AssignmentDialog extends ConsumerStatefulWidget {
 
   /// Area preselected when adding a new shift (ignored when editing).
   final String? initialAreaId;
+  final String? initialEmployeeId;
 
   const AssignmentDialog({
     Key? key,
     this.assignment,
     this.initialAreaId,
+    this.initialEmployeeId,
     required this.initialDate,
     required this.employees,
     required this.areas,
@@ -42,7 +44,9 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
     super.initState();
     final a = widget.assignment;
     employeeId = a?.employeeId ??
-        (widget.employees.isNotEmpty ? widget.employees.first.id : null);
+        (widget.employees.any((e) => e.id == widget.initialEmployeeId)
+            ? widget.initialEmployeeId
+            : (widget.employees.isNotEmpty ? widget.employees.first.id : null));
     areaId = a?.areaId ??
         (widget.areas.any((x) => x.areaId == widget.initialAreaId)
             ? widget.initialAreaId

@@ -21,6 +21,7 @@ import 'package:reception_workforce_scheduler/features/schedules/domain/services
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/conflict_panel.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/smart_builder.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/studio_board.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/week_grid.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/whatsapp_sender.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/shift_display_helper.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
@@ -43,7 +44,7 @@ enum _DayHealth { empty, ok, short, issues }
 
 class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
   int _dayIndex = -1;
-  int _tab = 0;
+  int _tab = 1;
 
   @override
   void initState() {
@@ -155,8 +156,20 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                         context, state, days[_dayIndex.clamp(0, 6)],
                         areaId: areaId),
                   ),
-                ] else
-                  _weekView(context, state, days),
+                ] else if (state.employees.isEmpty)
+                  _weekView(context, state, days)
+                else
+                  WeekGrid(
+                    days: days,
+                    onOpenAssignment: (a) =>
+                        _showAssignmentMenu(context, state, a),
+                    onAddShift: (emp, day) =>
+                        _showAddDialog(context, state, day, employeeId: emp.id),
+                    onOpenDay: (i) => setState(() {
+                      _dayIndex = i;
+                      _tab = 0;
+                    }),
+                  ),
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.boardAlertsSection,
                     style: Theme.of(context).textTheme.titleMedium),
@@ -749,12 +762,13 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
   }
 
   void _showAddDialog(BuildContext context, SchedulerState state, DateTime date,
-      {String? areaId}) {
+      {String? areaId, String? employeeId}) {
     showDialog(
       context: context,
       builder: (_) => AssignmentDialog(
         initialDate: date,
         initialAreaId: areaId,
+        initialEmployeeId: employeeId,
         employees: state.employees,
         areas: state.areas,
       ),

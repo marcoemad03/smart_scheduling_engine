@@ -15,6 +15,8 @@ import 'package:reception_workforce_scheduler/features/employees/domain/services
 import 'package:reception_workforce_scheduler/features/employees/presentation/widgets/preferred_areas_editor.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/whatsapp_link.dart';
 import 'package:reception_workforce_scheduler/features/settings/data/system_settings_repository.dart';
+import 'package:reception_workforce_scheduler/features/shifts/data/shift_templates_repository.dart';
+import 'package:reception_workforce_scheduler/features/shifts/domain/work_periods.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
 /// Localizes account-provisioning errors for display.
@@ -65,6 +67,9 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
   late bool _active;
   late Set<String> _allowed;
   late List<String> _preferred;
+  late bool _autoSchedule;
+  late Map<String, String> _homeAreas;
+  late Set<String> _usualShifts;
   late bool _createAccount;
   bool _showPassword = false;
   String _initialRole = 'employee';
@@ -93,6 +98,9 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
     _active = e?.isActive ?? true;
     _allowed = {...?e?.allowedAreaIds};
     _preferred = [...?e?.preferredAreaIds];
+    _autoSchedule = e?.autoSchedule ?? true;
+    _homeAreas = {...?e?.homeAreas};
+    _usualShifts = {...?e?.usualShiftIds};
     _createAccount = _isCreate;
     _load();
   }
@@ -261,6 +269,12 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
         allowedAreaIds: _allowed.toList(),
         preferredAreaIds: _preferred,
         isActive: _active,
+        autoSchedule: _autoSchedule,
+        homeAreas: {
+          for (final e in _homeAreas.entries)
+            if (e.value.isNotEmpty) e.key: e.value,
+        },
+        usualShiftIds: _usualShifts.toList(),
         employeeCode: _code.text.trim(),
         notes: _notes.text.trim(),
         authUid: authUid,
@@ -300,6 +314,21 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
     final theme = Theme.of(context);
     final c = theme.colorScheme;
     final activeAreas = _areas.where((a) => a.isActive).toList();
+    final templates =
+        (ref.watch(shiftTemplatesProvider).valueOrNull ?? const [])
+            .where((t) => t.isActive || _usualShifts.contains(t.templateId))
+            .toList();
+
+    String periodLabel(WorkPeriod p) => switch (p) {
+          WorkPeriod.morning => l10n.wsHomeMorning,
+          WorkPeriod.evening => l10n.wsHomeEvening,
+          WorkPeriod.night => l10n.wsHomeNight,
+        };
+
+    String hm(int m) {
+      final x = m % 1440;
+      return '${(x ~/ 60).toString().padLeft(2, '0')}:${(x % 60).toString().padLeft(2, '0')}';
+    }
 
     Widget heading(String text, {String? hint}) => Padding(
           padding:
@@ -447,6 +476,46 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
               areas: _areas,
               preferredAreaIds: _preferred,
               onChanged: (ids) => setState(() => _preferred = ids),
+            ),
+            heading(l10n.wsSection, hint: l10n.wsSectionHint),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.wsAuto),
+              subtitle: _autoSchedule ? null : Text(l10n.wsAutoOff),
+              value: _autoSchedule,
+              onChanged: (v) => setState(() => _autoSchedule = v),
+            ),
+            for (final p in WorkPeriod.values) ...[
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                value: activeAreas.any((a) => a.areaId == _homeAreas[p.name])
+                    ? _homeAreas[p.name]
+                    : '',
+                isExpanded: true,
+                decoration: InputDecoration(labelText: periodLabel(p)),
+                items: [
+                  DropdownMenuItem(value: '', child: Text(l10n.wsNoHome)),
+                  for (final a in activeAreas)
+                    DropdownMenuItem(value: a.areaId, child: Text(a.name)),
+                ],
+                onChanged: (v) => setState(() => _homeAreas[p.name] = v ?? ''),
+              ),
+            ],
+            heading(l10n.wsUsualShifts, hint: l10n.wsUsualShiftsHint),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final t in templates)
+                  FilterChip(
+                    label: Text(
+                        '${t.name}  ${hm(t.startMinute)}–${hm(t.startMinute + t.durationMinutes)}'),
+                    selected: _usualShifts.contains(t.templateId),
+                    onSelected: (sel) => setState(() => sel
+                        ? _usualShifts.add(t.templateId)
+                        : _usualShifts.remove(t.templateId)),
+                  ),
+              ],
             ),
             heading(l10n.accountSection),
             if (_hasAccount)

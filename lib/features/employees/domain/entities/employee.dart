@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/features/shifts/domain/work_periods.dart';
+
 class Employee {
   final String id;
   final String firstName;
@@ -15,6 +17,19 @@ class Employee {
   final List<String> preferredAreaIds;
 
   final bool isActive;
+
+  /// False for people the generator must leave out (e.g. the reception
+  /// manager). They can still be placed by hand when needed.
+  final bool autoSchedule;
+
+  /// Fixed place per part of the day ('morning' / 'evening' / 'night' to an
+  /// area id). A part with no entry has no fixed place.
+  final Map<String, String> homeAreas;
+
+  /// Shift templates this person normally works (e.g. 8-3, 8-10). Empty
+  /// means the plain shift of whatever part of the day is being filled.
+  final List<String> usualShiftIds;
+
   final String employeeCode;
   final String notes;
   final String authUid;
@@ -32,6 +47,9 @@ class Employee {
     this.allowedAreaIds = const [],
     this.preferredAreaIds = const [],
     required this.isActive,
+    this.autoSchedule = true,
+    this.homeAreas = const {},
+    this.usualShiftIds = const [],
     this.employeeCode = '',
     this.notes = '',
     this.authUid = '',
@@ -47,8 +65,11 @@ class Employee {
 
   /// Whether the employee is allowed to work in [areaId]. An employee with
   /// no explicit allowed areas may work everywhere (existing behavior).
+  /// A fixed place always counts as allowed.
   bool isAllowedInArea(String areaId) =>
-      allowedAreaIds.isEmpty || allowedAreaIds.contains(areaId);
+      allowedAreaIds.isEmpty ||
+      allowedAreaIds.contains(areaId) ||
+      homeAreas.containsValue(areaId);
 
   /// Soft rank for [areaId]: 0 = highest preference. Unlisted areas rank
   /// after every listed one. An empty preference list is neutral (all 0).
@@ -56,6 +77,23 @@ class Employee {
     if (preferredAreaIds.isEmpty) return 0;
     final index = preferredAreaIds.indexOf(areaId);
     return index >= 0 ? index : preferredAreaIds.length;
+  }
+
+  /// The fixed place for [period], or null when there is none.
+  String? homeAreaFor(WorkPeriod period) {
+    final id = homeAreas[period.name];
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
+  bool get hasHomeArea => homeAreas.values.any((v) => v.isNotEmpty);
+
+  static Map<String, String> _homeAreas(dynamic value) {
+    if (value is! Map) return const {};
+    return {
+      for (final e in value.entries)
+        if (e.value is String && (e.value as String).isNotEmpty)
+          '${e.key}': e.value as String,
+    };
   }
 
   static List<String> _ids(dynamic value) {
@@ -82,6 +120,9 @@ class Employee {
       allowedAreaIds: allowedExplicit ? allowed : legacyAllowed,
       preferredAreaIds: _ids(d['preferredAreaIds']),
       isActive: d['isActive'] as bool? ?? true,
+      autoSchedule: d['autoSchedule'] as bool? ?? true,
+      homeAreas: _homeAreas(d['homeAreas']),
+      usualShiftIds: _ids(d['usualShiftIds']),
       employeeCode: d['employeeCode'] as String? ?? '',
       notes: d['notes'] as String? ?? '',
       authUid: d['authUid'] as String? ?? '',
@@ -106,6 +147,9 @@ class Employee {
         // Legacy readers treated this list as qualification, not preference.
         'preferredAreas': allowedAreaIds,
         'isActive': isActive,
+        'autoSchedule': autoSchedule,
+        'homeAreas': homeAreas,
+        'usualShiftIds': usualShiftIds,
         'employeeCode': employeeCode,
         'notes': notes,
         'authUid': authUid,
@@ -120,6 +164,9 @@ class Employee {
     List<String>? allowedAreaIds,
     List<String>? preferredAreaIds,
     bool? isActive,
+    bool? autoSchedule,
+    Map<String, String>? homeAreas,
+    List<String>? usualShiftIds,
     String? employeeCode,
     String? notes,
     String? authUid,
@@ -135,6 +182,9 @@ class Employee {
       allowedAreaIds: allowedAreaIds ?? this.allowedAreaIds,
       preferredAreaIds: preferredAreaIds ?? this.preferredAreaIds,
       isActive: isActive ?? this.isActive,
+      autoSchedule: autoSchedule ?? this.autoSchedule,
+      homeAreas: homeAreas ?? this.homeAreas,
+      usualShiftIds: usualShiftIds ?? this.usualShiftIds,
       employeeCode: employeeCode ?? this.employeeCode,
       notes: notes ?? this.notes,
       authUid: authUid ?? this.authUid,

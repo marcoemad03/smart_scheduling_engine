@@ -950,6 +950,29 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     await _mutateAssignments(updated, id);
   }
 
+  /// Gives a shift to another person, on a new window (week table drag).
+  Future<void> moveToEmployee(
+    String id, {
+    required String employeeId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final schedule = state.schedule;
+    if (schedule == null) return;
+    final day = DateTime(start.year, start.month, start.day);
+    final updated = schedule.assignments.map((a) {
+      if (a.id != id) return a;
+      return a.copyWith(
+        employeeId: employeeId,
+        scheduledDate: day,
+        startDateTime: start,
+        endDateTime: end,
+        updatedBy: currentUserId,
+      );
+    }).toList();
+    await _mutateAssignments(updated, id);
+  }
+
   /// Why the two shifts cannot swap owners, or null when they can.
   AssignBlocker? swapBlocker(String idA, String idB) {
     final schedule = state.schedule;

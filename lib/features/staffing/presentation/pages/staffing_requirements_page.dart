@@ -9,7 +9,10 @@ import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/employees/data/employees_repository.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
+import 'package:reception_workforce_scheduler/features/setup/domain/reception_preset.dart';
 import 'package:reception_workforce_scheduler/features/setup/domain/starter_pack.dart';
+import 'package:reception_workforce_scheduler/features/shifts/domain/work_periods.dart';
+import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/features/shifts/data/shift_templates_repository.dart';
 import 'package:reception_workforce_scheduler/features/shifts/domain/entities/shift_template.dart';
 import 'package:reception_workforce_scheduler/features/staffing/data/staffing_patterns.dart';
@@ -176,6 +179,87 @@ class _StaffingRequirementsPageState
     }
   }
 
+  /// Adds the reception's shifts and numbers after the admin confirms.
+  Future<void> _reception(
+      List<ReceptionArea> areas,
+      List<ShiftTemplateEntity> templates,
+      List<StaffingRequirementEntity> existing) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final plan = planReception(areas, templates);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => _ReceptionDialog(plan: plan),
+    );
+    if (ok != true || !mounted) return;
+    final shifts = ref.read(shiftTemplatesProvider.notifier);
+    final staffing = ref.read(staffingViewModelProvider.notifier);
+    setState(() => _saving = true);
+    try {
+      final periodIds = <WorkPeriod, String>{
+        for (final e in plan.periodTemplates.entries)
+          if (e.value != null) e.key: e.value!.templateId,
+      };
+      for (final s in plan.shiftsToCreate) {
+        final id = const Uuid().v4();
+        final now = DateTime.now();
+        await shifts.save(ShiftTemplateEntity(
+          templateId: id,
+          name: s.name,
+          startMinute: s.startMinute,
+          durationMinutes: s.durationMinutes,
+          isNightShift: s.isNight,
+          colorValue: s.colorValue,
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        ));
+        for (final e in kPeriodShifts.entries) {
+          if (identical(e.value, s)) periodIds[e.key] = id;
+        }
+      }
+      for (final (area, need) in plan.places) {
+        final wanted = [
+          for (final p in WorkPeriod.values)
+            ...rulesForCounts(
+                area.areaId, periodIds[p]!, List.filled(7, need.countFor(p))),
+        ];
+        final keep = {for (final r in wanted) r.requirementId};
+        for (final old in existing.where((r) => r.areaId == area.areaId)) {
+          if (!keep.contains(old.requirementId)) {
+            await staffing.deleteRequirement(old.requirementId);
+          }
+        }
+        for (final r in wanted) {
+          await staffing.saveRequirement(r);
+        }
+      }
+      logAudit(ref.read(firebaseFirestoreProvider), 'save', 'staffing',
+          l10n.rpTitle);
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _draft.clear();
+        _selected.clear();
+      });
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.rpDone)));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      messenger.showMaterialBanner(MaterialBanner(
+        content: Text(l10n.rpFailed),
+        actions: [
+          TextButton(
+            onPressed: messenger.hideCurrentMaterialBanner,
+            child: Text(MaterialLocalizations.of(context).okButtonLabel),
+          ),
+        ],
+      ));
+    }
+  }
+
   void _suggest(Map<String, WeekCounts> grid, ReceptionArea area,
       List<ShiftTemplateEntity> templates) {
     final l10n = AppLocalizations.of(context)!;
@@ -308,7 +392,14 @@ class _StaffingRequirementsPageState
     final employees =
         ref.watch(employeesViewModelProvider).valueOrNull ?? const [];
     final areas = state.areas.where((a) => a.isActive).toList();
-    final templates = templatesAll.where((t) => t.isActive).toList()
+    // Numbers are set on the plain shift of each part of the day; longer
+    // shifts (8-10, 8pm-10am) are only what people work, so they are hidden
+    // here unless an older rule still uses them.
+    final live = templatesAll.where((t) => t.isActive).toList();
+    final ruled = {for (final r in state.requirements) r.shiftTemplateId};
+    final plain =
+        live.where((t) => isPeriodShift(t) || ruled.contains(t.templateId));
+    final templates = (plain.isEmpty ? live : plain.toList())
       ..sort((a, b) => a.startMinute.compareTo(b.startMinute));
     final ready = areas.isNotEmpty && templates.isNotEmpty;
 
@@ -324,7 +415,26 @@ class _StaffingRequirementsPageState
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.staffingTitle),
-        actions: const [PageHelpButton(), SizedBox(width: AppSpacing.sm)],
+        actions: [
+          if (MediaQuery.sizeOf(context).width < 600)
+            IconButton(
+              tooltip: l10n.rpButton,
+              icon: const Icon(Icons.auto_awesome_outlined),
+              onPressed: state.isLoading
+                  ? null
+                  : () => _reception(areas, templatesAll, state.requirements),
+            )
+          else
+            TextButton.icon(
+              icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+              label: Text(l10n.rpButton),
+              onPressed: state.isLoading
+                  ? null
+                  : () => _reception(areas, templatesAll, state.requirements),
+            ),
+          const PageHelpButton(),
+          const SizedBox(width: AppSpacing.sm),
+        ],
       ),
       bottomNavigationBar: ready
           ? _BottomBar(
@@ -1217,6 +1327,76 @@ class _SavedPatternsDialogState extends ConsumerState<_SavedPatternsDialog> {
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+      ],
+    );
+  }
+}
+
+/// Shows what "set up reception" will add before anything is written.
+class _ReceptionDialog extends StatelessWidget {
+  final ReceptionPlan plan;
+  const _ReceptionDialog({required this.plan});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    Widget title(String t) => Padding(
+          padding:
+              const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+          child: Text(t,
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(color: theme.colorScheme.primary)),
+        );
+    String clock(int m) {
+      final x = m % 1440;
+      return '${(x ~/ 60).toString().padLeft(2, '0')}:${(x % 60).toString().padLeft(2, '0')}';
+    }
+
+    return AlertDialog(
+      title: Text(l10n.rpTitle),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.rpIntro),
+              title(l10n.rpShifts),
+              if (plan.shiftsToCreate.isEmpty)
+                Text(l10n.rpNoShifts)
+              else
+                for (final sh in plan.shiftsToCreate)
+                  Text(
+                      '• ${sh.name}   ${clock(sh.startMinute)} – ${clock(sh.startMinute + sh.durationMinutes)}'),
+              title(l10n.rpPlaces),
+              for (final (area, need) in plan.places)
+                Text(
+                    '• ${l10n.rpRow(area.name, need.morning, need.evening, need.night)}'),
+              if (plan.missingPlaces.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(l10n.rpMissing(plan.missingPlaces.join('، ')),
+                    style: TextStyle(color: theme.colorScheme.error)),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              Text(l10n.rpNote,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed:
+              plan.places.isEmpty ? null : () => Navigator.pop(context, true),
+          child: Text(l10n.rpApply),
+        ),
       ],
     );
   }

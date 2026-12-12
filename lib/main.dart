@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:reception_workforce_scheduler/core/error_reporter.dart';
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
@@ -22,8 +23,7 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(['Cairo font'], text);
   });
   final prefs = await SharedPreferences.getInstance();
-  final savedLocaleCode =
-      prefs.getString(kAppLocalePrefKey) ?? 'ar';
+  final savedLocaleCode = prefs.getString(kAppLocalePrefKey) ?? 'ar';
   runApp(_BootstrapApp(
     prefs: prefs,
     initialLocaleCode: savedLocaleCode,

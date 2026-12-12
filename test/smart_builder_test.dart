@@ -56,7 +56,6 @@ final _requirements = [
 SystemSettings _settings() => SystemSettings(
       settingsId: 'default',
       maxWeeklyHours: 48,
-      minRestPeriodMinutes: 480,
       workingHoursStart: 0,
       workingHoursEnd: 1440,
       allowCustomSchedules: true,

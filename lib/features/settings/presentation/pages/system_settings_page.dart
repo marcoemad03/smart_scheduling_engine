@@ -23,7 +23,6 @@ class SystemSettingsPage extends ConsumerStatefulWidget {
 class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
   late TextEditingController _maxHours;
   late TextEditingController _overtimeHours;
-  late TextEditingController _restMinutes;
   late TextEditingController _consecutiveDays;
   late TextEditingController _workStart;
   late TextEditingController _workEnd;
@@ -53,7 +52,6 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     super.initState();
     _maxHours = TextEditingController();
     _overtimeHours = TextEditingController();
-    _restMinutes = TextEditingController();
     _consecutiveDays = TextEditingController();
     _workStart = TextEditingController();
     _workEnd = TextEditingController();
@@ -64,7 +62,6 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
   void dispose() {
     _maxHours.dispose();
     _overtimeHours.dispose();
-    _restMinutes.dispose();
     _consecutiveDays.dispose();
     _workStart.dispose();
     _workEnd.dispose();
@@ -76,7 +73,6 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     if (_initialized) return;
     _maxHours.text = s.maxWeeklyHours.toStringAsFixed(0);
     _overtimeHours.text = s.maxOvertimeHoursPerWeek.toStringAsFixed(0);
-    _restMinutes.text = (s.minRestPeriodMinutes / 60).toStringAsFixed(0);
     _consecutiveDays.text = s.maxConsecutiveWorkingDays.toString();
     _workStart.text = _fmt(s.workingHoursStart);
     _workEnd.text = _fmt(s.workingHoursEnd);
@@ -108,8 +104,6 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
       settingsId: 'default',
       maxWeeklyHours: double.tryParse(_maxHours.text) ?? 48,
       maxOvertimeHoursPerWeek: double.tryParse(_overtimeHours.text) ?? 0,
-      minRestPeriodMinutes:
-          ((double.tryParse(_restMinutes.text) ?? 8) * 60).round(),
       workingHoursStart: _parseTime(_workStart.text),
       workingHoursEnd: _parseTime(_workEnd.text),
       allowCustomSchedules: _customSchedules,
@@ -186,7 +180,6 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
               _section(context, l10n.sectionHoursLimits, [
                 _numberField(_maxHours, l10n.maxWeeklyHoursDefault),
                 _numberField(_overtimeHours, l10n.maxOvertimePerWeek),
-                _numberField(_restMinutes, l10n.minRestHours),
                 _numberField(_consecutiveDays, l10n.maxConsecutiveDays),
               ]),
               _section(context, l10n.sectionPractices, [

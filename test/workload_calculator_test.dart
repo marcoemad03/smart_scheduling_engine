@@ -37,7 +37,6 @@ ScheduleAssignment _a(String empId, int dayOffset, int startMin, int endMin) {
 SystemSettings _settings() => SystemSettings(
       settingsId: 'd',
       maxWeeklyHours: 40,
-      minRestPeriodMinutes: 0,
       workingHoursStart: 0,
       workingHoursEnd: 1440,
       allowCustomSchedules: true,

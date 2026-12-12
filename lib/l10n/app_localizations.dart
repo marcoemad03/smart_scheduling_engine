@@ -5617,6 +5617,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders will reach this device.'**
   String get puServerBody;
+
+  /// No description provided for @wsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'How they work'**
+  String get wsSection;
+
+  /// No description provided for @wsSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The automatic schedule follows these settings.'**
+  String get wsSectionHint;
+
+  /// No description provided for @wsAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed by the automatic schedule'**
+  String get wsAuto;
+
+  /// No description provided for @wsAutoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out of the automatic schedule (like the reception manager). You can still place them by hand.'**
+  String get wsAutoOff;
+
+  /// No description provided for @wsHomeMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed place, morning'**
+  String get wsHomeMorning;
+
+  /// No description provided for @wsHomeEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed place, evening'**
+  String get wsHomeEvening;
+
+  /// No description provided for @wsHomeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed place, night'**
+  String get wsHomeNight;
+
+  /// No description provided for @wsNoHome.
+  ///
+  /// In en, this message translates to:
+  /// **'None, anywhere'**
+  String get wsNoHome;
+
+  /// No description provided for @wsUsualShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts they work'**
+  String get wsUsualShifts;
+
+  /// No description provided for @wsUsualShiftsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If none is picked, they get the plain shift of the part of the day.'**
+  String get wsUsualShiftsHint;
+
+  /// No description provided for @periodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get periodMorning;
+
+  /// No description provided for @periodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get periodEvening;
+
+  /// No description provided for @periodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get periodNight;
+
+  /// No description provided for @rpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up reception'**
+  String get rpButton;
+
+  /// No description provided for @rpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up reception'**
+  String get rpTitle;
+
+  /// No description provided for @rpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds the missing shifts and sets these numbers for every day of the week. Other places are not changed.'**
+  String get rpIntro;
+
+  /// No description provided for @rpShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts to add'**
+  String get rpShifts;
+
+  /// No description provided for @rpNoShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'All shifts already exist.'**
+  String get rpNoShifts;
+
+  /// No description provided for @rpPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers: morning / evening / night'**
+  String get rpPlaces;
+
+  /// No description provided for @rpRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}: {morning} / {evening} / {night}'**
+  String rpRow(String place, int morning, int evening, int night);
+
+  /// No description provided for @rpMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'These places were not found; add them under Places and come back: {names}'**
+  String rpMissing(String names);
+
+  /// No description provided for @rpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the evening review and anything that varies afterwards, per day, in the grid.'**
+  String get rpNote;
+
+  /// No description provided for @rpApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get rpApply;
+
+  /// No description provided for @rpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reception is set up'**
+  String get rpDone;
+
+  /// No description provided for @rpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get rpFailed;
+
+  /// No description provided for @wgHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a shift onto another cell to move it; onto a cell with a shift to swap them. Tap an empty cell to add a shift.'**
+  String get wgHint;
+
+  /// No description provided for @wgManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get wgManual;
+
+  /// No description provided for @wgExtraHours.
+  ///
+  /// In en, this message translates to:
+  /// **'+{hours}h extra'**
+  String wgExtraHours(String hours);
+
+  /// No description provided for @wgCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage: filled / needed'**
+  String get wgCoverage;
+
+  /// No description provided for @wgMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift moved'**
+  String get wgMoved;
+
+  /// No description provided for @wgSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts swapped'**
+  String get wgSwapped;
+
+  /// No description provided for @wgForce.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it anyway'**
+  String get wgForce;
 }
 
 class _AppLocalizationsDelegate

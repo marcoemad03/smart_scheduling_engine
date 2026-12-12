@@ -63,7 +63,6 @@ SystemSettings _settings({int maxConsecutive = 6, double maxHours = 48}) {
   return SystemSettings(
     settingsId: 'default',
     maxWeeklyHours: maxHours,
-    minRestPeriodMinutes: 480,
     workingHoursStart: 0,
     workingHoursEnd: 1440,
     allowCustomSchedules: true,

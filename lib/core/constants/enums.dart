@@ -8,7 +8,6 @@ enum ConflictSeverity { warning, error }
 enum ConflictType {
   employeeTimeOverlap,
   areaTimeOverlap,
-  insufficientRest,
   maxHoursExceeded,
   availabilityConflict,
   leaveConflict,
