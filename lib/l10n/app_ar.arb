@@ -1121,5 +1121,8 @@
   "wgCoverage": "التغطية: موجود / مطلوب",
   "wgMoved": "اتنقلت الوردية",
   "wgSwapped": "اتبدّلت الورديتين",
-  "wgForce": "نفّذ برضه"
+  "wgForce": "نفّذ برضه",
+  "wgScrollHint": "حرّك الأيام يمين وشمال، والأسماء ثابتة.",
+  "boardIssuesSplit": "{errors} لازم تتصلح • {notes} ملاحظة",
+  "boardIssuesShow": "اعرض التنبيهات"
 }

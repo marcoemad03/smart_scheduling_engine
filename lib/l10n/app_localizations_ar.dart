@@ -3310,4 +3310,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wgForce => 'نفّذ برضه';
+
+  @override
+  String get wgScrollHint => 'حرّك الأيام يمين وشمال، والأسماء ثابتة.';
+
+  @override
+  String boardIssuesSplit(int errors, int notes) {
+    return '$errors لازم تتصلح • $notes ملاحظة';
+  }
+
+  @override
+  String get boardIssuesShow => 'اعرض التنبيهات';
 }

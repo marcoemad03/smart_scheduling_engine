@@ -47,6 +47,16 @@ class AppRoutes {
   static final _authNotifier = AuthRoleNotifier();
   static String? _lastPath;
 
+  /// The page asked for before the role was known (e.g. a bookmark).
+  static String? _wantedPath;
+
+  /// Called once at start-up with the address the app was opened on.
+  static void rememberStartPage(String route) {
+    if (route.startsWith('/') && route != '/' && route != '/login') {
+      _wantedPath = route;
+    }
+  }
+
   static final router = GoRouter(
     initialLocation: '/login',
     refreshListenable: firebaseAvailable ? _authNotifier : null,
@@ -59,9 +69,24 @@ class AppRoutes {
         final role = _authNotifier.role;
 
         if (!loggedIn) {
-          return path == '/login' ? null : '/login';
+          _lastPath = null;
+          if (path == '/login') return null;
+          // On a fresh open the saved sign-in is restored a moment later;
+          // remember the page so the user lands back on it.
+          if (path != '/') _wantedPath = state.uri.toString();
+          return '/login';
         }
         if (path == '/login') {
+          // Signed in but the role is still loading: wait here. Going on to
+          // /admin now would bounce straight back and loop.
+          if (role == null) return null;
+          // The login page may ask again after the user has already moved
+          // on, so fall back to where they went.
+          final wanted = _wantedPath ?? _lastPath;
+          if (wanted != null &&
+              !(role == 'employee' && wanted.startsWith('/admin'))) {
+            return wanted;
+          }
           return role == 'employee' ? '/employee' : '/admin';
         }
         if (role == 'employee' && path.startsWith('/admin')) {
@@ -71,9 +96,12 @@ class AppRoutes {
           return '/admin';
         }
         if (role == null && path.startsWith('/admin')) {
+          // Remember the page so the user lands on it once the role loads.
+          if (_lastPath == null) _wantedPath = state.uri.toString();
           return _lastPath ?? '/login';
         }
         _lastPath = path;
+        _wantedPath = null;
         return null;
       } catch (_) {
         return null;

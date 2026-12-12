@@ -5809,6 +5809,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do it anyway'**
   String get wgForce;
+
+  /// No description provided for @wgScrollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll the days sideways; names stay put.'**
+  String get wgScrollHint;
+
+  /// No description provided for @boardIssuesSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'{errors} to fix • {notes} notes'**
+  String boardIssuesSplit(int errors, int notes);
+
+  /// No description provided for @boardIssuesShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show alerts'**
+  String get boardIssuesShow;
 }
 
 class _AppLocalizationsDelegate

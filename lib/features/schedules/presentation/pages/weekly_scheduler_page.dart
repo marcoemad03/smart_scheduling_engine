@@ -45,6 +45,7 @@ enum _DayHealth { empty, ok, short, issues }
 class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
   int _dayIndex = -1;
   int _tab = 1;
+  final _alertsKey = GlobalKey();
 
   @override
   void initState() {
@@ -172,6 +173,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                   ),
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.boardAlertsSection,
+                    key: _alertsKey,
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
                 ConflictPanel(
@@ -208,35 +210,57 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         ),
       ScheduleStatus.draft => (l10n.statusDraft, Tone.warning, Icons.edit_note),
     };
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    final loc = l10n.localeName;
+    final range = state.weekStart.month == end.month
+        ? '${DateFormat('d', loc).format(state.weekStart)} – '
+            '${DateFormat('d MMMM y', loc).format(end)}'
+        : '${DateFormat('d MMMM', loc).format(state.weekStart)} – '
+            '${DateFormat('d MMMM y', loc).format(end)}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        IconButton.outlined(
-          icon: Icon(DirectionalIcons.chevronBackward(context)),
-          onPressed: () => vm.changeWeek(-1),
+        // The week and its arrows sit together on one line.
+        Row(
+          children: [
+            IconButton.outlined(
+              icon: Icon(DirectionalIcons.chevronBackward(context)),
+              onPressed: () => vm.changeWeek(-1),
+            ),
+            Expanded(
+              child: Text(
+                range,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            IconButton.outlined(
+              icon: Icon(DirectionalIcons.chevronForward(context)),
+              onPressed: () => vm.changeWeek(1),
+            ),
+          ],
         ),
-        Text(
-          '${DateFormat('MMM d').format(state.weekStart)} – '
-          '${DateFormat('MMM d, yyyy').format(end)}',
-          style: Theme.of(context).textTheme.titleLarge,
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () {
+                setState(() => _dayIndex = -1);
+                vm.loadWeek(DateTimeUtils.getStartOfWeek(DateTime.now()));
+              },
+              child: Text(l10n.boardThisWeek),
+            ),
+            StatusPill(label: label, tone: tone, icon: icon),
+            if (state.hasUnsavedChanges)
+              StatusPill(
+                  label: l10n.unsavedChanges,
+                  tone: Tone.warning,
+                  icon: Icons.edit),
+          ],
         ),
-        IconButton.outlined(
-          icon: Icon(DirectionalIcons.chevronForward(context)),
-          onPressed: () => vm.changeWeek(1),
-        ),
-        TextButton(
-          onPressed: () {
-            setState(() => _dayIndex = -1);
-            vm.loadWeek(DateTimeUtils.getStartOfWeek(DateTime.now()));
-          },
-          child: Text(l10n.boardThisWeek),
-        ),
-        StatusPill(label: label, tone: tone, icon: icon),
-        if (state.hasUnsavedChanges)
-          StatusPill(
-              label: l10n.unsavedChanges, tone: Tone.warning, icon: Icons.edit),
       ],
     );
   }
@@ -289,7 +313,17 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
       return InfoBanner(
         tone: errors > 0 ? Tone.danger : Tone.warning,
         title: l10n.boardIssuesTitle(conflicts.length),
-        message: l10n.boardIssuesBody,
+        message: l10n.boardIssuesSplit(errors, conflicts.length - errors),
+        actionLabel: l10n.boardIssuesShow,
+        onAction: () {
+          final target = _alertsKey.currentContext;
+          if (target != null) {
+            Scrollable.ensureVisible(target,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 300));
+          }
+        },
       );
     }
     if (published) {

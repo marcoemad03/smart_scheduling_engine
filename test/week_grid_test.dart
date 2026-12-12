@@ -159,7 +159,7 @@ List<ScheduleAssignment> _all(ProviderContainer c) =>
     c.read(schedulerViewModelProvider).schedule!.assignments;
 
 Offset _dayColumn(WidgetTester tester, int offset) => tester.getCenter(find
-    .text(DateFormat('d/M').format(_monday.add(Duration(days: offset))))
+    .text(DateFormat('d MMM', 'en').format(_monday.add(Duration(days: offset))))
     .first);
 
 Future<void> _dragTo(WidgetTester tester, Finder from, Offset to) async {
@@ -191,7 +191,7 @@ void main() {
     final c = _container(_seed([_shift('s1', 'e1', 0)]));
     await _pump(tester, c);
     final rowE3 = tester.getCenter(find.text('Name e3'));
-    await _dragTo(tester, find.text('Emergency').first,
+    await _dragTo(tester, _chip,
         Offset(_dayColumn(tester, 2).dx, rowE3.dy));
     final s = _all(c).single;
     expect(s.employeeId, 'e3');
@@ -204,10 +204,16 @@ void main() {
     final c = _container(_seed([_shift('s1', 'e1', 0), _shift('s2', 'e2', 0)]));
     await _pump(tester, c);
     final rowE2 = tester.getCenter(find.text('Name e2'));
-    await _dragTo(tester, find.text('Emergency').first,
+    await _dragTo(tester, _chip,
         Offset(_dayColumn(tester, 0).dx, rowE2.dy));
     final byId = {for (final a in _all(c)) a.id: a.employeeId};
     expect(byId, {'s1': 'e2', 's2': 'e1'});
     expect(find.text('Shifts swapped'), findsOneWidget);
   });
 }
+
+/// The first shift chip (chips carry a tooltip; place names in the footer
+/// do not).
+final _chip = find
+    .descendant(of: find.byType(Tooltip), matching: find.text('Emergency'))
+    .first;

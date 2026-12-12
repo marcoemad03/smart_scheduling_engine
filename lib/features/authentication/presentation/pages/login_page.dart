@@ -243,8 +243,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         data: (user) {
                           if (user != null) {
                             WidgetsBinding.instance.addPostFrameCallback((_) {
-                              // Navigate based on role
-                              if (user.role != UserRole.employee) {
+                              if (!context.mounted) return;
+                              // With Firebase the router knows the real role
+                              // (and the page that was asked for); ask it to
+                              // decide instead of guessing here.
+                              if (firebaseAvailable) {
+                                GoRouter.of(context).refresh();
+                              } else if (user.role != UserRole.employee) {
                                 context.go('/admin');
                               } else {
                                 context.go('/employee');

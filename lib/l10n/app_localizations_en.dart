@@ -3310,4 +3310,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wgForce => 'Do it anyway';
+
+  @override
+  String get wgScrollHint => 'Scroll the days sideways; names stay put.';
+
+  @override
+  String boardIssuesSplit(int errors, int notes) {
+    return '$errors to fix • $notes notes';
+  }
+
+  @override
+  String get boardIssuesShow => 'Show alerts';
 }

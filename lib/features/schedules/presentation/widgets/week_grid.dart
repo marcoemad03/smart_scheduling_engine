@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
+import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_generator.dart';
@@ -50,8 +51,10 @@ class WeekGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final c = theme.colorScheme;
     final state = ref.watch(schedulerViewModelProvider);
     final assignments = state.schedule?.assignments ?? const [];
+    final scale = MediaQuery.textScalerOf(context).scale(1);
 
     // The manager and anyone placed by hand first, then the rest by name.
     final people = state.employees.where((e) => e.isActive).toList()
@@ -60,91 +63,250 @@ class WeekGrid extends ConsumerWidget {
         return a.fullName.compareTo(b.fullName);
       });
 
+    List<ScheduleAssignment> shiftsOf(Employee e, DateTime d) => assignments
+        .where((a) => a.employeeId == e.id && _sameDay(a.scheduledDate, d))
+        .toList()
+      ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
+
+    // Row heights are worked out from the data so the pinned names column
+    // and the scrolling days stay level.
+    double rowHeight(Employee e) {
+      var h = 60.0 * scale;
+      for (final d in days) {
+        final mine = shiftsOf(e, d);
+        if (mine.isEmpty) continue;
+        final hours = mine.fold<double>(
+            0,
+            (s, a) =>
+                s + a.endDateTime.difference(a.startDateTime).inMinutes / 60);
+        final need = 14 +
+            mine.length * (kChipHeight * scale + 2) +
+            (hours > kBaseDailyHours ? 20 * scale : 0);
+        if (need > h) h = need;
+      }
+      return h;
+    }
+
+    final headerH = 50.0 * scale;
+    final footTitleH = 32.0 * scale;
+    final footRowH = 28.0 * scale;
+    final week = state.weekCoverage;
+    final footAreas = week == null
+        ? const <ReceptionArea>[]
+        : state.areas
+            .where((a) => week.days
+                .any((d) => d.intervals.any((i) => i.areaId == a.areaId)))
+            .toList();
+    (int, int)? coverage(String areaId, DateTime day) {
+      final d = week?.days.where((d) => _sameDay(d.date, day)).firstOrNull;
+      final list = d?.intervals.where((i) => i.areaId == areaId).toList() ?? [];
+      if (list.isEmpty) return null;
+      return (
+        list.fold(0, (s, i) => s + i.scheduledCount.clamp(0, i.requiredCount)),
+        list.fold(0, (s, i) => s + i.requiredCount),
+      );
+    }
+
+    BoxDecoration rowLine() => BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.outlineVariant)));
+
     return SectionCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: LayoutBuilder(builder: (context, box) {
-          final nameWidth = box.maxWidth < 600 ? 110.0 : 170.0;
-          const minCell = 104.0;
-          final fits = (box.maxWidth - nameWidth) / 7 >= minCell;
-          final cellWidth = fits ? (box.maxWidth - nameWidth) / 7 : minCell;
-          final tableWidth = nameWidth + cellWidth * 7;
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: LayoutBuilder(builder: (context, box) {
+        final nameWidth = box.maxWidth < 600 ? 104.0 : 170.0;
+        const minCell = 100.0;
+        final avail = box.maxWidth - nameWidth;
+        final fits = avail / 7 >= minCell;
+        final cellWidth = fits ? avail / 7 : minCell;
+        final heights = [for (final e in people) rowHeight(e)];
 
-          Widget dayHeader(int i) => SizedBox(
-                width: cellWidth,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  onTap: () => onOpenDay(i),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      children: [
-                        Text(
-                            DateFormat('EEEE', l10n.localeName).format(days[i]),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: _sameDay(days[i], DateTime.now())
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurfaceVariant)),
-                        Text(DateFormat('d/M').format(days[i]),
-                            style: theme.textTheme.titleSmall),
-                      ],
-                    ),
-                  ),
+        Widget dayHeader(int i) {
+          final today = _sameDay(days[i], DateTime.now());
+          return SizedBox(
+            width: cellWidth,
+            height: headerH,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              onTap: () => onOpenDay(i),
+              child: Container(
+                margin: const EdgeInsets.all(2),
+                decoration: today
+                    ? BoxDecoration(
+                        color: c.primaryContainer.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(AppRadius.sm))
+                    : null,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(DateFormat('EEEE', l10n.localeName).format(days[i]),
+                        maxLines: 1,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: today ? c.primary : c.onSurfaceVariant)),
+                    Text(DateFormat('d MMM', l10n.localeName).format(days[i]),
+                        maxLines: 1, style: theme.textTheme.labelSmall),
+                  ],
                 ),
-              );
-
-          final table = SizedBox(
-            width: tableWidth,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  SizedBox(
-                    width: nameWidth,
-                    child: Text(l10n.employee,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant)),
-                  ),
-                  for (var i = 0; i < 7; i++) dayHeader(i),
-                ]),
-                const Divider(height: AppSpacing.md),
-                for (final emp in people)
-                  _PersonRow(
-                    employee: emp,
-                    days: days,
-                    assignments: assignments
-                        .where((a) => a.employeeId == emp.id)
-                        .toList(),
-                    nameWidth: nameWidth,
-                    cellWidth: cellWidth,
-                    onOpenAssignment: onOpenAssignment,
-                    onAddShift: onAddShift,
-                  ),
-                const Divider(height: AppSpacing.lg),
-                _CoverageFooter(
-                    days: days, nameWidth: nameWidth, cellWidth: cellWidth),
-              ],
+              ),
             ),
           );
+        }
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.wgHint,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: AppSpacing.sm),
-              if (fits)
-                table
-              else
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: table,
+        final names = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: headerH,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(l10n.employee,
+                    style: theme.textTheme.labelLarge
+                        ?.copyWith(color: c.onSurfaceVariant)),
+              ),
+            ),
+            for (var i = 0; i < people.length; i++)
+              Container(
+                height: heights[i],
+                decoration: rowLine(),
+                child: _NameCell(
+                    employee: people[i],
+                    weekHours: assignments
+                        .where((a) => a.employeeId == people[i].id)
+                        .fold<double>(
+                            0,
+                            (s, a) =>
+                                s +
+                                a.endDateTime
+                                        .difference(a.startDateTime)
+                                        .inMinutes /
+                                    60)),
+              ),
+            if (footAreas.isNotEmpty) ...[
+              SizedBox(
+                height: footTitleH,
+                child: Align(
+                  alignment: AlignmentDirectional.bottomStart,
+                  child: Text(l10n.wgCoverage,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall),
+                ),
+              ),
+              for (final area in footAreas)
+                SizedBox(
+                  height: footRowH,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(area.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ),
                 ),
             ],
-          );
-        }));
+          ],
+        );
+
+        final grid = SizedBox(
+          width: cellWidth * 7,
+          child: Column(
+            children: [
+              Row(children: [for (var i = 0; i < 7; i++) dayHeader(i)]),
+              for (var i = 0; i < people.length; i++)
+                Container(
+                  height: heights[i],
+                  decoration: rowLine(),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final d in days)
+                        SizedBox(
+                          width: cellWidth,
+                          child: _Cell(
+                            employee: people[i],
+                            day: d,
+                            shifts: shiftsOf(people[i], d),
+                            onOpenAssignment: onOpenAssignment,
+                            onAdd: () => onAddShift(people[i], d),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              if (footAreas.isNotEmpty) ...[
+                SizedBox(height: footTitleH),
+                for (final area in footAreas)
+                  SizedBox(
+                    height: footRowH,
+                    child: Row(children: [
+                      for (final d in days)
+                        SizedBox(
+                          width: cellWidth,
+                          child: _CoverageCell(value: coverage(area.areaId, d)),
+                        ),
+                    ]),
+                  ),
+              ],
+            ],
+          ),
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(fits ? l10n.wgHint : '${l10n.wgHint} ${l10n.wgScrollHint}',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: c.onSurfaceVariant)),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: nameWidth, child: names),
+                Expanded(child: fits ? grid : _DaysScroller(child: grid)),
+              ],
+            ),
+          ],
+        );
+      }),
+    );
   }
+}
+
+/// Fixed height of one shift chip (before text scaling), so every row's
+/// height can be known up front.
+const kChipHeight = 38.0;
+
+/// The days part of the table when it is wider than the screen: scrolls
+/// sideways under the pinned names, with a visible bar.
+class _DaysScroller extends StatefulWidget {
+  final Widget child;
+  const _DaysScroller({required this.child});
+
+  @override
+  State<_DaysScroller> createState() => _DaysScrollerState();
+}
+
+class _DaysScrollerState extends State<_DaysScroller> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scrollbar(
+        controller: _controller,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: widget.child,
+        ),
+      );
 }
 
 /// What is being dragged: one shift.
@@ -153,85 +315,38 @@ class _Drag {
   const _Drag(this.assignment);
 }
 
-class _PersonRow extends StatelessWidget {
+/// A person's name and week total, pinned at the start of their row.
+class _NameCell extends StatelessWidget {
   final Employee employee;
-  final List<DateTime> days;
-  final List<ScheduleAssignment> assignments;
-  final double nameWidth;
-  final double cellWidth;
-  final void Function(ScheduleAssignment) onOpenAssignment;
-  final void Function(Employee, DateTime) onAddShift;
-
-  const _PersonRow({
-    required this.employee,
-    required this.days,
-    required this.assignments,
-    required this.nameWidth,
-    required this.cellWidth,
-    required this.onOpenAssignment,
-    required this.onAddShift,
-  });
+  final double weekHours;
+  const _NameCell({required this.employee, required this.weekHours});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final weekHours = assignments.fold<double>(0,
-        (s, a) => s + a.endDateTime.difference(a.startDateTime).inMinutes / 60);
-    return Container(
-      decoration: BoxDecoration(
-        border:
-            Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant)),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: nameWidth,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                    end: AppSpacing.sm, top: 6, bottom: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(employee.fullName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w700)),
-                    Wrap(spacing: 4, children: [
-                      Text(l10n.boardHours(_hours(weekHours)),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
-                      if (!employee.autoSchedule)
-                        Text('• ${l10n.wgManual}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.tertiary,
-                                fontWeight: FontWeight.w700)),
-                    ]),
-                  ],
-                ),
-              ),
-            ),
-            for (final d in days)
-              SizedBox(
-                width: cellWidth,
-                child: _Cell(
-                  employee: employee,
-                  day: d,
-                  shifts: assignments
-                      .where((a) => _sameDay(a.scheduledDate, d))
-                      .toList()
-                    ..sort(
-                        (a, b) => a.startDateTime.compareTo(b.startDateTime)),
-                  onOpenAssignment: onOpenAssignment,
-                  onAdd: () => onAddShift(employee, d),
-                ),
-              ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(employee.fullName,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+              employee.autoSchedule
+                  ? l10n.boardHours(_hours(weekHours))
+                  : '${l10n.boardHours(_hours(weekHours))} · ${l10n.wgManual}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                  color: employee.autoSchedule
+                      ? theme.colorScheme.onSurfaceVariant
+                      : theme.colorScheme.tertiary)),
+        ],
       ),
     );
   }
@@ -364,8 +479,7 @@ class _Cell extends ConsumerWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(AppRadius.sm),
             onTap: shifts.isEmpty ? onAdd : null,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
+            child: SizedBox.expand(
               child: Padding(
                 padding: const EdgeInsets.all(3),
                 child: shifts.isEmpty
@@ -454,8 +568,9 @@ class _ShiftChip extends ConsumerWidget {
         borderRadius: BorderRadius.circular(6),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
@@ -477,15 +592,17 @@ class _ShiftChip extends ConsumerWidget {
       ),
     );
 
+    final scaled = MediaQuery.textScalerOf(context).scale(kChipHeight);
+    final sizedChip = SizedBox(height: scaled, child: chip);
     final feedback = Material(
       elevation: 6,
       color: Colors.transparent,
-      child: SizedBox(width: 110, child: chip),
+      child: SizedBox(width: 110, child: sizedChip),
     );
     final touch = theme.platform == TargetPlatform.android ||
         theme.platform == TargetPlatform.iOS;
     final data = _Drag(a);
-    final dragging = Opacity(opacity: 0.35, child: chip);
+    final dragging = Opacity(opacity: 0.35, child: sizedChip);
     return Tooltip(
       message: tooltip,
       waitDuration: const Duration(milliseconds: 600),
@@ -495,99 +612,57 @@ class _ShiftChip extends ConsumerWidget {
               delay: const Duration(milliseconds: 250),
               feedback: feedback,
               childWhenDragging: dragging,
-              child: chip,
+              child: sizedChip,
             )
           : Draggable<_Drag>(
               data: data,
               feedback: feedback,
               childWhenDragging: dragging,
-              child: chip,
+              child: sizedChip,
             ),
     );
   }
 }
 
-/// Filled / needed per place and day, under the table.
-class _CoverageFooter extends ConsumerWidget {
-  final List<DateTime> days;
-  final double nameWidth;
-  final double cellWidth;
-  const _CoverageFooter(
-      {required this.days, required this.nameWidth, required this.cellWidth});
+/// Filled / needed for one place on one day, under the table.
+class _CoverageCell extends StatelessWidget {
+  final (int, int)? value;
+  const _CoverageCell({required this.value});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = theme.colorScheme;
     final x = AppColors.of(context);
-    final state = ref.watch(schedulerViewModelProvider);
-    final week = state.weekCoverage;
-    if (week == null || week.days.every((d) => !d.hasRequirements)) {
-      return const SizedBox.shrink();
+    final v = value;
+    if (v == null) {
+      return Center(
+          child: Text('—',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: c.onSurfaceVariant)));
     }
-    final areas = state.areas
-        .where((a) =>
-            week.days.any((d) => d.intervals.any((i) => i.areaId == a.areaId)))
-        .toList();
-
-    (int, int)? cellFor(String areaId, DateTime day) {
-      final d = week.days.where((d) => _sameDay(d.date, day)).firstOrNull;
-      final list = d?.intervals.where((i) => i.areaId == areaId).toList() ?? [];
-      if (list.isEmpty) return null;
-      return (
-        list.fold(0, (s, i) => s + i.scheduledCount.clamp(0, i.requiredCount)),
-        list.fold(0, (s, i) => s + i.requiredCount),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.wgCoverage, style: theme.textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.xs),
-        for (final area in areas)
-          Row(children: [
-            SizedBox(
-              width: nameWidth,
-              child: Text(area.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-            ),
-            for (final d in days)
-              SizedBox(
-                width: cellWidth,
-                child: Builder(builder: (_) {
-                  final v = cellFor(area.areaId, d);
-                  if (v == null) {
-                    return Text('—',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: c.onSurfaceVariant));
-                  }
-                  final (have, need) = v;
-                  final short = have < need;
-                  return Container(
-                    margin: const EdgeInsets.all(2),
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    decoration: BoxDecoration(
-                      color: short ? c.errorContainer : x.successContainer,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      short ? '$have/$need  ▼${need - have}' : '$have/$need ✓',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: short ? c.onErrorContainer : c.onSurface),
-                    ),
-                  );
-                }),
-              ),
-          ]),
-      ],
+    final (have, need) = v;
+    final short = have < need;
+    final fg = short ? c.onErrorContainer : c.onSurface;
+    return Container(
+      margin: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: short ? c.errorContainer : x.successContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(short ? Icons.remove_circle_outline : Icons.check,
+              size: 13, color: fg),
+          const SizedBox(width: 3),
+          Text('$have/$need',
+              style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+        ],
+      ),
     );
   }
 }

@@ -1124,5 +1124,9 @@
   "wgCoverage": "Coverage: filled / needed",
   "wgMoved": "Shift moved",
   "wgSwapped": "Shifts swapped",
-  "wgForce": "Do it anyway"
+  "wgForce": "Do it anyway",
+  "wgScrollHint": "Scroll the days sideways; names stay put.",
+  "boardIssuesSplit": "{errors} to fix • {notes} notes",
+  "@boardIssuesSplit": {"placeholders":{"errors":{"type":"int"},"notes":{"type":"int"}}},
+  "boardIssuesShow": "Show alerts"
 }

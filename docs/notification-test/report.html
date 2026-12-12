@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تقرير اختبار الإشعارات والتنبيهات</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #1b2430; font-size: 12.5px; line-height: 1.6; margin: 0; }
+  h1 { color: #0E7C86; font-size: 24px; margin: 0 0 4px; }
+  h2 { color: #0E7C86; font-size: 17px; border-bottom: 2px solid #0E7C86; padding-bottom: 4px; margin: 22px 0 10px; }
+  .meta { color: #5b6673; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  th, td { border: 1px solid #d5dbe1; padding: 6px 8px; text-align: right; vertical-align: top; }
+  th { background: #eef6f7; }
+  .ok { color: #1e7d32; font-weight: 700; }
+  .warn { color: #b26a00; font-weight: 700; }
+  .bad { color: #c62828; font-weight: 700; }
+  .shots { display: flex; gap: 10px; justify-content: space-between; }
+  .shot { width: 24%; text-align: center; }
+  .shot img { width: 100%; border: 1px solid #cfd6dd; border-radius: 10px; }
+  .shot p { margin: 4px 0 0; font-size: 11px; color: #3b4652; }
+  .note { background: #fff6e5; border: 1px solid #f0c674; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+  .phone { width: 300px; background: #10161d; border-radius: 26px; padding: 14px 12px 18px; margin: 0 auto; }
+  .phone .bar { color: #fff; display: flex; justify-content: space-between; font-size: 11px; padding: 0 6px 8px; direction: ltr; }
+  .notif { background: #f3f4f6; border-radius: 16px; padding: 9px 11px; margin-bottom: 7px; display: flex; gap: 9px; align-items: flex-start; }
+  .notif img { width: 34px; height: 34px; border-radius: 8px; }
+  .notif .t { font-weight: 700; font-size: 12px; }
+  .notif .b { font-size: 11.5px; color: #333; }
+  .notif .app { font-size: 10px; color: #6b7280; display: flex; justify-content: space-between; }
+  .cols { display: flex; gap: 16px; align-items: flex-start; }
+  .cols > div { flex: 1; }
+  .page { page-break-before: always; }
+  ol li, ul li { margin-bottom: 4px; }
+  code { background: #eef1f4; padding: 1px 4px; border-radius: 4px; direction: ltr; unicode-bidi: embed; }
+</style>
+</head>
+<body>
+
+<h1>تقرير اختبار الإشعارات والتنبيهات</h1>
+<div class="meta">جدول الاستقبال — smart-scheduling-engine.web.app — ١٢ ديسمبر ٢٠٢٦ — الاختبار تم بحساب الأدمن (ايريني)</div>
+
+<h2>١. الخلاصة</h2>
+<table>
+  <tr><th style="width:38%">الجزء</th><th style="width:14%">النتيجة</th><th>التفاصيل</th></tr>
+  <tr><td>إشعارات جوه الموقع (الـ ٦ أنواع)</td><td class="ok">شغالة ✓</td><td>الجدول اتنشر، الجدول اتغيّر، إجازة اتقبلت/اترفضت، تبديل اتقبل/اترفض: كلها ظهرت بالعربي بالتاريخ الصح.</td></tr>
+  <tr><td>عدّاد الإشعارات (الجرس)</td><td class="ok">شغال ✓</td><td>ظهر ٦، وبعد ما فتحت إشعار بقى ٥.</td></tr>
+  <tr><td>الضغط على الإشعار</td><td class="ok">شغال ✓</td><td>إشعار التبديل فتح صفحة «تبديل وردية» على طول.</td></tr>
+  <tr><td>نصوص إشعارات الموبايل وتذكير البصمة</td><td class="ok">صح ✓</td><td>اختبارات برنامج الإرسال ٦/٦ نجحت، والنصوص في القسم ٣.</td></tr>
+  <tr><td>إعداد تذكير البصمة في الإعدادات</td><td class="ok">موجود ✓</td><td>شغّال: ٥ دقايق قبل بداية الوردية وقبل نهايتها.</td></tr>
+  <tr><td>إرسال الإشعارات للموبايل فعلاً</td><td class="bad">واقف ✗</td><td>مفتاح <code>FIREBASE_SERVICE_ACCOUNT</code> مش متضاف في GitHub، فبرنامج الإرسال بيقفل في ٣ ثواني من غير ما يبعت حاجة.</td></tr>
+  <tr><td>موبايلات مشغّلة الإشعارات</td><td class="warn">صفر ⚠</td><td>مفيش ولا جهاز متسجّل لحد دلوقتي، يعني محدش داس «شغّل الإشعارات».</td></tr>
+  <tr><td>المنطقة الزمنية في الإعدادات</td><td class="bad">غلط ✗</td><td>مكتوبة <code>UTC</code>. إشعار الموبايل هيقول «أسبوع ٦ ديسمبر» بدل «٧ ديسمبر». لازم تبقى <code>Africa/Cairo</code>.</td></tr>
+</table>
+
+<h2>٢. صور من الموقع (مقاس موبايل)</h2>
+<div class="shots">
+  <div class="shot"><img src="1-list.jpg"><p>صفحة الإشعارات: الـ ٦ أنواع والعدّاد ٦</p></div>
+  <div class="shot"><img src="2-after-tap.jpg"><p>بعد الضغط على إشعار التبديل: فتح صفحة التبديل والعدّاد بقى ٥</p></div>
+  <div class="shot"><img src="3-dashboard.jpg"><p>الرئيسية: الجرس فوق عليه ٥</p></div>
+  <div class="shot"><img src="4-settings.jpg"><p>الإعدادات: تذكير البصمة، والمنطقة الزمنية UTC</p></div>
+</div>
+<div class="note">الشريط الأصفر «الإشعارات مقفولة للموقع ده» ظاهر لأن المتصفح اللي اختبرت بيه بيمنع الإشعارات. على موبايل الموظف، الكارت ده هيظهر بزرار «شغّل الإشعارات».</div>
+
+<h2 class="page">٣. شكل الإشعار على الموبايل</h2>
+<div class="note"><b>تنبيه:</b> دي <b>معاينة</b> اترسمت من النصوص والأيقونة الحقيقية اللي البرنامج بيبعتها، <b>مش صورة من موبايل</b>. ماقدرتش أصوّر إشعار حقيقي على شاشة موبايل لأن الإرسال واقف (القسم ١) والمتصفح بتاعي مش موبايل.</div>
+<div class="cols">
+  <div>
+    <div class="phone">
+      <div class="bar"><span>8:55</span><span>جدول الاستقبال</span></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>الآن</span></div><div class="t">تذكير بصمة الحضور</div><div class="b">صباح الخير ايريني متنساش تبصم وانت داخل</div></div></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>٣:٥٥ م</span></div><div class="t">تذكير بصمة الانصراف</div><div class="b">متنساش تبصم وانت خارج عشان ميتخصملكش اليوم 😂، سلام ايريني</div></div></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>أمس</span></div><div class="t">جدولك الجديد اتنشر</div><div class="b">عدد ورديّاتك في أسبوع ١٤ ديسمبر: 6</div></div></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>أمس</span></div><div class="t">جدولك اتغيّر</div><div class="b">عدد ورديّاتك في أسبوع ١٤ ديسمبر: 5</div></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="phone">
+      <div class="bar"><span>9:10</span><span>جدول الاستقبال</span></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>الآن</span></div><div class="t">تمت الموافقة على إجازتك</div><div class="b">٢٠ ديسمبر – ٢٢ ديسمبر</div></div></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>الآن</span></div><div class="t">طلب الإجازة اترفض</div><div class="b">٢٧ ديسمبر</div></div></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>الآن</span></div><div class="t">تمت الموافقة على التبديل</div><div class="b">١٦ ديسمبر</div></div></div>
+      <div class="notif"><img src="icon.png"><div style="flex:1"><div class="app"><span>جدول الاستقبال</span><span>الآن</span></div><div class="t">طلب التبديل اترفض</div><div class="b">١٨ ديسمبر</div></div></div>
+    </div>
+  </div>
+</div>
+
+<table style="margin-top:12px">
+  <tr><th>التنبيه</th><th>بيتبعت إمتى</th></tr>
+  <tr><td>تذكير بصمة الحضور</td><td>من ٥ دقايق قبل بداية الوردية (لو الجدول منشور)</td></tr>
+  <tr><td>تذكير بصمة الانصراف</td><td>من ٥ دقايق قبل نهاية الوردية</td></tr>
+  <tr><td>جدولك اتنشر / اتغيّر</td><td>لما المدير ينشر الجدول، ولكل موظف ورديّاته اتغيّرت بس</td></tr>
+  <tr><td>الإجازة / التبديل</td><td>لما المدير يقبل أو يرفض الطلب</td></tr>
+</table>
+
+<h2>٤. المطلوب منك عشان الإشعارات توصل الموبايل</h2>
+<ol>
+  <li><b>ضيف المفتاح في GitHub:</b> Settings ← Secrets and variables ← Actions ← <code>FIREBASE_SERVICE_ACCOUNT</code> (الخطوات في <code>docs/NOTIFICATIONS_SETUP.md</code>).</li>
+  <li><b>غيّر المنطقة الزمنية</b> في «قواعد الجدولة» من <code>UTC</code> لـ <code>Africa/Cairo</code>.</li>
+  <li><b>كل موظف:</b> يفتح الموقع ← يضيفه للشاشة الرئيسية (Add to Home Screen) ← يفتحه من الأيقونة ← «الإشعارات» ← «شغّل الإشعارات» ← «تجربة». على الآيفون لازم يكون مفتوح من الأيقونة مش من Safari.</li>
+  <li>GitHub ممكن يأخّر التشغيل كل ٥ دقايق شوية، فالتذكير ممكن يوصل متأخر دقايق.</li>
+</ol>
+
+<h2>٥. بيانات الاختبار</h2>
+<p>اتبعت ٥ إشعارات تجربة لحساب ايريني بس (محدش غيرها شافها)، أرقامها بتبدأ بـ <code>test_irene_</code>. مفيش أي موظف تاني اتبعتله حاجة، ومفيش جدول اتنشر.</p>
+
+</body>
+</html>
