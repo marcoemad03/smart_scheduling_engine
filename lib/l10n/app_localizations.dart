@@ -5839,6 +5839,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All notifications marked as read.'**
   String get ntMarkedAll;
+
+  /// No description provided for @cfOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Has two shifts at the same time on {day}'**
+  String cfOverlap(String day);
+
+  /// No description provided for @cfOverHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h this week, over the limit ({limit} h)'**
+  String cfOverHours(String hours, String limit);
+
+  /// No description provided for @cfOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime: {hours} h, regular limit {limit} h'**
+  String cfOvertime(String hours, String limit);
+
+  /// No description provided for @cfUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Said they are not available at this time'**
+  String get cfUnavailable;
+
+  /// No description provided for @cfOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Has approved leave at this time'**
+  String get cfOnLeave;
+
+  /// No description provided for @cfStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Works {days} days in a row, the limit is {limit}'**
+  String cfStreak(int days, int limit);
+
+  /// No description provided for @cfInactiveArea.
+  ///
+  /// In en, this message translates to:
+  /// **'“{area}” is switched off'**
+  String cfInactiveArea(String area);
+
+  /// No description provided for @cfNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed to work in “{area}”'**
+  String cfNotAllowed(String area);
+
+  /// No description provided for @cfShortage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{area}” is short on {day}: {have} of {need}'**
+  String cfShortage(String area, String day, int have, int need);
 }
 
 class _AppLocalizationsDelegate

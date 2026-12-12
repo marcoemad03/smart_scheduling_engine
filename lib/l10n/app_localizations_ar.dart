@@ -3327,4 +3327,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ntMarkedAll => 'اتعلّمت كل الإشعارات كمقروءة.';
+
+  @override
+  String cfOverlap(String day) {
+    return 'عنده ورديتين في نفس الوقت يوم $day';
+  }
+
+  @override
+  String cfOverHours(String hours, String limit) {
+    return '$hours ساعة في الأسبوع، أكتر من الحد ($limit)';
+  }
+
+  @override
+  String cfOvertime(String hours, String limit) {
+    return 'ساعات إضافية: $hours ساعة، والحد العادي $limit';
+  }
+
+  @override
+  String get cfUnavailable => 'قال إنه مش متاح في الوقت ده';
+
+  @override
+  String get cfOnLeave => 'عنده إجازة متوافق عليها في الوقت ده';
+
+  @override
+  String cfStreak(int days, int limit) {
+    return 'شغال $days أيام ورا بعض، والحد $limit';
+  }
+
+  @override
+  String cfInactiveArea(String area) {
+    return 'مكان «$area» متوقف';
+  }
+
+  @override
+  String cfNotAllowed(String area) {
+    return 'مش مسموح له يشتغل في «$area»';
+  }
+
+  @override
+  String cfShortage(String area, String day, int have, int need) {
+    return '«$area» ناقص يوم $day: $have من $need';
+  }
 }

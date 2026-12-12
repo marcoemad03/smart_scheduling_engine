@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/coverage_calculator.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/conflict_text.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_generator.dart';
 
 /// Shows the engine-confirmed outcome of a generation run. Never claims
@@ -60,8 +61,9 @@ class GenerationReportDialog extends StatelessWidget {
                         '${_area(u.areaId)} ${u.windowLabel} ${u.dateLabel}: ${l10n.missingCount('${u.missing}')}'),
                   for (final c in result.conflicts
                       .where((c) => c.severity == ConflictSeverity.error))
-                    _bullet(c.message),
-                  for (final g in result.staffingConflicts) _bullet(g.message),
+                    _bullet(conflictText(l10n, c)),
+                  for (final g in result.staffingConflicts)
+                    _bullet(conflictText(l10n, g)),
                 ],
                 const SizedBox(height: 16),
               ],

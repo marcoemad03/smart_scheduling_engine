@@ -1130,5 +1130,21 @@
   "@boardIssuesSplit": {"placeholders":{"errors":{"type":"int"},"notes":{"type":"int"}}},
   "boardIssuesShow": "Show alerts",
   "ntMarkAll": "Mark all as read",
-  "ntMarkedAll": "All notifications marked as read."
+  "ntMarkedAll": "All notifications marked as read.",
+  "cfOverlap": "Has two shifts at the same time on {day}",
+  "@cfOverlap": {"placeholders":{"day":{"type":"String"}}},
+  "cfOverHours": "{hours} h this week, over the limit ({limit} h)",
+  "@cfOverHours": {"placeholders":{"hours":{"type":"String"},"limit":{"type":"String"}}},
+  "cfOvertime": "Overtime: {hours} h, regular limit {limit} h",
+  "@cfOvertime": {"placeholders":{"hours":{"type":"String"},"limit":{"type":"String"}}},
+  "cfUnavailable": "Said they are not available at this time",
+  "cfOnLeave": "Has approved leave at this time",
+  "cfStreak": "Works {days} days in a row, the limit is {limit}",
+  "@cfStreak": {"placeholders":{"days":{"type":"int"},"limit":{"type":"int"}}},
+  "cfInactiveArea": "“{area}” is switched off",
+  "@cfInactiveArea": {"placeholders":{"area":{"type":"String"}}},
+  "cfNotAllowed": "Not allowed to work in “{area}”",
+  "@cfNotAllowed": {"placeholders":{"area":{"type":"String"}}},
+  "cfShortage": "“{area}” is short on {day}: {have} of {need}",
+  "@cfShortage": {"placeholders":{"area":{"type":"String"},"day":{"type":"String"},"have":{"type":"int"},"need":{"type":"int"}}}
 }

@@ -13,6 +13,7 @@ import 'package:reception_workforce_scheduler/features/schedules/presentation/pr
 import 'package:reception_workforce_scheduler/features/schedules/presentation/viewmodels/scheduler_view_model.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/smart_builder.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/entities/staffing_requirement.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/conflict_text.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
 // ───────────────────────── drag payload & state ─────────────────────────
@@ -687,7 +688,7 @@ class _FilledSeat extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Tooltip(
-                  message: conflicts.first.message,
+                  message: conflictText(l10n, conflicts.first),
                   child: Icon(
                       hasError ? Icons.error : Icons.warning_amber_rounded,
                       size: 20,

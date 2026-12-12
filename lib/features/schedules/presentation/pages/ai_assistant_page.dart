@@ -9,6 +9,7 @@ import 'package:reception_workforce_scheduler/features/schedules/domain/entities
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/assistant_engine.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/scheduling_assistant_commands.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/conflict_text.dart';
 import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
 
 class _ChatMessage {
@@ -255,8 +256,9 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                   Text(l10n.noConflicts),
                 ...proposal.conflicts
                     .where((c) => c.severity == ConflictSeverity.error)
-                    .map((c) => _bullet(c.message)),
-                ...proposal.staffingConflicts.map((c) => _bullet(c.message)),
+                    .map((c) => _bullet(conflictText(l10n, c))),
+                ...proposal.staffingConflicts
+                    .map((c) => _bullet(conflictText(l10n, c))),
               ],
             ),
           ),

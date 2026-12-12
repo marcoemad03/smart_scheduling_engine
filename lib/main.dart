@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart'
     show LicenseEntryWithLineBreaks, LicenseRegistry, kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
+import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,19 +56,7 @@ class _BootstrapApp extends StatelessWidget {
         if (snapshot.connectionState != ConnectionState.done) {
           return _BootstrapMaterialApp(
             locale: initialLocale,
-            home: Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: 16),
-                    Text(AppLocalizations.of(context)?.startingApp ??
-                        'Starting Reception Scheduler…'),
-                  ],
-                ),
-              ),
-            ),
+            home: const _StartScreen(),
           );
         }
         return ProviderScope(
@@ -111,6 +100,10 @@ class _BootstrapMaterialApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       locale: locale,
+      // Same look as the page's own loading screen and the app itself.
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -119,6 +112,39 @@ class _BootstrapMaterialApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: home,
+    );
+  }
+}
+
+/// Shown while Firebase starts: the same logo, spinner and words as the
+/// page's loading screen, so the hand-over is not visible.
+class _StartScreen extends StatelessWidget {
+  const _StartScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)?.startingApp ?? '';
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset('assets/images/logo.jpg',
+                  width: 88, height: 88, fit: BoxFit.cover),
+            ),
+            const SizedBox(height: 20),
+            const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(strokeWidth: 3)),
+            const SizedBox(height: 20),
+            Text(text, style: TextStyle(color: scheme.onSurfaceVariant)),
+          ],
+        ),
+      ),
     );
   }
 }

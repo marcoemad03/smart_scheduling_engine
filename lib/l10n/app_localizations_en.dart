@@ -3327,4 +3327,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ntMarkedAll => 'All notifications marked as read.';
+
+  @override
+  String cfOverlap(String day) {
+    return 'Has two shifts at the same time on $day';
+  }
+
+  @override
+  String cfOverHours(String hours, String limit) {
+    return '$hours h this week, over the limit ($limit h)';
+  }
+
+  @override
+  String cfOvertime(String hours, String limit) {
+    return 'Overtime: $hours h, regular limit $limit h';
+  }
+
+  @override
+  String get cfUnavailable => 'Said they are not available at this time';
+
+  @override
+  String get cfOnLeave => 'Has approved leave at this time';
+
+  @override
+  String cfStreak(int days, int limit) {
+    return 'Works $days days in a row, the limit is $limit';
+  }
+
+  @override
+  String cfInactiveArea(String area) {
+    return '“$area” is switched off';
+  }
+
+  @override
+  String cfNotAllowed(String area) {
+    return 'Not allowed to work in “$area”';
+  }
+
+  @override
+  String cfShortage(String area, String day, int have, int need) {
+    return '“$area” is short on $day: $have of $need';
+  }
 }

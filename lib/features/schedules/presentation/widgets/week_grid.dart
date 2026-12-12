@@ -14,6 +14,7 @@ import 'package:reception_workforce_scheduler/features/schedules/presentation/vi
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/studio_board.dart'
     show blockerText;
 import 'package:reception_workforce_scheduler/features/shifts/domain/work_periods.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/conflict_text.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
 bool _sameDay(DateTime a, DateTime b) =>
@@ -558,7 +559,7 @@ class _ShiftChip extends ConsumerWidget {
       area,
       if (template != null) template.name,
       time,
-      for (final k in conflicts) k.message,
+      for (final k in conflicts) conflictText(l10n, k),
     ].join('\n');
 
     final chip = Material(

@@ -24,6 +24,7 @@ import 'package:reception_workforce_scheduler/features/schedules/presentation/wi
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/week_grid.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/whatsapp_sender.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/shift_display_helper.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/conflict_text.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
 /// The weekly schedule, organised around the question managers actually ask:
@@ -1316,7 +1317,7 @@ class _ShiftRow extends StatelessWidget {
               ),
               if (conflicts.isNotEmpty)
                 Tooltip(
-                  message: conflicts.first.message,
+                  message: conflictText(l10n, conflicts.first),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Icon(

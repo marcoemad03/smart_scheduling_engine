@@ -1126,5 +1126,14 @@
   "boardIssuesSplit": "{errors} لازم تتصلح • {notes} ملاحظة",
   "boardIssuesShow": "اعرض التنبيهات",
   "ntMarkAll": "اعتبرها كلها مقروءة",
-  "ntMarkedAll": "اتعلّمت كل الإشعارات كمقروءة."
+  "ntMarkedAll": "اتعلّمت كل الإشعارات كمقروءة.",
+  "cfOverlap": "عنده ورديتين في نفس الوقت يوم {day}",
+  "cfOverHours": "{hours} ساعة في الأسبوع، أكتر من الحد ({limit})",
+  "cfOvertime": "ساعات إضافية: {hours} ساعة، والحد العادي {limit}",
+  "cfUnavailable": "قال إنه مش متاح في الوقت ده",
+  "cfOnLeave": "عنده إجازة متوافق عليها في الوقت ده",
+  "cfStreak": "شغال {days} أيام ورا بعض، والحد {limit}",
+  "cfInactiveArea": "مكان «{area}» متوقف",
+  "cfNotAllowed": "مش مسموح له يشتغل في «{area}»",
+  "cfShortage": "«{area}» ناقص يوم {day}: {have} من {need}"
 }

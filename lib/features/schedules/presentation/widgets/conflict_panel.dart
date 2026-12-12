@@ -5,6 +5,7 @@ import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/conflict_detector.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/conflict_text.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 
 class ConflictPanel extends ConsumerWidget {
@@ -53,7 +54,7 @@ class ConflictPanel extends ConsumerWidget {
                   : Icons.warning,
               color: c.severity == ConflictSeverity.error ? scheme.error : warn,
             ),
-            title: Text(c.message),
+            title: Text(conflictText(l10n, c)),
             subtitle: Text(
               _contextLabel(l10n, c),
               style: const TextStyle(fontSize: 11),

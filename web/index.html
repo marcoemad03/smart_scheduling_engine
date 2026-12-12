@@ -33,8 +33,38 @@
 
   <title>جدول الاستقبال</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #ffffff; }
+    #splash { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      font-family: system-ui, sans-serif; }
+    #splash img { width: 88px; height: 88px; border-radius: 20px; }
+    #splash .ring { width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #splash { color: #5b6b6e; }
+    #splash .ring { border-color: #dde5e6; border-top-color: #0e7c86; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #111b20; }
+      #splash { color: #9fb3b6; }
+      #splash .ring { border-color: #2a3b3e; border-top-color: #6fd3dc; }
+    }
+    @media (prefers-reduced-motion: reduce) { #splash .ring { animation: none; } }
+  </style>
 </head>
 <body>
+  <!-- Shown while the app downloads; removed on the app's first frame. -->
+  <div id="splash" role="status" aria-live="polite">
+    <img src="assets/assets/images/logo.jpg" alt="">
+    <div class="ring"></div>
+    <div lang="ar" dir="rtl">جارٍ تشغيل جدول الاستقبال…</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (s) s.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

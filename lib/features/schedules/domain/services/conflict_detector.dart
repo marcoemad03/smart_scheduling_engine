@@ -19,7 +19,13 @@ class ScheduleConflict {
   final String? areaId;
   final String? assignmentId1;
   final String? assignmentId2;
+
+  /// English text, for logs and tests. Screens show [conflictText] instead.
   final String message;
+
+  /// The values the message is built from (names, hours, counts, date), so
+  /// each language can word it in full.
+  final Map<String, Object> args;
   final bool isOverrideAllowed;
 
   ScheduleConflict({
@@ -31,6 +37,7 @@ class ScheduleConflict {
     this.assignmentId1,
     this.assignmentId2,
     required this.message,
+    this.args = const {},
     this.isOverrideAllowed = true,
   });
 }
@@ -123,6 +130,12 @@ class ConflictDetector {
             areaId: interval.areaId,
             message:
                 'Staffing shortage on $dateLabel in area "${_getArea(interval.areaId)?.name ?? interval.areaId}" (${interval.scheduledCount}/${interval.requiredCount} covered)',
+            args: {
+              'date': day.date,
+              'area': _getArea(interval.areaId)?.name ?? interval.areaId,
+              'have': interval.scheduledCount,
+              'need': interval.requiredCount,
+            },
             isOverrideAllowed: true,
           ));
         }
@@ -150,6 +163,7 @@ class ConflictDetector {
         assignmentId1: newAssignment.id,
         assignmentId2: existing.id,
         message: 'Employee already scheduled during this time',
+        args: {'date': newAssignment.scheduledDate},
       ));
     }
     return conflicts;
@@ -187,6 +201,7 @@ class ConflictDetector {
         assignmentId1: newAssignment.id,
         message:
             'Exceeds maximum weekly hours (${totalHours.toStringAsFixed(1)} > ${(limit + overtime).toStringAsFixed(1)})',
+        args: {'hours': totalHours, 'limit': limit + overtime, 'over': false},
       ));
     } else if (totalHours > limit + 0.001) {
       // Inside the configured overtime allowance: warn, do not block.
@@ -198,6 +213,7 @@ class ConflictDetector {
         assignmentId1: newAssignment.id,
         message:
             'Overtime: ${totalHours.toStringAsFixed(1)} h > ${limit.toStringAsFixed(1)} h regular limit',
+        args: {'hours': totalHours, 'limit': limit, 'over': true},
       ));
     }
     return conflicts;
@@ -304,6 +320,7 @@ class ConflictDetector {
           assignmentId1: newAssignment.id,
           message:
               'Employee works $streak consecutive days (max $limit allowed)',
+          args: {'days': streak, 'limit': limit},
         )
       ];
     }
@@ -323,6 +340,7 @@ class ConflictDetector {
           areaId: newAssignment.areaId,
           assignmentId1: newAssignment.id,
           message: 'Area "${area.name}" is inactive',
+          args: {'area': area.name},
         )
       ];
     }
@@ -345,6 +363,7 @@ class ConflictDetector {
           assignmentId1: newAssignment.id,
           message:
               'Employee not qualified/allowed for area "${area?.name ?? newAssignment.areaId}"',
+          args: {'area': area?.name ?? newAssignment.areaId},
         )
       ];
     }
