@@ -114,8 +114,10 @@ class EmployeeProfilePage extends ConsumerWidget {
                             employee.phone.isEmpty
                                 ? l10n.notSet
                                 : employee.phone),
-                        _row(l10n.maxWeeklyHours,
-                            '${employee.maxWeeklyHours.toStringAsFixed(0)}h'),
+                        _row(
+                            l10n.maxWeeklyHours,
+                            l10n.boardHours(
+                                employee.maxWeeklyHours.toStringAsFixed(0))),
                       ]),
                 ),
               ),

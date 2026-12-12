@@ -131,11 +131,16 @@ class StatusPill extends StatelessWidget {
   final Tone tone;
   final IconData? icon;
 
+  /// Lines the label may use; above 1 the pill becomes a rounded box so a
+  /// whole sentence fits instead of being cut off.
+  final int maxLines;
+
   const StatusPill({
     super.key,
     required this.label,
     this.tone = Tone.neutral,
     this.icon,
+    this.maxLines = 1,
   });
 
   @override
@@ -145,16 +150,22 @@ class StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: tone.background(context),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(maxLines > 1 ? AppRadius.md : 999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            maxLines > 1 ? CrossAxisAlignment.start : CrossAxisAlignment.center,
         children: [
-          Icon(icon ?? tone.defaultIcon, size: 14, color: fg),
+          Padding(
+            padding: EdgeInsets.only(top: maxLines > 1 ? 2 : 0),
+            child: Icon(icon ?? tone.defaultIcon, size: 14, color: fg),
+          ),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               label,
+              maxLines: maxLines,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context)
                   .textTheme

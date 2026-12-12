@@ -277,7 +277,8 @@ class _EmployeeCard extends ConsumerWidget {
                                   ? Icons.verified_user_outlined
                                   : Icons.person_off_outlined),
                           StatusPill(
-                              label: '${e.maxWeeklyHours.toStringAsFixed(0)}h',
+                              label: l10n.boardHours(
+                                  e.maxWeeklyHours.toStringAsFixed(0)),
                               tone: Tone.neutral,
                               icon: Icons.schedule),
                           StatusPill(

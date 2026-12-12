@@ -106,7 +106,8 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
           _row(l10n.email, e.email),
           _row(l10n.phone, e.phone.isEmpty ? l10n.notSet : e.phone),
           _row(l10n.hireDate, DateFormat('MMM d, yyyy').format(e.hireDate)),
-          _row(l10n.maxWeeklyHours, '${e.maxWeeklyHours.toStringAsFixed(0)}h'),
+          _row(l10n.maxWeeklyHours,
+              l10n.boardHours(e.maxWeeklyHours.toStringAsFixed(0))),
           _row(l10n.accountStatusLabel,
               e.hasAccount ? l10n.accountLinked : l10n.accountNotLinked),
           if (e.hasAccount)
@@ -217,11 +218,11 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                 children: [
                   _stat(
                       l10n.hoursThisWeek,
-                      '${stats.hoursThisWeek.toStringAsFixed(1)}h',
+                      l10n.boardHours(stats.hoursThisWeek.toStringAsFixed(1)),
                       Colors.blue),
                   _stat(
                       l10n.hoursThisMonth,
-                      '${stats.hoursThisMonth.toStringAsFixed(1)}h',
+                      l10n.boardHours(stats.hoursThisMonth.toStringAsFixed(1)),
                       Colors.indigo),
                   _stat(
                       l10n.totalShifts, '${stats.totalShifts}', Colors.purple),
@@ -231,7 +232,7 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                       Colors.teal),
                   _stat(
                       l10n.colOvertime,
-                      '${stats.overtimeHours.toStringAsFixed(1)}h',
+                      l10n.boardHours(stats.overtimeHours.toStringAsFixed(1)),
                       stats.overtimeHours > 0 ? Colors.orange : Colors.grey),
                 ],
               ),

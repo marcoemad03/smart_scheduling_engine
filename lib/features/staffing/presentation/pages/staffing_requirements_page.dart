@@ -697,6 +697,7 @@ class _Summary extends StatelessWidget {
               icon: short
                   ? Icons.warning_amber_rounded
                   : Icons.check_circle_outline,
+              maxLines: 3,
             ),
           ),
         ],
