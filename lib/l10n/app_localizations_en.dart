@@ -3321,4 +3321,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boardIssuesShow => 'Show alerts';
+
+  @override
+  String get ntMarkAll => 'Mark all as read';
+
+  @override
+  String get ntMarkedAll => 'All notifications marked as read.';
 }

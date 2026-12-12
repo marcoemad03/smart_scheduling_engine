@@ -17,11 +17,31 @@ class NotificationsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(myNotificationsProvider);
+    final unread = (async.valueOrNull ?? const <AppNotification>[])
+        .where((n) => !n.isRead)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.notificationsTitle),
-        actions: const [PageHelpButton(), SizedBox(width: 8)],
+        actions: [
+          if (unread.isNotEmpty)
+            IconButton(
+              tooltip: l10n.ntMarkAll,
+              icon: const Icon(Icons.check_circle_outline),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                await ref
+                    .read(notificationRepositoryProvider)
+                    .markAllRead(unread.map((n) => n.id));
+                messenger
+                  ..clearSnackBars()
+                  ..showSnackBar(SnackBar(content: Text(l10n.ntMarkedAll)));
+              },
+            ),
+          const PageHelpButton(),
+          const SizedBox(width: 8),
+        ],
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -67,21 +87,40 @@ class _NotificationCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final text = describeNotification(l10n, n);
-    final when = DateFormat.MMMd(l10n.localeName).add_Hm().format(n.createdAt);
+    final c = theme.colorScheme;
+    final when = DateFormat.MMMd(l10n.localeName).add_jm().format(n.createdAt);
+    final tone = _toneFor(n.type);
+    final fg = tone.foreground(context);
 
     return Card(
-      color: n.isRead ? null : theme.colorScheme.primaryContainer,
+      color: n.isRead ? null : c.surfaceContainerHigh,
       child: ListTile(
-        leading: Icon(_iconFor(n.type), color: theme.colorScheme.primary),
+        contentPadding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.md, end: AppSpacing.sm),
+        leading: CircleAvatar(
+          backgroundColor: tone.background(context),
+          child: Icon(_iconFor(n.type), color: fg, size: 22),
+        ),
         title: Text(text.title,
-            style: TextStyle(
-                fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold)),
-        subtitle: Text([
-          if (text.body.isNotEmpty) text.body,
-          when,
-          if (!n.isRead) l10n.ntUnread,
-        ].join('\n')),
-        isThreeLine: true,
+            style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: n.isRead ? FontWeight.w500 : FontWeight.w800)),
+        subtitle: Text(
+          [if (text.body.isNotEmpty) text.body, when].join('\n'),
+          style: theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant),
+        ),
+        isThreeLine: text.body.isNotEmpty,
+        // A dot marks what is new; the word is read out for screen readers.
+        trailing: n.isRead
+            ? null
+            : Semantics(
+                label: l10n.ntUnread,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration:
+                      BoxDecoration(color: c.primary, shape: BoxShape.circle),
+                ),
+              ),
         onTap: () {
           if (!n.isRead) {
             ref.read(notificationRepositoryProvider).markRead(n.id);
@@ -103,11 +142,21 @@ class _NotificationCard extends ConsumerWidget {
     );
   }
 
+  /// Approved reads green, refused reads red, the rest stay calm.
+  Tone _toneFor(String type) => switch (type) {
+        'leave_approved' || 'swap_approved' => Tone.success,
+        'leave_rejected' || 'swap_rejected' => Tone.danger,
+        'schedule_published' || 'schedule_changed' => Tone.info,
+        _ => Tone.neutral,
+      };
+
   IconData _iconFor(String type) => switch (type) {
         'schedule_published' => Icons.calendar_month,
         'schedule_changed' => Icons.edit_calendar,
-        'leave_approved' || 'leave_rejected' => Icons.event_busy,
-        'swap_approved' || 'swap_rejected' => Icons.swap_horiz,
+        'leave_approved' => Icons.event_available,
+        'leave_rejected' => Icons.event_busy,
+        'swap_approved' => Icons.swap_horiz,
+        'swap_rejected' => Icons.block,
         'clock_in_reminder' => Icons.fingerprint,
         'clock_out_reminder' => Icons.logout,
         _ => Icons.notifications,

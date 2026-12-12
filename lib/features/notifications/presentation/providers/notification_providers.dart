@@ -53,6 +53,16 @@ class NotificationRepository {
         .doc(notificationId)
         .update({'isRead': true});
   }
+
+  /// Marks several notifications read in one write.
+  Future<void> markAllRead(Iterable<String> ids) async {
+    final batch = firestore.batch();
+    for (final id in ids) {
+      batch.update(
+          firestore.collection('notifications').doc(id), {'isRead': true});
+    }
+    await batch.commit();
+  }
 }
 
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {

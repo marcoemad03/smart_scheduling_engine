@@ -5827,6 +5827,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show alerts'**
   String get boardIssuesShow;
+
+  /// No description provided for @ntMarkAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get ntMarkAll;
+
+  /// No description provided for @ntMarkedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications marked as read.'**
+  String get ntMarkedAll;
 }
 
 class _AppLocalizationsDelegate

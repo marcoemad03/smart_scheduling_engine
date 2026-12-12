@@ -314,12 +314,10 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
               segments: [
                 ButtonSegment(
                   value: 'ar',
-                  icon: const Icon(Icons.translate),
                   label: Text(l10n.arabic, maxLines: 1, softWrap: false),
                 ),
                 ButtonSegment(
                   value: 'en',
-                  icon: const Icon(Icons.language),
                   label: Text(l10n.english, maxLines: 1, softWrap: false),
                 ),
               ],

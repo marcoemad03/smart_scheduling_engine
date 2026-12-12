@@ -3321,4 +3321,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get boardIssuesShow => 'اعرض التنبيهات';
+
+  @override
+  String get ntMarkAll => 'اعتبرها كلها مقروءة';
+
+  @override
+  String get ntMarkedAll => 'اتعلّمت كل الإشعارات كمقروءة.';
 }

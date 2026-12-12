@@ -1128,5 +1128,7 @@
   "wgScrollHint": "Scroll the days sideways; names stay put.",
   "boardIssuesSplit": "{errors} to fix • {notes} notes",
   "@boardIssuesSplit": {"placeholders":{"errors":{"type":"int"},"notes":{"type":"int"}}},
-  "boardIssuesShow": "Show alerts"
+  "boardIssuesShow": "Show alerts",
+  "ntMarkAll": "Mark all as read",
+  "ntMarkedAll": "All notifications marked as read."
 }

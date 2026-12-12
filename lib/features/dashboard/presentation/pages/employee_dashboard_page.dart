@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
+import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
@@ -64,37 +66,66 @@ class EmployeeDashboardPage extends ConsumerWidget {
                         ?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 const PushCard(compact: true),
-                if (nothingPublished) ...[
-                  const SizedBox(height: 8),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(children: [
-                        const Icon(Icons.info_outline),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(l10n.noPublishedWeek)),
-                      ]),
+                const SizedBox(height: 16),
+                // Nothing to show yet: one clear message instead of three
+                // cards that each say "no shifts".
+                if (nothingPublished && myShifts.isEmpty)
+                  SectionCard(
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 24,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primaryContainer,
+                          child: Icon(Icons.event_note_outlined,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.noPublishedWeek,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700)),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(l10n.scheduleWillAppear,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                  )
+                else ...[
+                  SecondTicker(
+                    builder: (context) {
+                      final live = EmployeeShiftStatus.compute(
+                        now: DateTime.now(),
+                        assignments: myShifts,
+                      );
+                      return TodayShiftCard(
+                        status: live,
+                        areaName: live.currentShift != null
+                            ? week.areaNames[live.currentShift!.areaId]
+                            : null,
+                      );
+                    },
                   ),
+                  const SizedBox(height: 16),
+                  NextShiftCard(
+                      next: status.nextShift, areaNames: week.areaNames),
                 ],
-                const SizedBox(height: 16),
-                SecondTicker(
-                  builder: (context) {
-                    final live = EmployeeShiftStatus.compute(
-                      now: DateTime.now(),
-                      assignments: myShifts,
-                    );
-                    return TodayShiftCard(
-                      status: live,
-                      areaName: live.currentShift != null
-                          ? week.areaNames[live.currentShift!.areaId]
-                          : null,
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                NextShiftCard(
-                    next: status.nextShift, areaNames: week.areaNames),
                 const SizedBox(height: 24),
                 Text(l10n.quickActions,
                     style: Theme.of(context)

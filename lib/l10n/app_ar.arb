@@ -1124,5 +1124,7 @@
   "wgForce": "نفّذ برضه",
   "wgScrollHint": "حرّك الأيام يمين وشمال، والأسماء ثابتة.",
   "boardIssuesSplit": "{errors} لازم تتصلح • {notes} ملاحظة",
-  "boardIssuesShow": "اعرض التنبيهات"
+  "boardIssuesShow": "اعرض التنبيهات",
+  "ntMarkAll": "اعتبرها كلها مقروءة",
+  "ntMarkedAll": "اتعلّمت كل الإشعارات كمقروءة."
 }
