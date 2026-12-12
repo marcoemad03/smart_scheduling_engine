@@ -20,6 +20,7 @@ Future<bool> showLocalNotification(String title, String body) async {
           web.NotificationOptions(
             body: body,
             icon: 'icons/Icon-192.png',
+            badge: 'icons/badge-96.png',
             dir: 'rtl',
             lang: 'ar',
           ),

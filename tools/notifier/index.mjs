@@ -58,7 +58,7 @@ async function pushToUid(uid, { title, body }, link, ttlSeconds) {
       headers: { Urgency: 'high', TTL: String(ttlSeconds) },
       notification: {
         icon: `${APP_URL}/icons/Icon-192.png`,
-        badge: `${APP_URL}/icons/Icon-192.png`,
+        badge: `${APP_URL}/icons/badge-96.png`,
         dir: 'rtl',
         lang: 'ar',
       },

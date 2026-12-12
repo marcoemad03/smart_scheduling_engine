@@ -21,6 +21,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _triedSignIn = false;
+  Locale? _locale;
+
+  // Error texts are produced when the form validates; after a language
+  // switch, validate again so shown errors appear in the new language.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_locale != null && _locale != locale && _triedSignIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _formKey.currentState?.validate();
+      });
+    }
+    _locale = locale;
+  }
 
   @override
   void dispose() {
@@ -266,6 +282,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   void _attemptSignIn() {
+    _triedSignIn = true;
     if (_formKey.currentState?.validate() ?? false) {
       ref.read(authViewModelProvider.notifier).signIn(
             email: _emailController.text.trim(),
