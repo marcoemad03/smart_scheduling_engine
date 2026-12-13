@@ -3419,4 +3419,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get undo => 'تراجع';
+
+  @override
+  String get photoChange => 'تغيير الصورة';
+
+  @override
+  String get photoRemove => 'شيل الصورة';
+
+  @override
+  String get photoFailed => 'الصورة ما اتحفظتش. جرّب صورة تانية.';
 }

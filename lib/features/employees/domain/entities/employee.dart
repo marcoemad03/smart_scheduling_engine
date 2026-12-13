@@ -35,9 +35,6 @@ class Employee {
   /// shows up in the alerts and the week report.
   final List<int> daysOff;
 
-  /// Small profile photo: base64 JPEG, empty when there is none.
-  final String photo;
-
   final String employeeCode;
   final String notes;
   final String authUid;
@@ -59,7 +56,6 @@ class Employee {
     this.homeAreas = const {},
     this.usualShiftIds = const [],
     this.daysOff = const [DateTime.friday],
-    this.photo = '',
     this.employeeCode = '',
     this.notes = '',
     this.authUid = '',
@@ -145,7 +141,6 @@ class Employee {
       homeAreas: _homeAreas(d['homeAreas']),
       usualShiftIds: _ids(d['usualShiftIds']),
       daysOff: _days(d['daysOff']),
-      photo: d['photo'] as String? ?? '',
       employeeCode: d['employeeCode'] as String? ?? '',
       notes: d['notes'] as String? ?? '',
       authUid: d['authUid'] as String? ?? '',
@@ -174,7 +169,6 @@ class Employee {
         'homeAreas': homeAreas,
         'usualShiftIds': usualShiftIds,
         'daysOff': daysOff,
-        'photo': photo,
         'employeeCode': employeeCode,
         'notes': notes,
         'authUid': authUid,
@@ -193,7 +187,6 @@ class Employee {
     Map<String, String>? homeAreas,
     List<String>? usualShiftIds,
     List<int>? daysOff,
-    String? photo,
     String? employeeCode,
     String? notes,
     String? authUid,
@@ -213,7 +206,6 @@ class Employee {
       homeAreas: homeAreas ?? this.homeAreas,
       usualShiftIds: usualShiftIds ?? this.usualShiftIds,
       daysOff: daysOff ?? this.daysOff,
-      photo: photo ?? this.photo,
       employeeCode: employeeCode ?? this.employeeCode,
       notes: notes ?? this.notes,
       authUid: authUid ?? this.authUid,

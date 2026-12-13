@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/employees/data/employee_photos.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -329,27 +330,33 @@ class _NameCell extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(employee.fullName,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700)),
-          Text(
-              employee.autoSchedule
-                  ? l10n.boardHours(_hours(weekHours))
-                  : '${l10n.boardHours(_hours(weekHours))} · ${l10n.wgManual}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                  color: employee.autoSchedule
-                      ? theme.colorScheme.onSurfaceVariant
-                      : theme.colorScheme.tertiary)),
-        ],
-      ),
+      child: Row(children: [
+        EmployeeAvatar(
+            employeeId: employee.id, name: employee.fullName, radius: 16),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+            child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(employee.fullName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+                employee.autoSchedule
+                    ? l10n.boardHours(_hours(weekHours))
+                    : '${l10n.boardHours(_hours(weekHours))} · ${l10n.wgManual}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                    color: employee.autoSchedule
+                        ? theme.colorScheme.onSurfaceVariant
+                        : theme.colorScheme.tertiary)),
+          ],
+        )),
+      ]),
     );
   }
 }

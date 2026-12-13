@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/employees/data/employee_photos.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -61,15 +62,10 @@ class EmployeeProfilePage extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(children: [
-                    CircleAvatar(
-                      radius: 36,
-                      child: Text(
-                        employee.firstName.isNotEmpty
-                            ? employee.firstName.substring(0, 1).toUpperCase()
-                            : '?',
-                        style: const TextStyle(fontSize: 28),
-                      ),
-                    ),
+                    EditableEmployeePhoto(
+                        employeeId: employee.id,
+                        name: employee.fullName,
+                        radius: 44),
                     const SizedBox(height: 12),
                     Text(employee.fullName,
                         style: Theme.of(context).textTheme.titleLarge),

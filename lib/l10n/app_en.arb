@@ -1163,5 +1163,8 @@
   "@clearWeekBody": {"placeholders":{"count":{"type":"int"}}},
   "clearWeekConfirm": "Remove all",
   "clearWeekDone": "Week cleared.",
-  "undo": "Undo"
+  "undo": "Undo",
+  "photoChange": "Change photo",
+  "photoRemove": "Remove photo",
+  "photoFailed": "The photo was not saved. Try another picture."
 }

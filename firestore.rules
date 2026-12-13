@@ -66,6 +66,17 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // ---- Profile photos: one small JPEG (base64) per employee ----
+    // The employee sets their own; an admin can set or replace anyone's.
+    match /employeePhotos/{employeeId} {
+      allow read: if signedIn();
+      allow create, update: if (isAdmin() || ownsEmployee(employeeId)) &&
+        request.resource.data.keys().hasOnly(['photo', 'updatedAt', 'updatedBy']) &&
+        request.resource.data.photo is string &&
+        request.resource.data.photo.size() < 200000;
+      allow delete: if isAdmin() || ownsEmployee(employeeId);
+    }
+
     // ---- Config collections: read for signed-in users, admin write ----
     match /areas/{id} {
       allow read: if signedIn();

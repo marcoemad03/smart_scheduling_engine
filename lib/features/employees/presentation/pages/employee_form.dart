@@ -281,7 +281,6 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
         },
         usualShiftIds: _usualShifts.toList(),
         daysOff: _daysOff.toList()..sort(),
-        photo: employee?.photo ?? '',
         employeeCode: _code.text.trim(),
         notes: _notes.text.trim(),
         authUid: authUid,

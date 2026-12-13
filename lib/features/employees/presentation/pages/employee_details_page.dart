@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/employees/data/employee_photos.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
@@ -80,12 +81,8 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            CircleAvatar(
-              radius: 28,
-              child: Text(e.firstName.isNotEmpty
-                  ? e.firstName.substring(0, 1).toUpperCase()
-                  : '?'),
-            ),
+            EditableEmployeePhoto(
+                employeeId: e.id, name: e.fullName, radius: 32),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

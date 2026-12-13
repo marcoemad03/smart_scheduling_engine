@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/employees/data/employee_photos.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1030,13 +1031,10 @@ class _TrayChip extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 13,
-                backgroundColor: c.primaryContainer,
-                child: Text(_initial(employee.fullName),
-                    style: theme.textTheme.labelMedium
-                        ?.copyWith(color: c.onPrimaryContainer)),
-              ),
+              EmployeeAvatar(
+                  employeeId: employee.id,
+                  name: employee.fullName,
+                  radius: 13),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(employee.fullName,
