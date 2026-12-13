@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
@@ -241,9 +242,9 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                   Wrap(
                     spacing: 4,
                     children: List.generate(7, (i) {
-                      final day = i + 1;
+                      final day = DateTimeUtils.daysOfWeek()[i];
                       return FilterChip(
-                        label: Text(dayShorts[i],
+                        label: Text(dayShorts[day - 1],
                             style: const TextStyle(fontSize: 11)),
                         selected: days.contains(day),
                         onSelected: (sel) => setDialog(() {

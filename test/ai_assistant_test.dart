@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
@@ -31,8 +32,7 @@ ReceptionArea _area(String id) => ReceptionArea(
     );
 
 DateTime _monday() {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day - (now.weekday - 1));
+  return DateTimeUtils.getStartOfWeek(DateTime.now());
 }
 
 ScheduleAssignment _a(String id, String empId, String areaId, int dayOffset,

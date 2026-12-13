@@ -40,7 +40,7 @@ final weekendDaysProvider = StreamProvider<Set<int>>((ref) {
       .snapshots()
       .map((d) {
     final raw = d.data()?['weekendDays'];
-    if (raw is! List) return {DateTime.friday, DateTime.saturday};
+    if (raw is! List) return {DateTime.friday};
     return {for (final v in raw) (v as num).toInt()};
   });
 });
@@ -71,7 +71,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
     final employees =
         ref.watch(employeesViewModelProvider).valueOrNull ?? const [];
     final weekend = ref.watch(weekendDaysProvider).valueOrNull ??
-        const {DateTime.friday, DateTime.saturday};
+        const {DateTime.friday};
     final async = ref.watch(insightAssignmentsProvider(_weeks));
     final staffing = ref.watch(staffingViewModelProvider);
     final requirements = resolveRequirements(staffing.requirements,
@@ -120,7 +120,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    for (var d = 1; d <= 7; d++)
+                    for (final d in DateTimeUtils.daysOfWeek())
                       FilterChip(
                         label: Text(localizedDayName(l10n, d)),
                         selected: weekend.contains(d),

@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 
@@ -306,7 +307,7 @@ class RuleBasedCommandInterpreter implements CommandInterpreter {
 
   int? _findDay(String text) {
     for (final entry in _weekdays.entries) {
-      if (text.contains(entry.key)) return entry.value - 1; // 0-based offset
+      if (text.contains(entry.key)) return DateTimeUtils.dayIndex(entry.value);
     }
     return null;
   }

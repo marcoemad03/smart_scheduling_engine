@@ -362,8 +362,7 @@ final employeeScheduleStatsProvider =
         a.startDateTime.hour < 5) {
       nightShifts++;
     }
-    if (a.scheduledDate.weekday == DateTime.friday ||
-        a.scheduledDate.weekday == DateTime.saturday) {
+    if (a.scheduledDate.weekday == DateTime.friday) {
       weekendShifts++;
     }
     if (a.duration.inMinutes > 8 * 60) {

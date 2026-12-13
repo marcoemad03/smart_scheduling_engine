@@ -90,7 +90,7 @@ SchedulerState _seed({required List<ScheduleAssignment> assignments}) {
     settings: SystemSettings.defaults(updatedBy: 'test'),
     shiftTemplates: [template],
     staffingRequirements: [
-      for (final d in [1, 2])
+      for (final d in [DateTime.saturday, DateTime.sunday])
         StaffingRequirementEntity(
           requirementId: 'r$d',
           areaId: 'a',

@@ -53,7 +53,7 @@ class SystemSettings {
         allowCustomSchedules: true,
         enableAttendanceTracking: false,
         timezone: 'UTC',
-        weekStartDay: 1,
+        weekStartDay: 6,
         updatedAt: DateTime.now(),
         updatedBy: updatedBy,
       );
@@ -67,7 +67,7 @@ class SystemSettings {
       allowCustomSchedules: d['allowCustomSchedules'] as bool? ?? true,
       enableAttendanceTracking: d['enableAttendanceTracking'] as bool? ?? false,
       timezone: d['timezone'] as String? ?? 'UTC',
-      weekStartDay: d['weekStartDay'] as int? ?? 1,
+      weekStartDay: d['weekStartDay'] as int? ?? 6,
       maxConsecutiveWorkingDays: d['maxConsecutiveWorkingDays'] as int? ?? 6,
       maxOvertimeHoursPerWeek:
           (d['maxOvertimeHoursPerWeek'] as num?)?.toDouble() ?? 0,

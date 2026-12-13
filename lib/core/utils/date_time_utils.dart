@@ -1,14 +1,21 @@
 class DateTimeUtils {
-  // Calculate week boundaries (Monday to Sunday)
+  /// The work week runs Saturday to Friday (Friday is the usual day off).
+  static const int firstDayOfWeek = DateTime.saturday;
+
+  /// Saturday on or before [date], at midnight.
   static DateTime getStartOfWeek(DateTime date) {
-    final diff = date.weekday - 1;
+    final diff = (date.weekday - firstDayOfWeek) % 7;
     return DateTime(date.year, date.month, date.day - diff);
   }
 
+  /// Friday of [date]'s week, at 23:59:59.
   static DateTime getEndOfWeek(DateTime date) {
-    final diff = 7 - date.weekday;
-    return DateTime(date.year, date.month, date.day + diff, 23, 59, 59);
+    final start = getStartOfWeek(date);
+    return DateTime(start.year, start.month, start.day + 6, 23, 59, 59);
   }
+
+  /// Days after the week's Saturday (Saturday 0 ... Friday 6).
+  static int dayIndex(int weekday) => (weekday - firstDayOfWeek) % 7;
 
   // Check if datetime is between two dates
   static bool isBetween(DateTime date, DateTime start, DateTime end) {
@@ -26,12 +33,11 @@ class DateTimeUtils {
     return DateTime.now().millisecondsSinceEpoch.toString();
   }
 
-  // Days in a week as integers (Mon=1, Sun=7)
-  static List<int> daysOfWeek() => [1, 2, 3, 4, 5, 6, 7];
+  /// Weekdays (Mon=1 ... Sun=7) in the week's order: Saturday first.
+  static List<int> daysOfWeek() => [6, 7, 1, 2, 3, 4, 5];
 
-  // Day names localized
   static List<String> dayNames() =>
-      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
   // Get day name
   static String getDayName(int weekday) {

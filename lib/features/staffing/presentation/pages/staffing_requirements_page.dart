@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'package:flutter/material.dart';
@@ -761,7 +762,7 @@ class _PlannerGrid extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 700;
-    final days = List.generate(7, (i) => i + 1);
+    final days = DateTimeUtils.daysOfWeek();
 
     Widget cell(ShiftTemplateEntity t, int d) {
       final r = row(t.templateId);
@@ -1122,7 +1123,7 @@ class _PatternDialogState extends State<_PatternDialog> {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: [
-            for (var d = 1; d <= 7; d++)
+            for (final d in DateTimeUtils.daysOfWeek())
               if (d != exclude)
                 FilterChip(
                   label: Text(localizedDayName(l10n, d)),
@@ -1150,7 +1151,7 @@ class _PatternDialogState extends State<_PatternDialog> {
                 value: _from,
                 decoration: InputDecoration(labelText: l10n.ptFrom),
                 items: [
-                  for (var d = 1; d <= 7; d++)
+                  for (final d in DateTimeUtils.daysOfWeek())
                     DropdownMenuItem(
                         value: d, child: Text(localizedDayName(l10n, d)))
                 ],
@@ -1171,7 +1172,7 @@ class _PatternDialogState extends State<_PatternDialog> {
                       onPressed: () => setState(() => _copyTo
                         ..clear()
                         ..addAll([
-                          for (var d = 1; d <= 7; d++)
+                          for (final d in DateTimeUtils.daysOfWeek())
                             if (d != _from) d
                         ])),
                     ),

@@ -108,7 +108,7 @@ SchedulerState _seed(List<ScheduleAssignment> assignments) {
     settings: SystemSettings.defaults(updatedBy: 'test'),
     shiftTemplates: [template],
     staffingRequirements: [
-      for (final d in [1, 2])
+      for (final d in [DateTime.saturday, DateTime.sunday])
         StaffingRequirementEntity(
           requirementId: 'r$d',
           areaId: 'a',
@@ -195,7 +195,7 @@ void main() {
         Offset(_dayColumn(tester, 2).dx, rowE3.dy));
     final s = _all(c).single;
     expect(s.employeeId, 'e3');
-    expect(s.scheduledDate.weekday, 3);
+    expect(s.scheduledDate.weekday, _monday.add(const Duration(days: 2)).weekday);
     expect(s.startDateTime.hour, 8);
     expect(find.text('Shift moved'), findsOneWidget);
   });

@@ -242,15 +242,6 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                       .toList(),
                   onChanged: (v) => setState(() => _timezone = v!),
                 ),
-                DropdownButtonFormField<int>(
-                  value: _weekStartDay,
-                  decoration: InputDecoration(labelText: l10n.weekStartsOn),
-                  items: [
-                    DropdownMenuItem(value: 1, child: Text(l10n.monday)),
-                    DropdownMenuItem(value: 7, child: Text(l10n.sunday)),
-                  ],
-                  onChanged: (v) => setState(() => _weekStartDay = v!),
-                ),
                 TextFormField(
                   controller: _countryCode,
                   keyboardType: TextInputType.number,
