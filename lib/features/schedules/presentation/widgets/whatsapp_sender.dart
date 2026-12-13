@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -90,7 +91,7 @@ Future<bool> openWhatsAppFor({
   final number =
       normalizeWhatsAppNumber(report.employee.phone, countryCode: code);
   if (number == null) {
-    messenger.showSnackBar(SnackBar(
+    messenger.showTop(SnackBar(
         content: Text(report.employee.phone.trim().isEmpty
             ? '${report.employee.fullName}: ${l10n.waNoPhone}'
             : '${report.employee.fullName}: ${l10n.waBadPhone}')));
@@ -107,7 +108,7 @@ Future<bool> openWhatsAppFor({
   final ok = await launchUrl(whatsAppUri(number, text),
       mode: LaunchMode.externalApplication);
   if (!ok) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.waCouldNotOpen)));
+    messenger.showTop(SnackBar(content: Text(l10n.waCouldNotOpen)));
     return false;
   }
   final key = _sentKey(weekStart, report.employee.id);

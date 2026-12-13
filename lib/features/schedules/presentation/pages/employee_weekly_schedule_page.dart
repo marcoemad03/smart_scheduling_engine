@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -152,11 +153,11 @@ class _EmployeeWeeklySchedulePageState
           );
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.myAnswerSent)));
+        ..showTop(SnackBar(content: Text(l10n.myAnswerSent)));
     } catch (_) {
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.myAnswerFailed)));
+        ..showTop(SnackBar(content: Text(l10n.myAnswerFailed)));
     }
   }
 }

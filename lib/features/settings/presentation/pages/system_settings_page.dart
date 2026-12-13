@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/settings/presentation/widgets/reminder_settings_section.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'dart:convert';
@@ -123,7 +124,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     );
     await ref.read(systemSettingsViewModelProvider.notifier).save(settings);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showTop(
           SnackBar(content: Text(AppLocalizations.of(context)!.settingsSaved)));
     }
   }
@@ -145,11 +146,11 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
       );
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.bkDone(where))));
+        ..showTop(SnackBar(content: Text(l10n.bkDone(where))));
     } catch (_) {
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.bkFailed)));
+        ..showTop(SnackBar(content: Text(l10n.bkFailed)));
     } finally {
       if (mounted) setState(() => _backingUp = false);
     }

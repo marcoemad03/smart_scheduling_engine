@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -221,7 +222,7 @@ class _TemplateTile extends ConsumerWidget {
     await vm.delete(t.templateId);
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(l10n.fxDeleted(t.name))));
+      ..showTop(SnackBar(content: Text(l10n.fxDeleted(t.name))));
   }
 }
 

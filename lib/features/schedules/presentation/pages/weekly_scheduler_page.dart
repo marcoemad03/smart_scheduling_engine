@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -765,7 +766,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         final l10n = AppLocalizations.of(context)!;
         final messenger = ScaffoldMessenger.of(context);
         await ref.read(schedulerViewModelProvider.notifier).saveDraft();
-        messenger.showSnackBar(SnackBar(content: Text(l10n.draftSaved)));
+        messenger.showTop(SnackBar(content: Text(l10n.draftSaved)));
       });
 
   Future<void> _guard(
@@ -776,7 +777,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
     try {
       await action();
     } catch (e) {
-      messenger.showSnackBar(SnackBar(
+      messenger.showTop(SnackBar(
         content: Text(e.toString().contains('CONCURRENT_MODIFICATION')
             ? l10n.concurrentModification
             : l10n.operationFailed(e.toString())),
@@ -789,7 +790,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
     final l10n = AppLocalizations.of(context)!;
     final conflicts =
         ref.read(schedulerViewModelProvider.notifier).validateSchedule();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    ScaffoldMessenger.of(context).showTop(SnackBar(
       content: Text(conflicts.isEmpty
           ? l10n.noConflictsFound
           : l10n.conflictCount('${conflicts.length}')),
@@ -878,7 +879,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                 vm.deleteAssignment(a.id);
                 messenger
                   ..clearSnackBars()
-                  ..showSnackBar(SnackBar(
+                  ..showTop(SnackBar(
                     content: Text(l10n.boardShiftDeleted),
                     action: SnackBarAction(
                       label: l10n.boardUndo,

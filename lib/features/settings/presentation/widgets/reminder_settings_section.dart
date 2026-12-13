@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,9 +54,9 @@ class _ReminderSettingsSectionState
             minutesBeforeStart: _minutes(_start),
             minutesBeforeEnd: _minutes(_end),
           );
-      messenger.showSnackBar(SnackBar(content: Text(l10n.rmSaved)));
+      messenger.showTop(SnackBar(content: Text(l10n.rmSaved)));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorPrefix('$e'))));
+      messenger.showTop(SnackBar(content: Text(l10n.errorPrefix('$e'))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -359,10 +360,10 @@ class _EmployeeCard extends ConsumerWidget {
       await ref
           .read(employeeAccountServiceProvider)
           .sendPasswordReset(employee.email);
-      messenger.showSnackBar(
+      messenger.showTop(
           SnackBar(content: Text(l10n.resetPasswordSent(employee.email))));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.accountUnknownError)));
+      messenger.showTop(SnackBar(content: Text(l10n.accountUnknownError)));
     }
   }
 
@@ -410,7 +411,7 @@ class _EmployeeCard extends ConsumerWidget {
     await vm.delete(employee);
     messenger
       ..clearSnackBars()
-      ..showSnackBar(
+      ..showTop(
           SnackBar(content: Text(l10n.fxDeleted(employee.fullName))));
   }
 }

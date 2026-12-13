@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,7 +37,7 @@ class NotificationsPage extends ConsumerWidget {
                     .markAllRead(unread.map((n) => n.id));
                 messenger
                   ..clearSnackBars()
-                  ..showSnackBar(SnackBar(content: Text(l10n.ntMarkedAll)));
+                  ..showTop(SnackBar(content: Text(l10n.ntMarkedAll)));
               },
             ),
           const PageHelpButton(),

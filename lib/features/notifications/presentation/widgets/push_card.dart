@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +35,7 @@ class _PushCardState extends ConsumerState<PushCard> {
     ref.invalidate(pushStatusProvider);
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(
+      ..showTop(SnackBar(
           content: Text(result == PushStatus.on
               ? l10n.puOnDone
               : result == PushStatus.blocked
@@ -57,7 +58,7 @@ class _PushCardState extends ConsumerState<PushCard> {
     }
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(
+      ..showTop(SnackBar(
           duration: const Duration(seconds: 8),
           content: Text(shown && filed ? l10n.puTestSent : l10n.puFailed)));
   }

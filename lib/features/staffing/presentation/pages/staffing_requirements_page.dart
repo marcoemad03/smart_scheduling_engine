@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -168,7 +169,7 @@ class _StaffingRequirementsPageState
       setState(() => _saving = false);
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.plSaved)));
+        ..showTop(SnackBar(content: Text(l10n.plSaved)));
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -244,7 +245,7 @@ class _StaffingRequirementsPageState
       });
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.rpDone)));
+        ..showTop(SnackBar(content: Text(l10n.rpDone)));
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -275,12 +276,12 @@ class _StaffingRequirementsPageState
     }
     messenger.clearSnackBars();
     if (cells.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.plSuggestNone)));
+      messenger.showTop(SnackBar(content: Text(l10n.plSuggestNone)));
       return;
     }
     cells.forEach((c, n) => _setCells(grid, [c], n));
     messenger
-        .showSnackBar(SnackBar(content: Text(l10n.plSuggested(cells.length))));
+        .showTop(SnackBar(content: Text(l10n.plSuggested(cells.length))));
   }
 
   Future<void> _patterns(Map<String, WeekCounts> grid, ReceptionArea area,
@@ -324,7 +325,7 @@ class _StaffingRequirementsPageState
       });
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.spApplied(p.name))));
+        ..showTop(SnackBar(content: Text(l10n.spApplied(p.name))));
       return;
     }
     final name = action.saveAs!;
@@ -339,11 +340,11 @@ class _StaffingRequirementsPageState
           );
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.spSaved(name))));
+        ..showTop(SnackBar(content: Text(l10n.spSaved(name))));
     } catch (_) {
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.plSaveFailed)));
+        ..showTop(SnackBar(content: Text(l10n.plSaveFailed)));
     }
   }
 
@@ -378,7 +379,7 @@ class _StaffingRequirementsPageState
     });
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(l10n.plCopied)));
+      ..showTop(SnackBar(content: Text(l10n.plCopied)));
   }
 
   // ------------------------------------------------------------------ build

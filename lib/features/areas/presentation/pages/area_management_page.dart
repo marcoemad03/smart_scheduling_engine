@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -274,7 +275,7 @@ class _AreaTile extends ConsumerWidget {
     await actions.deleteArea(area.areaId);
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(l10n.fxDeleted(area.name))));
+      ..showTop(SnackBar(content: Text(l10n.fxDeleted(area.name))));
   }
 }
 

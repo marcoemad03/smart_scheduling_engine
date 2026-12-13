@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -74,7 +75,7 @@ Future<void> _withUndo(
   await action();
   messenger
     ..clearSnackBars()
-    ..showSnackBar(SnackBar(
+    ..showTop(SnackBar(
       content: Text(message),
       duration: long ? const Duration(seconds: 30) : const Duration(seconds: 6),
       action: SnackBarAction(

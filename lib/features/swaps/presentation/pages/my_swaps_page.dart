@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
@@ -39,7 +40,7 @@ class MySwapsPage extends ConsumerWidget {
               .toList()
             ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
           if (myShifts.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            ScaffoldMessenger.of(context).showTop(
                 SnackBar(content: Text(l10n.noUpcomingShiftsSwap)));
             return;
           }

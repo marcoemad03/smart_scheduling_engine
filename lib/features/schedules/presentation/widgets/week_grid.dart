@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -421,7 +422,7 @@ class _Cell extends ConsumerWidget {
       HapticFeedback.selectionClick();
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(
+        ..showTop(SnackBar(
           content: Text(other != null ? l10n.wgSwapped : l10n.wgMoved),
           action: SnackBarAction(
               label: l10n.boardUndo,
@@ -435,7 +436,7 @@ class _Cell extends ConsumerWidget {
     }
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(
+      ..showTop(SnackBar(
         duration: const Duration(seconds: 8),
         content: Text(blockerText(l10n, blocker)),
         action: SnackBarAction(label: l10n.wgForce, onPressed: apply),

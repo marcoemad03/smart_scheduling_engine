@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -26,7 +27,7 @@ Future<Uint8List?> _schedulePdf(
   if (schedule == null || schedule.assignments.isEmpty) {
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(l10n.prNothing)));
+      ..showTop(SnackBar(content: Text(l10n.prNothing)));
     return null;
   }
   final locale = l10n.localeName;
@@ -73,7 +74,7 @@ Future<void> printSchedule(BuildContext context, SchedulerState state) async {
   } catch (_) {
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(l10n.prFailed)));
+      ..showTop(SnackBar(content: Text(l10n.prFailed)));
   }
 }
 
@@ -147,7 +148,7 @@ class _ScheduleImageDialogState extends State<_ScheduleImageDialog> {
         downloadFallbackEnabled: true,
       ));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.imFailed)));
+      messenger.showTop(SnackBar(content: Text(l10n.imFailed)));
     }
   }
 
@@ -161,9 +162,9 @@ class _ScheduleImageDialogState extends State<_ScheduleImageDialog> {
       }
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.imSaved(where))));
+        ..showTop(SnackBar(content: Text(l10n.imSaved(where))));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.imFailed)));
+      messenger.showTop(SnackBar(content: Text(l10n.imFailed)));
     }
   }
 

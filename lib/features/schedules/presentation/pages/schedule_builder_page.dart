@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/readiness_card.dart';
@@ -886,7 +887,7 @@ void _assignEmployee(BuildContext context, WidgetRef ref, SchedulerState state,
   if (employees.isEmpty) return;
   final employee = employees.first;
   if (!employee.isAllowedInArea(slot.areaId)) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    ScaffoldMessenger.of(context).showTop(SnackBar(
       content: Text(
           AppLocalizations.of(context)!.areaNotAllowedWarning(slot.areaId)),
       backgroundColor: Colors.orange,
@@ -970,7 +971,7 @@ Future<void> _publishAndShare(BuildContext context, WidgetRef ref) async {
   try {
     await ref.read(schedulerViewModelProvider.notifier).publish();
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('$e')));
+    messenger.showTop(SnackBar(content: Text('$e')));
     return;
   }
   if (!context.mounted) return;
@@ -1000,7 +1001,7 @@ Future<void> _autoFill(BuildContext context, WidgetRef ref) async {
       employeeNames: employeeNames,
     ),
   );
-  messenger.showSnackBar(SnackBar(
+  messenger.showTop(SnackBar(
       content: Text(l10n.autoFillDone), backgroundColor: Colors.purple));
 }
 
@@ -1008,7 +1009,7 @@ Future<void> _saveDraft(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
   await ref.read(schedulerViewModelProvider.notifier).saveDraft();
-  messenger.showSnackBar(SnackBar(content: Text(l10n.draftSaved)));
+  messenger.showTop(SnackBar(content: Text(l10n.draftSaved)));
 }
 
 Future<void> _saveTemplate(BuildContext context, WidgetRef ref) async {
@@ -1034,7 +1035,7 @@ Future<void> _saveTemplate(BuildContext context, WidgetRef ref) async {
     await ref.read(schedulerViewModelProvider.notifier).saveAsTemplate(name);
     if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.templateSaved)));
+          .showTop(SnackBar(content: Text(l10n.templateSaved)));
     }
   }
 }
@@ -1046,7 +1047,7 @@ Future<void> _applyTemplate(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   if (templates.isEmpty) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.noSavedTemplates)));
+        .showTop(SnackBar(content: Text(l10n.noSavedTemplates)));
     return;
   }
   final selected = await showDialog<WeeklySchedule>(

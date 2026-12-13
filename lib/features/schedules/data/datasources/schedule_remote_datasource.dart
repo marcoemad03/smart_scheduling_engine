@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/weekly_schedule_model.dart';
 
@@ -39,27 +40,36 @@ class ScheduleRemoteDataSource {
     final docId = _docId(schedule.weekStartDate);
     final docRef = firestore.collection('weeklySchedules').doc(docId);
 
-    await firestore.runTransaction((tx) async {
-      final snapshot = await tx.get(docRef);
-      if (snapshot.exists) {
-        final remoteUpdatedAt = snapshot.data()?['updatedAt'] as Timestamp?;
-        // Optimistic concurrency: refuse to silently overwrite another
-        // admin's changes saved after this editor loaded the document.
-        if (remoteUpdatedAt != null && schedule.updatedAt != null) {
-          final localLoadedAt = Timestamp.fromDate(schedule.updatedAt!);
-          if (remoteUpdatedAt.millisecondsSinceEpoch >
-              localLoadedAt.millisecondsSinceEpoch + 2000) {
-            throw StateError(
-                'CONCURRENT_MODIFICATION: This schedule was changed by '
-                'another admin. Reload the week to get their changes, then '
-                're-apply yours.');
-          }
+    void check(DocumentSnapshot<Map<String, dynamic>> snapshot) {
+      if (!snapshot.exists) return;
+      final remoteUpdatedAt = snapshot.data()?['updatedAt'] as Timestamp?;
+      // Optimistic concurrency: refuse to silently overwrite another
+      // admin's changes saved after this editor loaded the document.
+      if (remoteUpdatedAt != null && schedule.updatedAt != null) {
+        final localLoadedAt = Timestamp.fromDate(schedule.updatedAt!);
+        if (remoteUpdatedAt.millisecondsSinceEpoch >
+            localLoadedAt.millisecondsSinceEpoch + 2000) {
+          throw StateError(
+              'CONCURRENT_MODIFICATION: This schedule was changed by '
+              'another admin. Reload the week to get their changes, then '
+              're-apply yours.');
         }
       }
-      final data = schedule.toJson();
-      data['updatedAt'] = FieldValue.serverTimestamp();
-      tx.set(docRef, data, SetOptions(merge: true));
-    });
+    }
+
+    final data = schedule.toJson();
+    data['updatedAt'] = FieldValue.serverTimestamp();
+    if (_transactionsCrash) {
+      // The Windows Firestore plugin closes the app inside runTransaction, so
+      // the desktop app checks first and then writes (a tiny race window).
+      check(await docRef.get(const GetOptions(source: Source.server)));
+      await docRef.set(data, SetOptions(merge: true));
+    } else {
+      await firestore.runTransaction((tx) async {
+        check(await tx.get(docRef));
+        tx.set(docRef, data, SetOptions(merge: true));
+      });
+    }
     // The server timestamp is only known after commit: read it back so the
     // editor's next save compares against the real value.
     final saved = await docRef.get(const GetOptions(source: Source.server));
@@ -79,6 +89,9 @@ class ScheduleRemoteDataSource {
   Future<void> deleteSchedule(String scheduleId) async {
     await firestore.collection('weeklySchedules').doc(scheduleId).delete();
   }
+
+  static bool get _transactionsCrash =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
   String _docId(DateTime weekStart) {
     return '${weekStart.year}-${weekStart.month}-${weekStart.day}';

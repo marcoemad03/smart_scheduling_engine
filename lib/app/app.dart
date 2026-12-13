@@ -6,6 +6,7 @@ import 'package:reception_workforce_scheduler/core/locale/locale_providers.dart'
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 
 import '../core/theme/app_theme.dart';
+import '../core/widgets/top_toast.dart';
 import 'routes.dart';
 
 class ReceptionSchedulerApp extends ConsumerWidget {
@@ -14,6 +15,8 @@ class ReceptionSchedulerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeControllerProvider);
+    TopToast.overlay ??= () =>
+        AppRoutes.router.routerDelegate.navigatorKey.currentState?.overlay;
     return MaterialApp.router(
       onGenerateTitle: (context) =>
           AppLocalizations.of(context)?.appName ?? 'Reception Scheduler',

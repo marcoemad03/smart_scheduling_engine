@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -95,7 +96,7 @@ void _applyWithUndo(
   vm.applyPlan(plan);
   messenger
     ..clearSnackBars()
-    ..showSnackBar(SnackBar(
+    ..showTop(SnackBar(
       content: Text(l10n.sbApplied),
       duration: MediaQuery.accessibleNavigationOf(context)
           ? const Duration(seconds: 30)
@@ -746,7 +747,7 @@ class _Candidates extends ConsumerWidget {
               );
               messenger
                 ..clearSnackBars()
-                ..showSnackBar(SnackBar(
+                ..showTop(SnackBar(
                     content: Text('${l10n.sbAssigned}: ${c.employee.fullName}'),
                     duration: const Duration(seconds: 3)));
               onAssigned?.call();

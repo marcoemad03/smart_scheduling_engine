@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,7 +194,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
     await Clipboard.setData(ClipboardData(text: text));
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(copied)));
+      ..showTop(SnackBar(content: Text(copied)));
   }
 
   Widget _coverage(

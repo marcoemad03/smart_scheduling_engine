@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -245,7 +246,7 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             displayName: '${_first.text.trim()} ${_last.text.trim()}'.trim(),
             linkedEmployeeId: employeeId,
           );
-          messenger.showSnackBar(SnackBar(
+          messenger.showTop(SnackBar(
               content: Text(existed
                   ? l10n.accountReused(email)
                   : l10n.accountCreatedFor(email))));
@@ -292,11 +293,11 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             await accounts.updateUserRole(authUid, _role);
           } catch (_) {
             messenger
-                .showSnackBar(SnackBar(content: Text(l10n.fxRoleNotSaved)));
+                .showTop(SnackBar(content: Text(l10n.fxRoleNotSaved)));
           }
         }
       }
-      messenger.showSnackBar(SnackBar(content: Text(l10n.employeeSaved)));
+      messenger.showTop(SnackBar(content: Text(l10n.employeeSaved)));
       if (mounted) navigator.pop();
     } catch (_) {
       if (mounted) {
