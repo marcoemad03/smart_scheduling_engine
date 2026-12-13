@@ -30,6 +30,14 @@ class Employee {
   /// means the plain shift of whatever part of the day is being filled.
   final List<String> usualShiftIds;
 
+  /// Weekly days off (DateTime.monday ... DateTime.sunday). The generator
+  /// leaves these days free; a shift placed by hand on one is allowed but
+  /// shows up in the alerts and the week report.
+  final List<int> daysOff;
+
+  /// Small profile photo: base64 JPEG, empty when there is none.
+  final String photo;
+
   final String employeeCode;
   final String notes;
   final String authUid;
@@ -50,6 +58,8 @@ class Employee {
     this.autoSchedule = true,
     this.homeAreas = const {},
     this.usualShiftIds = const [],
+    this.daysOff = const [DateTime.friday],
+    this.photo = '',
     this.employeeCode = '',
     this.notes = '',
     this.authUid = '',
@@ -87,6 +97,17 @@ class Employee {
 
   bool get hasHomeArea => homeAreas.values.any((v) => v.isNotEmpty);
 
+  /// Whether [day] is one of this person's weekly days off.
+  bool isDayOff(DateTime day) => daysOff.contains(day.weekday);
+
+  static List<int> _days(dynamic value) {
+    if (value is! List) return const [DateTime.friday];
+    return [
+      for (final v in value)
+        if (v is num && v >= 1 && v <= 7) v.toInt()
+    ];
+  }
+
   static Map<String, String> _homeAreas(dynamic value) {
     if (value is! Map) return const {};
     return {
@@ -123,6 +144,8 @@ class Employee {
       autoSchedule: d['autoSchedule'] as bool? ?? true,
       homeAreas: _homeAreas(d['homeAreas']),
       usualShiftIds: _ids(d['usualShiftIds']),
+      daysOff: _days(d['daysOff']),
+      photo: d['photo'] as String? ?? '',
       employeeCode: d['employeeCode'] as String? ?? '',
       notes: d['notes'] as String? ?? '',
       authUid: d['authUid'] as String? ?? '',
@@ -150,6 +173,8 @@ class Employee {
         'autoSchedule': autoSchedule,
         'homeAreas': homeAreas,
         'usualShiftIds': usualShiftIds,
+        'daysOff': daysOff,
+        'photo': photo,
         'employeeCode': employeeCode,
         'notes': notes,
         'authUid': authUid,
@@ -167,6 +192,8 @@ class Employee {
     bool? autoSchedule,
     Map<String, String>? homeAreas,
     List<String>? usualShiftIds,
+    List<int>? daysOff,
+    String? photo,
     String? employeeCode,
     String? notes,
     String? authUid,
@@ -185,6 +212,8 @@ class Employee {
       autoSchedule: autoSchedule ?? this.autoSchedule,
       homeAreas: homeAreas ?? this.homeAreas,
       usualShiftIds: usualShiftIds ?? this.usualShiftIds,
+      daysOff: daysOff ?? this.daysOff,
+      photo: photo ?? this.photo,
       employeeCode: employeeCode ?? this.employeeCode,
       notes: notes ?? this.notes,
       authUid: authUid ?? this.authUid,

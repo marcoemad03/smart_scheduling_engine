@@ -15,4 +15,7 @@ enum ConflictType {
   notQualifiedArea,
   staffingNotSatisfied,
   consecutiveDaysExceeded,
+
+  /// Placed on one of the person's weekly days off (allowed; reported).
+  workingOnDayOff,
 }

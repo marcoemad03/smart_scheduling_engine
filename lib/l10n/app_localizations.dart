@@ -5917,6 +5917,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We ask only once. You can turn them on later from the Notifications page.'**
   String get puAskHint;
+
+  /// No description provided for @cfDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on their day off ({day})'**
+  String cfDayOff(String day);
+
+  /// No description provided for @daysOffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly days off'**
+  String get daysOffLabel;
+
+  /// No description provided for @daysOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-build leaves these days free. If you place them by hand, the report shows it.'**
+  String get daysOffHelp;
+
+  /// No description provided for @reportDayOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on their day off'**
+  String get reportDayOffTitle;
+
+  /// No description provided for @reportDayOffNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody works on their day off this week.'**
+  String get reportDayOffNone;
 }
 
 class _AppLocalizationsDelegate

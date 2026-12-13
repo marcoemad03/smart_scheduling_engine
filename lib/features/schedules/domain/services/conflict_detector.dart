@@ -83,6 +83,7 @@ class ConflictDetector {
     conflicts.addAll(_detectInactiveArea(assignment));
     conflicts.addAll(_detectNotQualifiedArea(assignment));
     conflicts.addAll(_detectConsecutiveDays(assignment, others));
+    conflicts.addAll(_detectDayOff(assignment));
 
     return conflicts;
   }
@@ -345,6 +346,23 @@ class ConflictDetector {
       ];
     }
     return [];
+  }
+
+  List<ScheduleConflict> _detectDayOff(ScheduleAssignment a) {
+    final employee = _getEmployee(a.employeeId);
+    if (employee == null || !employee.isDayOff(a.scheduledDate)) return [];
+    return [
+      ScheduleConflict(
+        id: const Uuid().v4(),
+        type: ConflictType.workingOnDayOff,
+        severity: ConflictSeverity.warning,
+        employeeId: a.employeeId,
+        areaId: a.areaId,
+        assignmentId1: a.id,
+        message: 'Working on a weekly day off',
+        args: {'date': a.scheduledDate},
+      )
+    ];
   }
 
   List<ScheduleConflict> _detectNotQualifiedArea(

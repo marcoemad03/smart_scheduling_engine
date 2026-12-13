@@ -1150,5 +1150,11 @@
   "puAskTitle": "Turn on notifications?",
   "puAskLater": "Not now",
   "puAskAllow": "Allow notifications",
-  "puAskHint": "We ask only once. You can turn them on later from the Notifications page."
+  "puAskHint": "We ask only once. You can turn them on later from the Notifications page.",
+  "cfDayOff": "Working on their day off ({day})",
+  "@cfDayOff": {"placeholders":{"day":{"type":"String"}}},
+  "daysOffLabel": "Weekly days off",
+  "daysOffHelp": "Auto-build leaves these days free. If you place them by hand, the report shows it.",
+  "reportDayOffTitle": "Working on their day off",
+  "reportDayOffNone": "Nobody works on their day off this week."
 }

@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/features/staffing/presentation/pages/staffing_requirements_page.dart' show localizedDayName;
+import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'dart:math';
 
@@ -71,6 +73,7 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
   late bool _autoSchedule;
   late Map<String, String> _homeAreas;
   late Set<String> _usualShifts;
+  late Set<int> _daysOff;
   late bool _createAccount;
   bool _showPassword = false;
   String _initialRole = 'employee';
@@ -100,6 +103,7 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
     _allowed = {...?e?.allowedAreaIds};
     _preferred = [...?e?.preferredAreaIds];
     _autoSchedule = e?.autoSchedule ?? true;
+    _daysOff = {...(e?.daysOff ?? const [DateTime.friday])};
     _homeAreas = {...?e?.homeAreas};
     _usualShifts = {...?e?.usualShiftIds};
     _createAccount = _isCreate;
@@ -276,6 +280,8 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             if (e.value.isNotEmpty) e.key: e.value,
         },
         usualShiftIds: _usualShifts.toList(),
+        daysOff: _daysOff.toList()..sort(),
+        photo: employee?.photo ?? '',
         employeeCode: _code.text.trim(),
         notes: _notes.text.trim(),
         authUid: authUid,
@@ -485,6 +491,26 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
               subtitle: _autoSchedule ? null : Text(l10n.wsAutoOff),
               value: _autoSchedule,
               onChanged: (v) => setState(() => _autoSchedule = v),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.daysOffLabel, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.daysOffHelp,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final d in DateTimeUtils.daysOfWeek())
+                  FilterChip(
+                    label: Text(localizedDayName(l10n, d)),
+                    selected: _daysOff.contains(d),
+                    onSelected: (v) => setState(
+                        () => v ? _daysOff.add(d) : _daysOff.remove(d)),
+                  ),
+              ],
             ),
             for (final p in WorkPeriod.values) ...[
               const SizedBox(height: AppSpacing.md),

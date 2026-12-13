@@ -388,6 +388,9 @@ class ScheduleGenerator {
   double? scoreCandidate(Employee e, _TimeWindow slot, String areaId,
       List<ScheduleAssignment> working) {
     if (_hardBlocker(e, slot, areaId, working) != null) return null;
+    // Weekly days off: the generator leaves them free (a person can still be
+    // placed there by hand; the week report then lists it).
+    if (e.isDayOff(slot.start)) return null;
 
     final slotHours = slot.hours;
     final limit =
@@ -543,8 +546,9 @@ class ScheduleGenerator {
       final s = day.add(Duration(minutes: m[0] as int));
       final en = day.add(Duration(minutes: m[1] as int));
       final area = m[2] as String;
-      if (_hardBlocker(e, _TimeWindow(s, en), area, [...working, ...out]) !=
-          null) {
+      if (e.isDayOff(s) ||
+          _hardBlocker(e, _TimeWindow(s, en), area, [...working, ...out]) !=
+              null) {
         return null;
       }
       out.add(_make(e, area, day, s, en, whole ? t.templateId : null));

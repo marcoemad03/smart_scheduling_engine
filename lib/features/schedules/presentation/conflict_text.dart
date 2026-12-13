@@ -41,5 +41,6 @@ String conflictText(AppLocalizations l10n, ScheduleConflict c) {
     ConflictType.staffingNotSatisfied =>
       l10n.cfShortage(text('area'), day(), count('have'), count('need')),
     ConflictType.areaTimeOverlap => c.message,
+    ConflictType.workingOnDayOff => l10n.cfDayOff(day()),
   };
 }

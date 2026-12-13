@@ -3381,4 +3381,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get puAskHint =>
       'هنسألك مرة واحدة بس. تقدر تشغّلها بعدين من صفحة الإشعارات.';
+
+  @override
+  String cfDayOff(String day) {
+    return 'شغال يوم إجازته ($day)';
+  }
+
+  @override
+  String get daysOffLabel => 'أيام الإجازة الأسبوعية';
+
+  @override
+  String get daysOffHelp =>
+      'الجدول الآلي مش هيحطه في الأيام دي. لو حطيته بإيدك، هيظهر في التقرير.';
+
+  @override
+  String get reportDayOffTitle => 'شغالين يوم إجازتهم';
+
+  @override
+  String get reportDayOffNone => 'مفيش حد شغال يوم إجازته الأسبوع ده.';
 }

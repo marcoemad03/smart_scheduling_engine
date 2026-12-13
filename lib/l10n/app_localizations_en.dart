@@ -3381,4 +3381,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get puAskHint =>
       'We ask only once. You can turn them on later from the Notifications page.';
+
+  @override
+  String cfDayOff(String day) {
+    return 'Working on their day off ($day)';
+  }
+
+  @override
+  String get daysOffLabel => 'Weekly days off';
+
+  @override
+  String get daysOffHelp =>
+      'Auto-build leaves these days free. If you place them by hand, the report shows it.';
+
+  @override
+  String get reportDayOffTitle => 'Working on their day off';
+
+  @override
+  String get reportDayOffNone => 'Nobody works on their day off this week.';
 }

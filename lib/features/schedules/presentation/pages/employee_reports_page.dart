@@ -49,6 +49,14 @@ class _EmployeeReportsPageState extends ConsumerState<EmployeeReportsPage> {
         return a.employee.fullName.compareTo(b.employee.fullName);
       });
     final anyShift = all.any((r) => r.hasShifts);
+    final dayFmt = DateFormat('EEEE d MMM', locale);
+    final byId = {for (final e in state.employees) e.id: e};
+    final onDayOff = <String>{
+      for (final a in state.schedule?.assignments ?? const [])
+        if (byId[a.employeeId]?.isDayOff(a.scheduledDate) ?? false)
+          '${byId[a.employeeId]!.fullName} — ${dayFmt.format(a.scheduledDate)}',
+    }.toList()
+      ..sort();
 
     return Scaffold(
       appBar: AppBar(
@@ -93,6 +101,17 @@ class _EmployeeReportsPageState extends ConsumerState<EmployeeReportsPage> {
               onChanged: (v) => setState(() => _query = v),
             ),
             const SizedBox(height: AppSpacing.lg),
+            if (anyShift) ...[
+              InfoBanner(
+                tone: onDayOff.isEmpty ? Tone.success : Tone.warning,
+                icon: Icons.event_busy_outlined,
+                title: l10n.reportDayOffTitle,
+                message: onDayOff.isEmpty
+                    ? l10n.reportDayOffNone
+                    : onDayOff.join('\n'),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             if (!anyShift)
               EmptyState(
                 icon: Icons.assignment_ind_outlined,
