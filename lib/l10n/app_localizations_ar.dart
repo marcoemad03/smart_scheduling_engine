@@ -500,27 +500,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiAssistantTitle => 'المساعد الذكي للجدولة';
 
   @override
-  String get suggestion1 => 'اجعل أحمد في إجازة يوم الثلاثاء.';
+  String get suggestion1 => 'أحمد إجازة يوم التلات';
 
   @override
-  String get suggestion2 => 'انقل محمد إلى العيادات يوم الأربعاء.';
+  String get suggestion2 => 'انقل محمد للعيادات يوم الأربع';
 
   @override
-  String get suggestion3 =>
-      'أحتاج موظفين إضافيين من 8 صباحاً إلى 3 عصراً يوم الجمعة.';
+  String get suggestion3 => 'عاوز 2 زيادة من 8 الصبح لـ 3 العصر يوم الخميس';
 
   @override
-  String get suggestion4 => 'لا تعيين مينا في الورديات الليلية هذا الأسبوع.';
+  String get suggestion4 => 'ما تحطش مينا بالليل الأسبوع ده';
 
   @override
-  String get suggestion5 => 'أنشئ أفضل جدول لهذا الأسبوع.';
+  String get suggestion5 => 'ابني الجدول من الصفر';
 
   @override
-  String get assistantHint => 'مثال: اجعل أحمد في إجازة يوم الثلاثاء';
+  String get assistantHint =>
+      'اكتب زي ما بتتكلم: «أحمد إجازة بكره» أو «مين شغال الخميس؟»';
 
   @override
   String get assistantEmptyState =>
-      'اطلب مني تعديل الجدول.\nكل تعديل يتم التحقق منه ولا يُطبق إلا بعد موافقتك.';
+      'قولّي عاوز تغيّر إيه في الجدول، أو اسألني عنه.\nأنا بفهم العامي. مفيش حاجة بتتغيّر غير لما توافق.';
 
   @override
   String get loadWeekFirst => 'حمّل أسبوعاً في الجدول أولاً.';
@@ -3428,4 +3428,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get photoFailed => 'الصورة ما اتحفظتش. جرّب صورة تانية.';
+
+  @override
+  String get suggestion6 => 'فين النقص؟';
+
+  @override
+  String get suggestion7 => 'مين شغال بكره؟';
+
+  @override
+  String get suggestion8 => 'املا النواقص';
 }

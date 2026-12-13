@@ -9,6 +9,8 @@ import 'package:reception_workforce_scheduler/features/schedules/domain/entities
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/assistant_engine.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/scheduling_assistant_commands.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/coverage_calculator.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/viewmodels/scheduler_view_model.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/conflict_text.dart';
 import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
 
@@ -38,7 +40,14 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
         l10n.suggestion3,
         l10n.suggestion4,
         l10n.suggestion5,
+        l10n.suggestion6,
+        l10n.suggestion7,
+        l10n.suggestion8,
       ];
+
+  void _reply(String text, [AssistantProposal? proposal]) =>
+      setState(() => _messages
+          .add(_ChatMessage(fromAdmin: false, text: text, proposal: proposal)));
 
   void _send(String text) {
     if (text.trim().isEmpty) return;
@@ -49,23 +58,26 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
 
     final state = ref.read(schedulerViewModelProvider);
     if (state.schedule == null) {
-      setState(() => _messages.add(_ChatMessage(
-          fromAdmin: false,
-          text: AppLocalizations.of(context)!.loadWeekFirst)));
+      _reply(AppLocalizations.of(context)!.loadWeekFirst);
       return;
     }
 
-    final interpreter = const RuleBasedCommandInterpreter();
-    final result = interpreter.interpret(
+    final result = const RuleBasedCommandInterpreter().interpret(
       request: text,
       employees: state.employees,
       areas: state.areas,
       weekStart: state.weekStart,
+      today: DateTime.now(),
     );
+    final ar = result.arabic;
+    String say(String arText, String enText) => ar ? arText : enText;
 
+    if (result.question != null) {
+      _reply(_answer(result.question!, state, ar));
+      return;
+    }
     if (result.commands.isEmpty) {
-      setState(() => _messages
-          .add(_ChatMessage(fromAdmin: false, text: result.notes.join('\n'))));
+      _reply(result.notes.join('\n'));
       return;
     }
 
@@ -82,26 +94,119 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
           ref.read(schedulerViewModelProvider.notifier).currentUserId,
     );
 
-    final l10n = AppLocalizations.of(context)!;
-    final proposal = engine.execute(result.commands);
-    final issueCount = proposal.conflicts
+    final proposal = engine.execute(result.commands, arabic: ar);
+    final errors = proposal.conflicts
             .where((c) => c.severity == ConflictSeverity.error)
             .length +
         proposal.staffingConflicts.length;
+    final changed = proposal.added.length +
+        proposal.removed.length +
+        proposal.modified.length;
     final buffer = StringBuffer()
-      ..writeln(l10n.iUnderstood)
-      ..forCommands(result.commands)
-      ..writeln();
+      ..writeln(say('هعمل كده:', 'Here is the plan:'));
+    for (final c in result.commands) {
+      buffer.writeln('• ${c.describe(arabic: ar)}');
+    }
+    buffer.writeln();
     for (final e in proposal.explanations) {
       buffer.writeln(e);
     }
+    if (changed == 0) {
+      _reply(buffer.toString().trim());
+      return;
+    }
+    final pct = proposal.coverage.coveragePercentage.toStringAsFixed(0);
     buffer
       ..writeln()
-      ..writeln(
-          '${l10n.validationLabel}: ${proposal.isFullyValid ? l10n.noBlockingConflicts : l10n.issuesFound('$issueCount')}'
-          ' • ${l10n.coveragePercent(proposal.coverage.coveragePercentage.toStringAsFixed(1))}');
-    setState(() => _messages.add(_ChatMessage(
-        fromAdmin: false, text: buffer.toString(), proposal: proposal)));
+      ..writeln(say(
+          '+${proposal.added.length} وردية، −${proposal.removed.length}، '
+              'متعدّل ${proposal.modified.length} • التغطية $pct%',
+          '+${proposal.added.length} shifts, −${proposal.removed.length}, '
+              '${proposal.modified.length} changed • coverage $pct%'))
+      ..writeln(errors == 0
+          ? say('مفيش مشاكل تمنع. اضغط «معاينة» وبعدين وافق.',
+              'Nothing blocking. Tap Preview, then approve.')
+          : say('فيه $errors مشكلة لازم تبص عليها في المعاينة قبل ما توافق.',
+              '$errors issue(s) to check in the preview before approving.'));
+    _reply(buffer.toString().trim(), proposal);
+  }
+
+  /// Answers a question about the open week without changing anything.
+  String _answer(AssistantQuestion q, SchedulerState state, bool ar) {
+    String say(String arText, String enText) => ar ? arText : enText;
+    final names = {for (final e in state.employees) e.id: e.fullName};
+    final areaNames = {for (final a in state.areas) a.areaId: a.name};
+    final shifts = state.schedule?.assignments ?? const <ScheduleAssignment>[];
+    String time(DateTime d) => DateTimeUtils.formatTime(d);
+
+    switch (q) {
+      case WhoWorksQuestion(:final date):
+        final list = shifts
+            .where((a) => DateUtils.isSameDay(a.scheduledDate, date))
+            .toList()
+          ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
+        final day = dayLabel(date, ar);
+        if (list.isEmpty) {
+          return say('مفيش حد متسجل يوم $day.', 'Nobody is scheduled on $day.');
+        }
+        return [
+          say('يوم $day شغال ${list.length}:', '${list.length} on $day:'),
+          for (final a in list)
+            '• ${names[a.employeeId] ?? '?'} — ${areaNames[a.areaId] ?? a.areaId} '
+                '${time(a.startDateTime)}–${time(a.endDateTime)}',
+        ].join('\n');
+
+      case HoursQuestion(:final employeeId):
+        final hours = <String, double>{};
+        for (final a in shifts) {
+          hours[a.employeeId] =
+              (hours[a.employeeId] ?? 0) + a.duration.inMinutes / 60;
+        }
+        String h(double v) => v == v.roundToDouble()
+            ? v.toStringAsFixed(0)
+            : v.toStringAsFixed(1);
+        if (employeeId != null) {
+          final e = state.employees.firstWhere((e) => e.id == employeeId);
+          final v = hours[employeeId] ?? 0;
+          return say(
+              '${e.fullName} شغال ${h(v)} ساعة الأسبوع ده (الحد الأقصى ${h(e.maxWeeklyHours)}).',
+              '${e.fullName} works ${h(v)} h this week (max ${h(e.maxWeeklyHours)}).');
+        }
+        final rows = state.employees.toList()
+          ..sort((a, b) => (hours[b.id] ?? 0).compareTo(hours[a.id] ?? 0));
+        return [
+          say('ساعات الأسبوع:', 'Hours this week:'),
+          for (final e in rows)
+            '• ${e.fullName}: ${h(hours[e.id] ?? 0)}'
+                '${(hours[e.id] ?? 0) > e.maxWeeklyHours ? say(' ⚠ فوق الحد', ' ⚠ over max') : ''}',
+        ].join('\n');
+
+      case GapsQuestion():
+        final cov = state.weekCoverage;
+        final lines = <String>[];
+        for (final d in cov?.days ?? const <DayCoverageResult>[]) {
+          for (final i in d.intervals) {
+            if (i.missingCount <= 0) continue;
+            lines.add(say(
+                '• ${dayLabel(d.date, true)}: ناقص ${i.missingCount} في ${areaNames[i.areaId] ?? i.areaId} ${clock(i.startMinute)}–${clock(i.endMinute)}',
+                '• ${dayLabel(d.date, false)}: ${i.missingCount} short in ${areaNames[i.areaId] ?? i.areaId} ${clock(i.startMinute)}–${clock(i.endMinute)}'));
+          }
+        }
+        if (cov == null || !cov.days.any((d) => d.hasRequirements)) {
+          return say('مفيش احتياج متسجل للأسبوع ده، فمش هقدر أحسب النقص.',
+              'No staffing needs are set for this week, so there is nothing to compare.');
+        }
+        if (lines.isEmpty) {
+          return say('مفيش نقص. الأسبوع متغطي 100%.',
+              'No gaps. The week is fully covered.');
+        }
+        return [
+          say('فيه نقص في ${lines.length} مكان:', '${lines.length} gap(s):'),
+          ...lines,
+          say('قول «املا النواقص» وأنا أكمّلها.',
+              'Say "Fill the gaps" and I will fill them.'),
+        ].join('\n');
+    }
   }
 
   @override
@@ -289,14 +394,28 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
       );
 
-  Widget _assignmentLine(ScheduleAssignment a) => Padding(
-        padding: const EdgeInsets.only(bottom: 2),
-        child: Text(
-          '• ${DateFormat('EEE d/M').format(a.scheduledDate)} '
-          '${DateTimeUtils.formatTime(a.startDateTime)}→${DateTimeUtils.formatTime(a.endDateTime)}',
-          style: const TextStyle(fontSize: 12),
-        ),
-      );
+  Widget _assignmentLine(ScheduleAssignment a) {
+    final state = ref.read(schedulerViewModelProvider);
+    final name = state.employees
+            .where((e) => e.id == a.employeeId)
+            .map((e) => e.fullName)
+            .firstOrNull ??
+        '?';
+    final area = state.areas
+            .where((x) => x.areaId == a.areaId)
+            .map((x) => x.name)
+            .firstOrNull ??
+        a.areaId;
+    final locale = Localizations.localeOf(context).languageCode;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Text(
+        '• $name — $area • ${DateFormat('EEE d/M', locale).format(a.scheduledDate)} '
+        '${DateTimeUtils.formatTime(a.startDateTime)}–${DateTimeUtils.formatTime(a.endDateTime)}',
+        style: const TextStyle(fontSize: 12),
+      ),
+    );
+  }
 
   Widget _bullet(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 2),
@@ -305,14 +424,6 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
           Expanded(child: Text(text, style: const TextStyle(fontSize: 12))),
         ]),
       );
-}
-
-extension on StringBuffer {
-  void forCommands(List<SchedulingCommand> commands) {
-    for (final c in commands) {
-      writeln('• ${c.description}');
-    }
-  }
 }
 
 SystemSettings _defaultSettings() {

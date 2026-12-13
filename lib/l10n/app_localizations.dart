@@ -1055,13 +1055,13 @@ abstract class AppLocalizations {
   /// No description provided for @assistantHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Make Ahmed off on Tuesday'**
+  /// **'e.g. Make Ahmed off tomorrow, or Who works on Thursday?'**
   String get assistantHint;
 
   /// No description provided for @assistantEmptyState.
   ///
   /// In en, this message translates to:
-  /// **'Ask me to change the schedule.\nEvery change is validated and applied only after your approval.'**
+  /// **'Tell me what to change in the schedule, or ask about it.\nNothing changes until you approve.'**
   String get assistantEmptyState;
 
   /// No description provided for @loadWeekFirst.
@@ -6001,6 +6001,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photo was not saved. Try another picture.'**
   String get photoFailed;
+
+  /// No description provided for @suggestion6.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are the gaps?'**
+  String get suggestion6;
+
+  /// No description provided for @suggestion7.
+  ///
+  /// In en, this message translates to:
+  /// **'Who works tomorrow?'**
+  String get suggestion7;
+
+  /// No description provided for @suggestion8.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the gaps'**
+  String get suggestion8;
 }
 
 class _AppLocalizationsDelegate

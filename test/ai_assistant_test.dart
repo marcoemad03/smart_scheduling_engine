@@ -270,4 +270,159 @@ void main() {
       expect(proposal.proposedDraft.status, ScheduleStatus.draft);
     });
   });
+
+  group('Egyptian Arabic requests', () {
+    final interpreter = const RuleBasedCommandInterpreter();
+    final staff = [
+      _emp('ahmed', 'أحمد'),
+      _emp('mohamed', 'محمد'),
+      _emp('mina', 'مينا'),
+    ];
+    final areas = [
+      ReceptionArea(
+          areaId: 'clinics',
+          name: 'العيادات',
+          description: '',
+          orderIndex: 1,
+          isActive: true),
+      ReceptionArea(
+          areaId: 'window',
+          name: 'الشباك',
+          description: '',
+          orderIndex: 2,
+          isActive: true),
+    ];
+    final week = _monday(); // Saturday start
+    InterpreterResult parse(String text, {DateTime? today}) =>
+        interpreter.interpret(
+            request: text,
+            employees: staff,
+            areas: areas,
+            weekStart: week,
+            today: today);
+
+    test('day off with a colloquial day name', () {
+      final r = parse('خلي احمد اجازه يوم التلات');
+      expect(r.arabic, isTrue);
+      final c = r.commands.single as SetDayOffCommand;
+      expect(c.employeeId, 'ahmed');
+      expect(c.date.weekday, DateTime.tuesday);
+    });
+
+    test('«بكره» is read from today', () {
+      final r =
+          parse('أحمد مش جاي بكره', today: week.add(const Duration(days: 2)));
+      final c = r.commands.single as SetDayOffCommand;
+      expect(c.date, week.add(const Duration(days: 3)));
+    });
+
+    test('move with «لـ» before the area', () {
+      final r = parse('انقل محمد للعيادات يوم الأربعاء');
+      final c = r.commands.single as MoveAssignmentAreaCommand;
+      expect(c.employeeId, 'mohamed');
+      expect(c.newAreaId, 'clinics');
+      expect(c.date.weekday, DateTime.wednesday);
+    });
+
+    test('extra people with Arabic times', () {
+      final r = parse('عاوز ٢ زيادة من 8 الصبح لـ 3 العصر يوم الخميس');
+      final c = r.commands.single as AddCoverageCommand;
+      expect(c.count, 2);
+      expect(c.startMinute, 480);
+      expect(c.endMinute, 900);
+      expect(c.date.weekday, DateTime.thursday);
+    });
+
+    test('«من 8 لـ 3» without markers means until the afternoon', () {
+      final r = parse('محتاج اتنين كمان من 8 ل 3 يوم السبت');
+      final c = r.commands.single as AddCoverageCommand;
+      expect(c.count, 2);
+      expect(c.endMinute, 900);
+      expect(c.date.weekday, DateTime.saturday);
+    });
+
+    test('no nights for someone', () {
+      final r = parse('ما تحطش مينا بالليل');
+      expect(
+          (r.commands.single as RestrictNightShiftsCommand).employeeId, 'mina');
+    });
+
+    test('swap two people on a day', () {
+      final r = parse('بدّل أحمد ومحمد يوم الخميس');
+      final c = r.commands.single as SwapEmployeesCommand;
+      expect({c.firstId, c.secondId}, {'ahmed', 'mohamed'});
+      expect(c.date!.weekday, DateTime.thursday);
+    });
+
+    test('clear a day, build from zero, fill gaps', () {
+      expect(parse('فضّي يوم الحد').commands.single, isA<ClearShiftsCommand>());
+      expect(parse('ابني الجدول من الصفر').commands.single,
+          isA<GenerateBestScheduleCommand>());
+      expect(parse('املا النواقص').commands.single, isA<FillGapsCommand>());
+    });
+
+    test('questions do not change anything', () {
+      expect(parse('مين شغال يوم الخميس؟').question, isA<WhoWorksQuestion>());
+      final h = parse('احمد شغال كام ساعة؟').question as HoursQuestion;
+      expect(h.employeeId, 'ahmed');
+      expect(parse('فين النقص؟').question, isA<GapsQuestion>());
+    });
+
+    test('unclear request explains what to write, in Arabic', () {
+      final r = parse('ازيك عامل ايه');
+      expect(r.commands, isEmpty);
+      expect(r.notes.single, contains('جرّب'));
+    });
+  });
+
+  group('AssistantEngine new commands', () {
+    WeeklySchedule base(List<ScheduleAssignment> a) => WeeklySchedule(
+          id: 'w',
+          weekStartDate: _monday(),
+          weekEndDate: _monday().add(const Duration(days: 6)),
+          version: 1,
+          status: ScheduleStatus.draft,
+          createdBy: 'admin',
+          assignments: a,
+        );
+    AssistantEngine engine(WeeklySchedule b) => AssistantEngine(
+          settings: _settings(),
+          employees: _staff,
+          areas: _areas,
+          requirements: const [],
+          baseSchedule: b,
+          currentUserId: 'admin',
+        );
+
+    test('swap exchanges the two people only on that day', () {
+      final b = base([
+        _a('x', 'ahmed', 'window', 2, 480, 900),
+        _a('y', 'mina', 'clinics', 2, 600, 960),
+        _a('z', 'ahmed', 'window', 3, 480, 900),
+      ]);
+      final p = engine(b).execute([
+        SwapEmployeesCommand(
+            firstId: 'ahmed',
+            firstName: 'Ahmed',
+            secondId: 'mina',
+            secondName: 'Mina',
+            date: _monday().add(const Duration(days: 2))),
+      ], arabic: true);
+      final byId = {for (final a in p.proposedDraft.assignments) a.id: a};
+      expect(byId['x']!.employeeId, 'mina');
+      expect(byId['y']!.employeeId, 'ahmed');
+      expect(byId['z']!.employeeId, 'ahmed');
+      expect(p.explanations.single, contains('اتبدّل'));
+    });
+
+    test('clear day removes only that day', () {
+      final b = base([
+        _a('x', 'ahmed', 'window', 2, 480, 900),
+        _a('z', 'ahmed', 'window', 3, 480, 900),
+      ]);
+      final p = engine(b).execute(
+          [ClearShiftsCommand(date: _monday().add(const Duration(days: 2)))]);
+      expect(p.proposedDraft.assignments.map((a) => a.id), ['z']);
+    });
+  });
 }

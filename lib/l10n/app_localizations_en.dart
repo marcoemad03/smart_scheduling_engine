@@ -519,11 +519,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestion5 => 'Generate the best schedule for this week.';
 
   @override
-  String get assistantHint => 'e.g. Make Ahmed off on Tuesday';
+  String get assistantHint =>
+      'e.g. Make Ahmed off tomorrow, or Who works on Thursday?';
 
   @override
   String get assistantEmptyState =>
-      'Ask me to change the schedule.\nEvery change is validated and applied only after your approval.';
+      'Tell me what to change in the schedule, or ask about it.\nNothing changes until you approve.';
 
   @override
   String get loadWeekFirst => 'Load a week in the scheduler first.';
@@ -3428,4 +3429,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoFailed => 'The photo was not saved. Try another picture.';
+
+  @override
+  String get suggestion6 => 'Where are the gaps?';
+
+  @override
+  String get suggestion7 => 'Who works tomorrow?';
+
+  @override
+  String get suggestion8 => 'Fill the gaps';
 }

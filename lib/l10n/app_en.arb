@@ -179,8 +179,8 @@
   "suggestion3": "I need two additional employees from 8 AM to 3 PM on Friday.",
   "suggestion4": "Do not assign Mina to night shifts this week.",
   "suggestion5": "Generate the best schedule for this week.",
-  "assistantHint": "e.g. Make Ahmed off on Tuesday",
-  "assistantEmptyState": "Ask me to change the schedule.\nEvery change is validated and applied only after your approval.",
+  "assistantHint": "e.g. Make Ahmed off tomorrow, or Who works on Thursday?",
+  "assistantEmptyState": "Tell me what to change in the schedule, or ask about it.\nNothing changes until you approve.",
   "loadWeekFirst": "Load a week in the scheduler first.",
   "iUnderstood": "I understood:",
   "validationLabel": "Validation",
@@ -1166,5 +1166,8 @@
   "undo": "Undo",
   "photoChange": "Change photo",
   "photoRemove": "Remove photo",
-  "photoFailed": "The photo was not saved. Try another picture."
+  "photoFailed": "The photo was not saved. Try another picture.",
+  "suggestion6": "Where are the gaps?",
+  "suggestion7": "Who works tomorrow?",
+  "suggestion8": "Fill the gaps"
 }
