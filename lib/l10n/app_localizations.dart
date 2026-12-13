@@ -5947,6 +5947,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nobody works on their day off this week.'**
   String get reportDayOffNone;
+
+  /// No description provided for @clearWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear week'**
+  String get clearWeek;
+
+  /// No description provided for @clearWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove everyone from this week?'**
+  String get clearWeekTitle;
+
+  /// No description provided for @clearWeekBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shifts will be removed so you can start from zero. Nothing is saved until you tap Save draft.'**
+  String clearWeekBody(int count);
+
+  /// No description provided for @clearWeekConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all'**
+  String get clearWeekConfirm;
+
+  /// No description provided for @clearWeekDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Week cleared.'**
+  String get clearWeekDone;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 }
 
 class _AppLocalizationsDelegate

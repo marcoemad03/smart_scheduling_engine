@@ -539,6 +539,20 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     await _mutateAssignments(assignments, null);
   }
 
+  /// Removes every shift from the open week (not saved until saveDraft).
+  /// Returns what was removed so the caller can offer Undo.
+  List<ScheduleAssignment> clearWeek() {
+    final schedule = state.schedule;
+    if (schedule == null || schedule.assignments.isEmpty) return const [];
+    final removed = schedule.assignments;
+    state = state.copyWith(
+        schedule: schedule.copyWith(assignments: []),
+        hasUnsavedChanges: true,
+        clearSelectedAssignment: true);
+    _recomputeConflicts();
+    return removed;
+  }
+
   Future<void> copyPreviousWeek() async {
     final prevStart = state.weekStart.subtract(const Duration(days: 7));
     final prevSchedule = await repository.getScheduleByWeek(prevStart);

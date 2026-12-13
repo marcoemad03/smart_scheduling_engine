@@ -3399,4 +3399,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportDayOffNone => 'Nobody works on their day off this week.';
+
+  @override
+  String get clearWeek => 'Clear week';
+
+  @override
+  String get clearWeekTitle => 'Remove everyone from this week?';
+
+  @override
+  String clearWeekBody(int count) {
+    return '$count shifts will be removed so you can start from zero. Nothing is saved until you tap Save draft.';
+  }
+
+  @override
+  String get clearWeekConfirm => 'Remove all';
+
+  @override
+  String get clearWeekDone => 'Week cleared.';
+
+  @override
+  String get undo => 'Undo';
 }

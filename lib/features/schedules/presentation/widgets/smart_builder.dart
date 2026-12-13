@@ -127,9 +127,8 @@ class _SmartBuilderDialogState extends ConsumerState<_SmartBuilderDialog> {
   @override
   void initState() {
     super.initState();
-    final existing =
-        ref.read(schedulerViewModelProvider).schedule?.assignments.length ?? 0;
-    _mode = existing > 0 ? _Mode.fill : _Mode.rebuild;
+    // Building from zero is the default; keeping current shifts is a choice.
+    _mode = _Mode.rebuild;
   }
 
   void _preview() {

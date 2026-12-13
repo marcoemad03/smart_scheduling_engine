@@ -3399,4 +3399,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportDayOffNone => 'مفيش حد شغال يوم إجازته الأسبوع ده.';
+
+  @override
+  String get clearWeek => 'امسح الجدول';
+
+  @override
+  String get clearWeekTitle => 'تمسح كل الأسماء من الأسبوع ده؟';
+
+  @override
+  String clearWeekBody(int count) {
+    return 'هيتشال $count وردية وتبدأ من الصفر. المسح مش هيتحفظ غير لما تدوس «حفظ المسودة».';
+  }
+
+  @override
+  String get clearWeekConfirm => 'امسح الكل';
+
+  @override
+  String get clearWeekDone => 'الجدول اتمسح.';
+
+  @override
+  String get undo => 'تراجع';
 }

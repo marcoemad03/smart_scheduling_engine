@@ -372,6 +372,13 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                 label: Text(l10n.saveDraft),
                 onPressed: busy ? null : _save,
               ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.delete_sweep_outlined),
+          label: Text(l10n.clearWeek),
+          onPressed: busy || (state.schedule?.assignments.isEmpty ?? true)
+              ? null
+              : () => _clearWeek(context),
+        ),
         if (published)
           OutlinedButton.icon(
             icon: const Icon(Icons.unpublished_outlined),
@@ -760,6 +767,40 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
     });
     if (!ok || !mounted) return;
     await askToShareAfterPublish(context, ref);
+  }
+
+  Future<void> _clearWeek(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final vm = ref.read(schedulerViewModelProvider.notifier);
+    final count =
+        ref.read(schedulerViewModelProvider).schedule?.assignments.length ?? 0;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.delete_sweep_outlined),
+        title: Text(l10n.clearWeekTitle),
+        content: Text(l10n.clearWeekBody(count)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel)),
+          FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(ctx).colorScheme.error,
+                  foregroundColor: Theme.of(ctx).colorScheme.onError),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.clearWeekConfirm)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final removed = vm.clearWeek();
+    messenger.showTop(SnackBar(
+      content: Text(l10n.clearWeekDone),
+      action: SnackBarAction(
+          label: l10n.undo, onPressed: () => vm.restoreAssignments(removed)),
+    ));
   }
 
   Future<void> _save() => _guard(context, () async {
