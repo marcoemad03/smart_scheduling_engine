@@ -159,13 +159,14 @@ async function answerPushTests() {
 /** Pushes the app's own notifications (schedule published, decisions…). */
 async function pushNewNotifications(now, general) {
   const snap = await db.collection('notifications')
-    .where('createdAt', '>=', Timestamp.fromMillis(now - 2 * 60 * 60 * 1000))
+    .where('createdAt', '>=', Timestamp.fromMillis(now - DAY))
     .get();
   for (const d of snap.docs) {
     const n = d.data();
     if (n.pushedAt || !n.userId) continue;
     try {
-      // Mark first so a failure never repeats the push every five minutes.
+      // Scheduled runs can be hours apart, so look back a full day; pushedAt
+      // keeps each one to a single push. Mark first so a failure never repeats the push every five minutes.
       await d.ref.update({ pushedAt: Timestamp.now() });
       await push(n.userId, notificationText(n, general.timezone || 'Africa/Cairo'),
         `${APP_URL}/#/employee/notifications`, DAY / 1000);
