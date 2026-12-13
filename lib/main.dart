@@ -79,6 +79,12 @@ class _BootstrapApp extends StatelessWidget {
         options: DefaultFirebaseOptions.currentPlatform,
       );
       firebaseAvailable = true;
+      // Keep data on the device between visits: listeners resumed within 30
+      // minutes are billed only for what changed (web is memory-only by default).
+      FirebaseFirestore.instance.settings = const Settings(
+        persistenceEnabled: true,
+        cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+      );
       ErrorReporter(FirebaseFirestore.instance).install();
       return app;
     } catch (e) {

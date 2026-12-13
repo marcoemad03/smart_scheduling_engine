@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'dart:async';
 
@@ -181,7 +182,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   }
 
   Future<List<Employee>> _fetchEmployees() async {
-    final snapshot = await firestore.collection('employees').get();
+    final snapshot = await firestore.collection('employees').getLive();
     return snapshot.docs
         .map((doc) => _employeeFromDoc(doc.data()))
         .where((e) => e.isActive)
@@ -197,7 +198,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
 
   Future<List<ReceptionArea>> _fetchAreas() async {
     final snapshot =
-        await firestore.collection('areas').orderBy('orderIndex').get();
+        await firestore.collection('areas').orderBy('orderIndex').getLive();
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return ReceptionArea(
@@ -212,13 +213,13 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
 
   Future<SystemSettings?> _fetchSettings() async {
     final doc =
-        await firestore.collection('systemSettings').doc('default').get();
+        await firestore.collection('systemSettings').doc('default').getLive();
     if (!doc.exists) return null;
     return SystemSettings.fromMap(doc.id, doc.data()!);
   }
 
   Future<List<StaffingRequirementEntity>> _fetchStaffingRequirements() async {
-    final snapshot = await firestore.collection('staffingRequirements').get();
+    final snapshot = await firestore.collection('staffingRequirements').getLive();
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return StaffingRequirementEntity(
@@ -242,7 +243,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       DateTime weekStart) async {
     final start = weekStart.subtract(const Duration(days: 1));
     final end = weekStart.add(const Duration(days: 8));
-    final snapshot = await firestore.collection('availability').get();
+    final snapshot = await firestore.collection('availability').getLive();
     return snapshot.docs
         .map((doc) {
           final data = doc.data();
@@ -1020,7 +1021,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   }
 
   Future<List<ShiftTemplateEntity>> _fetchShiftTemplates() async {
-    final snapshot = await firestore.collection('shiftTemplates').get();
+    final snapshot = await firestore.collection('shiftTemplates').getLive();
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return ShiftTemplateEntity(

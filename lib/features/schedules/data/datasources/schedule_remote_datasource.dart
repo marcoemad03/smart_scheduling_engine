@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/weekly_schedule_model.dart';
@@ -25,7 +26,7 @@ class ScheduleRemoteDataSource {
 
   Future<WeeklyScheduleModel?> getScheduleByWeekOnce(DateTime weekStart) async {
     final docId = _docId(weekStart);
-    final doc = await firestore.collection('weeklySchedules').doc(docId).get();
+    final doc = await firestore.collection('weeklySchedules').doc(docId).getLive();
     return doc.exists ? WeeklyScheduleModel.fromJson(doc.data()!) : null;
   }
 

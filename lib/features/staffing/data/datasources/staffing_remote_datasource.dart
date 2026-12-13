@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/entities/staffing_requirement.dart';
 
@@ -13,7 +14,7 @@ class StaffingRemoteDataSource {
   }
 
   Future<List<StaffingRequirementEntity>> getRequirementsOnce() async {
-    final snapshot = await firestore.collection('staffingRequirements').get();
+    final snapshot = await firestore.collection('staffingRequirements').getLive();
     return snapshot.docs.map((doc) => _fromMap(doc.id, doc.data())).toList();
   }
 

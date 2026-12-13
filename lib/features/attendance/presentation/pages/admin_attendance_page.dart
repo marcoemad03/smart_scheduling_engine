@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -51,7 +52,7 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
 
   Future<void> _loadEmployees() async {
     final snapshot =
-        await ref.read(firebaseFirestoreProvider).collection('employees').get();
+        await ref.read(firebaseFirestoreProvider).collection('employees').getLive();
     if (!mounted) return;
     setState(() {
       employeeNames = {

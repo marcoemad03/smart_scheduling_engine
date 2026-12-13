@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'dart:async';
 
@@ -72,7 +73,7 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
 
   Future<List<ReceptionArea>> loadAreas() async {
     final snapshot =
-        await firestore.collection('areas').orderBy('orderIndex').get();
+        await firestore.collection('areas').orderBy('orderIndex').getLive();
     return snapshot.docs.map((doc) {
       final d = doc.data();
       return ReceptionArea(

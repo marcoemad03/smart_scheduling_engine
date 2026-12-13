@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -86,7 +87,7 @@ class StaffingViewModel extends StateNotifier<StaffingState> {
   Future<void> reloadAreas() async {
     try {
       final snapshot =
-          await firestore.collection('areas').orderBy('orderIndex').get();
+          await firestore.collection('areas').orderBy('orderIndex').getLive();
       final areas = snapshot.docs.map((doc) {
         final data = doc.data();
         return ReceptionArea(

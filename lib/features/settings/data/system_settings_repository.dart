@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,7 +19,7 @@ class SystemSettingsRemoteDataSource {
   }
 
   Future<SystemSettings?> loadOnce() async {
-    final doc = await firestore.collection('systemSettings').doc(docId).get();
+    final doc = await firestore.collection('systemSettings').doc(docId).getLive();
     return doc.exists ? SystemSettings.fromMap(doc.id, doc.data()!) : null;
   }
 

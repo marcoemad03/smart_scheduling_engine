@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
@@ -36,7 +37,7 @@ final myWeekProvider = FutureProvider.autoDispose
   final week = DateTimeUtils.getStartOfWeek(weekStart);
   final schedule = await repo.getPublishedScheduleByWeek(week);
   final areasSnapshot =
-      await firestore.collection('areas').orderBy('orderIndex').get();
+      await firestore.collection('areas').orderBy('orderIndex').getLive();
 
   final areaNames = <String, String>{};
   for (final doc in areasSnapshot.docs) {
@@ -45,7 +46,7 @@ final myWeekProvider = FutureProvider.autoDispose
         data['name'] as String? ?? doc.id;
   }
 
-  final templates = await firestore.collection('shiftTemplates').get();
+  final templates = await firestore.collection('shiftTemplates').getLive();
   final templateNames = <String, String>{
     for (final doc in templates.docs)
       doc.data()['templateId'] as String? ?? doc.id:

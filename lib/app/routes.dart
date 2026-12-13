@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'dart:async';
 
@@ -284,7 +285,10 @@ class AuthRoleNotifier extends ChangeNotifier {
         await _roleSub?.cancel();
         _roleSub = null;
         role = null;
-        if (user == null) notifyListeners();
+        if (user == null) {
+          LiveReads.reset(); // the next user must not see this one's data
+          notifyListeners();
+        }
         if (user != null) {
           // The role seen last time on this device lets the app go straight
           // on; Firestore confirms (or corrects) it a moment later. Real
