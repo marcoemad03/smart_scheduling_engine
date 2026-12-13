@@ -555,6 +555,9 @@ class _LanguageTile extends ConsumerWidget {
 
 Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
+  // Read before the await: [ref] may belong to the "More" sheet, which is
+  // already closed (and its ref disposed) by the time the dialog returns.
+  final auth = ref.read(authViewModelProvider.notifier);
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -570,7 +573,5 @@ Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
       ],
     ),
   );
-  if (confirmed == true && context.mounted) {
-    await ref.read(authViewModelProvider.notifier).signOut();
-  }
+  if (confirmed == true) await auth.signOut();
 }

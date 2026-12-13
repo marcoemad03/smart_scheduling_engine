@@ -1146,5 +1146,9 @@
   "cfNotAllowed": "Not allowed to work in “{area}”",
   "@cfNotAllowed": {"placeholders":{"area":{"type":"String"}}},
   "cfShortage": "“{area}” is short on {day}: {have} of {need}",
-  "@cfShortage": {"placeholders":{"area":{"type":"String"},"day":{"type":"String"},"have":{"type":"int"},"need":{"type":"int"}}}
+  "@cfShortage": {"placeholders":{"area":{"type":"String"},"day":{"type":"String"},"have":{"type":"int"},"need":{"type":"int"}}},
+  "puAskTitle": "Turn on notifications?",
+  "puAskLater": "Not now",
+  "puAskAllow": "Allow notifications",
+  "puAskHint": "We ask only once. You can turn them on later from the Notifications page."
 }

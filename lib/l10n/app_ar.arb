@@ -1135,5 +1135,9 @@
   "cfStreak": "شغال {days} أيام ورا بعض، والحد {limit}",
   "cfInactiveArea": "مكان «{area}» متوقف",
   "cfNotAllowed": "مش مسموح له يشتغل في «{area}»",
-  "cfShortage": "«{area}» ناقص يوم {day}: {have} من {need}"
+  "cfShortage": "«{area}» ناقص يوم {day}: {have} من {need}",
+  "puAskTitle": "تشغّل الإشعارات؟",
+  "puAskLater": "مش دلوقتي",
+  "puAskAllow": "اسمح بالإشعارات",
+  "puAskHint": "هنسألك مرة واحدة بس. تقدر تشغّلها بعدين من صفحة الإشعارات."
 }

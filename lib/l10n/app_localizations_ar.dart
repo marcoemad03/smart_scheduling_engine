@@ -3368,4 +3368,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String cfShortage(String area, String day, int have, int need) {
     return '«$area» ناقص يوم $day: $have من $need';
   }
+
+  @override
+  String get puAskTitle => 'تشغّل الإشعارات؟';
+
+  @override
+  String get puAskLater => 'مش دلوقتي';
+
+  @override
+  String get puAskAllow => 'اسمح بالإشعارات';
+
+  @override
+  String get puAskHint =>
+      'هنسألك مرة واحدة بس. تقدر تشغّلها بعدين من صفحة الإشعارات.';
 }

@@ -12,6 +12,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/features/notifications/data/push_service.dart';
+import 'package:reception_workforce_scheduler/features/notifications/presentation/widgets/push_prompt.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
@@ -502,7 +503,7 @@ class EmployeeDashboardShell extends ConsumerWidget {
               route: '/employee/profile'),
         ]),
       ],
-      child: child,
+      child: PushPrompt(child: child),
     );
   }
 }

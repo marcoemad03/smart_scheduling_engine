@@ -5893,6 +5893,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{area}” is short on {day}: {have} of {need}'**
   String cfShortage(String area, String day, int have, int need);
+
+  /// No description provided for @puAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications?'**
+  String get puAskTitle;
+
+  /// No description provided for @puAskLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get puAskLater;
+
+  /// No description provided for @puAskAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get puAskAllow;
+
+  /// No description provided for @puAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We ask only once. You can turn them on later from the Notifications page.'**
+  String get puAskHint;
 }
 
 class _AppLocalizationsDelegate

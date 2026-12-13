@@ -3368,4 +3368,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String cfShortage(String area, String day, int have, int need) {
     return '“$area” is short on $day: $have of $need';
   }
+
+  @override
+  String get puAskTitle => 'Turn on notifications?';
+
+  @override
+  String get puAskLater => 'Not now';
+
+  @override
+  String get puAskAllow => 'Allow notifications';
+
+  @override
+  String get puAskHint =>
+      'We ask only once. You can turn them on later from the Notifications page.';
 }
