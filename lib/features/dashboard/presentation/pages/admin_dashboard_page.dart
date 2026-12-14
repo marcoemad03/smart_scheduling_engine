@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/settings/data/reminder_settings.dart';
 import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:flutter/material.dart';
@@ -96,6 +97,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                 SetupChecklist(state: state),
                 const SizedBox(height: AppSpacing.xl),
               ],
+              if (!supervisor) const _SenderStoppedBanner(),
               if (ready) ...[
                 ReadinessCard(state: state),
                 const SizedBox(height: AppSpacing.md),
@@ -533,3 +535,28 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
 }
 
 SystemSettings _defaultSettings() => SystemSettings.defaults();
+
+/// Warns the admin when push sending has stopped, so employees silently
+/// missing reminders is noticed (F1).
+class _SenderStoppedBanner extends ConsumerWidget {
+  const _SenderStoppedBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(reminderSettingsProvider).valueOrNull;
+    if (s == null || !s.isStale(DateTime.now())) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: InfoBanner(
+        tone: Tone.warning,
+        icon: Icons.notifications_paused_outlined,
+        title: l10n.rmStaleTitle,
+        message: l10n.rmStale(
+            DateFormat.yMMMd(l10n.localeName).add_jm().format(s.lastRunAt!)),
+        actionLabel: l10n.rmOpenSettings,
+        onAction: () => context.go('/admin/settings'),
+      ),
+    );
+  }
+}

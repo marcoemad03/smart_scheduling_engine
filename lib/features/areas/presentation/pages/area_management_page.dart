@@ -113,9 +113,8 @@ class _AreaList extends ConsumerWidget {
                     AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 96),
                 buildDefaultDragHandles: false,
                 itemCount: areas.length,
-                onReorder: (from, to) {
+                onReorderItem: (from, to) {
                   final ids = areas.map((a) => a.areaId).toList();
-                  if (to > from) to -= 1;
                   ids.insert(to, ids.removeAt(from));
                   actions.reorderAreas(ids);
                 },

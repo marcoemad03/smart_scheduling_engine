@@ -62,10 +62,9 @@ class PreferredAreasEditor extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             buildDefaultDragHandles: enabled,
-            onReorder: enabled
+            onReorderItem: enabled
                 ? (oldIndex, newIndex) {
                     final next = [...orderedIds];
-                    if (newIndex > oldIndex) newIndex -= 1;
                     final id = next.removeAt(oldIndex);
                     next.insert(newIndex, id);
                     onChanged(next);

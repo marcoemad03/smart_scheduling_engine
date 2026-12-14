@@ -41,7 +41,8 @@ class _BulkAssignDialogState extends ConsumerState<BulkAssignDialog> {
         child: Column(
           children: [
             DropdownButtonFormField<String>(
-              value: areaId,
+              key: ValueKey<Object?>(areaId),
+              initialValue: areaId,
               decoration: InputDecoration(labelText: l10n.colArea),
               items: widget.areas
                   .map((a) =>
@@ -226,18 +227,20 @@ class _TemplateDialogState extends ConsumerState<TemplateDialog> {
               const SizedBox(height: 8),
               SizedBox(
                 height: 200,
-                child: ListView(
-                  children: [
-                    for (final t in _templates!)
-                      RadioListTile<WeeklySchedule>(
-                        dense: true,
-                        value: t,
-                        groupValue: _selected,
-                        title: Text(
-                            '${DateFormat('MMM d, yyyy').format(t.weekStartDate)} • ${t.assignments.length}'),
-                        onChanged: (v) => setState(() => _selected = v),
-                      ),
-                  ],
+                child: RadioGroup<WeeklySchedule>(
+                  groupValue: _selected,
+                  onChanged: (v) => setState(() => _selected = v),
+                  child: ListView(
+                    children: [
+                      for (final t in _templates!)
+                        RadioListTile<WeeklySchedule>(
+                          dense: true,
+                          value: t,
+                          title: Text(
+                              '${DateFormat('MMM d, yyyy').format(t.weekStartDate)} • ${t.assignments.length}'),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ],

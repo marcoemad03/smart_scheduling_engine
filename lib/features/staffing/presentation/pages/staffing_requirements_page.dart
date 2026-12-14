@@ -1148,7 +1148,8 @@ class _PatternDialogState extends State<_PatternDialog> {
               Text(l10n.ptCopyDay, style: theme.textTheme.titleSmall),
               const SizedBox(height: AppSpacing.sm),
               DropdownButtonFormField<int>(
-                value: _from,
+                key: ValueKey<Object?>(_from),
+                initialValue: _from,
                 decoration: InputDecoration(labelText: l10n.ptFrom),
                 items: [
                   for (final d in DateTimeUtils.daysOfWeek())

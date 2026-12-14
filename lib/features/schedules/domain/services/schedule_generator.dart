@@ -248,7 +248,7 @@ class ScheduleGenerator {
       String areaId, _TimeWindow slot, List<ScheduleAssignment> working) {
     var n = 0;
     for (final e in _pool(null)) {
-      if (scoreCandidate(e, slot, areaId, working) != null) n++;
+      if (_scoreCandidate(e, slot, areaId, working) != null) n++;
     }
     return n;
   }
@@ -264,7 +264,7 @@ class ScheduleGenerator {
     final sortedEmployees = [..._pool(req)]
       ..sort((a, b) => a.id.compareTo(b.id));
     for (final e in sortedEmployees) {
-      final score = scoreCandidate(e, slot, areaId, working);
+      final score = _scoreCandidate(e, slot, areaId, working);
       if (score != null && score < bestScore) {
         bestScore = score;
         best = e;
@@ -283,7 +283,7 @@ class ScheduleGenerator {
     String areaId,
     List<ScheduleAssignment> working,
   ) {
-    return scoreCandidate(
+    return _scoreCandidate(
         e, _TimeWindow(windowStart, windowEnd), areaId, working);
   }
 
@@ -299,7 +299,7 @@ class ScheduleGenerator {
     final slot = _TimeWindow(windowStart, windowEnd);
     final ranked = <GapCandidate>[];
     for (final e in employees) {
-      var score = scoreCandidate(e, slot, areaId, working);
+      var score = _scoreCandidate(e, slot, areaId, working);
       if (score == null) continue;
       // The manager and people outside their usual shifts come last.
       if (!e.autoSchedule) score += 1000;
@@ -400,7 +400,7 @@ class ScheduleGenerator {
   /// employee violates any hard constraint.
   /// Hard constraints first (null = ineligible). Soft score is
   /// `preferenceRank` (dominates) then fairness of hours/nights/weekends.
-  double? scoreCandidate(Employee e, _TimeWindow slot, String areaId,
+  double? _scoreCandidate(Employee e, _TimeWindow slot, String areaId,
       List<ScheduleAssignment> working) {
     if (_hardBlocker(e, slot, areaId, working) != null) return null;
     // Weekly days off: the generator leaves them free (a person can still be

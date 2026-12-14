@@ -3689,4 +3689,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkInNow => 'Check in now';
+
+  @override
+  String rmStale(String when) {
+    return 'Notifications have not been sent since $when. Employees won\'t get reminders or schedule alerts until the sender runs again: on GitHub open Actions → Reminders → Run workflow.';
+  }
+
+  @override
+  String get rmStaleTitle => 'Notifications stopped';
+
+  @override
+  String get rmOpenSettings => 'Notification settings';
 }

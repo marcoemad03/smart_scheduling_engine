@@ -283,7 +283,10 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                   ),
                 ),
                 DropdownButtonFormField<String>(
-                  value: _timezones.contains(_timezone)
+                  key: ValueKey<Object?>(_timezones.contains(_timezone)
+                      ? _timezone
+                      : _timezones.first),
+                  initialValue: _timezones.contains(_timezone)
                       ? _timezone
                       : _timezones.first,
                   decoration: InputDecoration(labelText: l10n.timezone),

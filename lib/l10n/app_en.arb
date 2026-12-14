@@ -1250,5 +1250,10 @@
   "lateCheckInTitle": "You're late",
   "lateCheckInBody": "Your shift started {late} ago. Checking in now records the lateness, and your manager will see it. Tell them the reason directly if you need to.",
   "@lateCheckInBody": {"placeholders": {"late": {"type": "String"}}},
-  "checkInNow": "Check in now"
+  "checkInNow": "Check in now",
+
+  "rmStale": "Notifications have not been sent since {when}. Employees won't get reminders or schedule alerts until the sender runs again: on GitHub open Actions → Reminders → Run workflow.",
+  "@rmStale": {"placeholders": {"when": {"type": "String"}}},
+  "rmStaleTitle": "Notifications stopped",
+  "rmOpenSettings": "Notification settings"
 }

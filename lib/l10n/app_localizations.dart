@@ -6355,6 +6355,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check in now'**
   String get checkInNow;
+
+  /// No description provided for @rmStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications have not been sent since {when}. Employees won\'t get reminders or schedule alerts until the sender runs again: on GitHub open Actions → Reminders → Run workflow.'**
+  String rmStale(String when);
+
+  /// No description provided for @rmStaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications stopped'**
+  String get rmStaleTitle;
+
+  /// No description provided for @rmOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get rmOpenSettings;
 }
 
 class _AppLocalizationsDelegate

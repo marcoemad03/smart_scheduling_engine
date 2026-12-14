@@ -19,6 +19,12 @@ class ReminderSettings {
   final int minutesBeforeEnd;
   final DateTime? lastRunAt;
 
+  /// The sender checks every minute; no run for half an hour means it
+  /// stopped and pushes are not going out (F1).
+  bool isStale(DateTime now) =>
+      lastRunAt != null &&
+      now.difference(lastRunAt!) > const Duration(minutes: 30);
+
   static const maxMinutes = 180;
 
   factory ReminderSettings.fromMap(Map<String, dynamic>? d) {

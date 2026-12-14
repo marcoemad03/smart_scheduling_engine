@@ -147,7 +147,8 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (!isDayOff)
                 DropdownButtonFormField<LeaveType>(
-                  value: type,
+                  key: ValueKey<Object?>(type),
+                  initialValue: type,
                   decoration: InputDecoration(labelText: l10n.type),
                   items: LeaveType.values
                       .map((t) => DropdownMenuItem(

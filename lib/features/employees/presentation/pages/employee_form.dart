@@ -525,9 +525,16 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             for (final p in WorkPeriod.values) ...[
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
-                value: activeAreas.any((a) => a.areaId == _homeAreas[p.name])
-                    ? _homeAreas[p.name]
-                    : '',
+                key: ValueKey<Object?>((
+                  p,
+                  activeAreas.any((a) => a.areaId == _homeAreas[p.name])
+                      ? _homeAreas[p.name]
+                      : ''
+                )),
+                initialValue:
+                    activeAreas.any((a) => a.areaId == _homeAreas[p.name])
+                        ? _homeAreas[p.name]
+                        : '',
                 isExpanded: true,
                 decoration: InputDecoration(labelText: periodLabel(p)),
                 items: [
@@ -622,7 +629,8 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             if (_hasAccount || _createAccount) ...[
               const SizedBox(height: AppSpacing.lg),
               DropdownButtonFormField<String>(
-                value: _role,
+                key: ValueKey<Object?>(_role),
+                initialValue: _role,
                 decoration: InputDecoration(
                     labelText: l10n.roleLabel, helperText: l10n.roleAdminHint),
                 items: [

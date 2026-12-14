@@ -108,12 +108,18 @@ class _ReminderSettingsSectionState
             minutesField(_end, l10n.rmBeforeEnd),
             const SizedBox(height: AppSpacing.md),
             InfoBanner(
-              tone: s.lastRunAt == null ? Tone.warning : Tone.neutral,
+              tone: s.lastRunAt == null || s.isStale(DateTime.now())
+                  ? Tone.warning
+                  : Tone.neutral,
               message: s.lastRunAt == null
                   ? l10n.rmNeverRan
-                  : l10n.rmLastRun(DateFormat.yMMMd(l10n.localeName)
-                      .add_jm()
-                      .format(s.lastRunAt!)),
+                  : s.isStale(DateTime.now())
+                      ? l10n.rmStale(DateFormat.yMMMd(l10n.localeName)
+                          .add_jm()
+                          .format(s.lastRunAt!))
+                      : l10n.rmLastRun(DateFormat.yMMMd(l10n.localeName)
+                          .add_jm()
+                          .format(s.lastRunAt!)),
             ),
             const SizedBox(height: AppSpacing.md),
             Align(

@@ -3691,4 +3691,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkInNow => 'ابصم دلوقتي';
+
+  @override
+  String rmStale(String when) {
+    return 'مفيش إشعارات اتبعتت من $when. الموظفين مش هيوصلهم تذكير البصمة ولا تنبيه الجدول لحد ما المُرسِل يشتغل تاني: من GitHub افتح Actions ← Reminders ← Run workflow.';
+  }
+
+  @override
+  String get rmStaleTitle => 'الإشعارات واقفة';
+
+  @override
+  String get rmOpenSettings => 'إعدادات الإشعارات';
 }
