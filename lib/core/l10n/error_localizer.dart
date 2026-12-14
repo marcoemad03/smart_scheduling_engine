@@ -24,29 +24,17 @@ String? _lookupAuthError(AppLocalizations l10n, String raw) {
   }
 }
 
-/// Localizes a raw error string shown in the UI. Unknown text is returned
-/// unchanged so nothing breaks when the business layer emits new messages.
-String localizeErrorText(BuildContext context, String raw) {
+/// The localized text for a known error message, or null when the text is not a known message
+/// (a raw platform error such as a bare "Error"): callers then show a
+/// friendly general message instead of technical text.
+String? localizeKnownErrorText(BuildContext context, String raw) {
   final l10n = AppLocalizations.of(context)!;
-  final direct = _lookupAuthError(l10n, raw);
-  if (direct != null) return direct;
-
-  const authPrefix = 'Authentication failed: ';
-  if (raw.startsWith(authPrefix)) {
-    final inner = raw.substring(authPrefix.length);
-    return l10n.authFailed(_lookupAuthError(l10n, inner) ?? inner);
+  for (final prefix in const [
+    'AppException: ',
+    'Exception: ',
+    'Authentication failed: ',
+  ]) {
+    if (raw.startsWith(prefix)) raw = raw.substring(prefix.length);
   }
-
-  const appExceptionPrefix = 'AppException: ';
-  if (raw.startsWith(appExceptionPrefix)) {
-    final inner = raw.substring(appExceptionPrefix.length);
-    return _lookupAuthError(l10n, inner) ?? inner;
-  }
-
-  const exceptionPrefix = 'Exception: ';
-  if (raw.startsWith(exceptionPrefix)) {
-    return raw.substring(exceptionPrefix.length);
-  }
-
-  return raw;
+  return _lookupAuthError(l10n, raw);
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reception_workforce_scheduler/app/routes.dart' show AppRoutes;
 import 'package:reception_workforce_scheduler/core/l10n/error_localizer.dart';
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/core/utils/validators.dart';
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
@@ -235,12 +236,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         error: (error, _) => Column(
                           children: [
                             Text(
-                              localizeErrorText(
-                                  context,
-                                  error
-                                      .toString()
-                                      .replaceFirst('AppException: ', '')
-                                      .replaceFirst('Exception: ', '')),
+                              localizeKnownErrorText(
+                                      context, error.toString()) ??
+                                  friendlyError(l10n, error),
                               style: TextStyle(
                                   color: Theme.of(context).colorScheme.error),
                               textAlign: TextAlign.center,

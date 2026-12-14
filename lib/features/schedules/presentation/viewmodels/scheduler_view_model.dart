@@ -150,6 +150,11 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   final String currentUserId;
   int _loadToken = 0;
 
+  /// Bumped by every save of the week. A load that started before a save
+  /// must not put back the older copy (its stale `updatedAt` would make the
+  /// next save look like someone else's edit).
+  int _saves = 0;
+
   /// The assignments as last loaded from / saved to the server. A save
   /// conflict re-applies this editor's changes relative to this baseline.
   List<ScheduleAssignment> _base = const [];
@@ -163,6 +168,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
 
   Future<void> loadWeek(DateTime weekStart) async {
     final token = ++_loadToken;
+    final saves = _saves;
     state =
         state.copyWith(isLoading: true, clearError: true, weekStart: weekStart);
     try {
@@ -182,6 +188,9 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       if (token != _loadToken) return;
 
       var schedule = results[0] as WeeklySchedule?;
+      final savedMeanwhile = _saves != saves &&
+          state.schedule != null &&
+          sameWeek(state.schedule!.weekStartDate, fetchedWeekStart);
       final employees = results[1] as List<Employee>;
       final areas = results[2] as List<ReceptionArea>;
       final settings = results[3] as SystemSettings?;
@@ -211,19 +220,21 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         }
       }
 
-      final newSchedule = schedule ??
-          WeeklySchedule(
-            id: '${fetchedWeekStart.year}-${fetchedWeekStart.month}-${fetchedWeekStart.day}',
-            weekStartDate: fetchedWeekStart,
-            weekEndDate: fetchedWeekStart
-                .add(const Duration(days: 6, hours: 23, minutes: 59)),
-            version: 1,
-            status: ScheduleStatus.draft,
-            createdBy: currentUserId,
-            assignments: [],
-          );
+      final newSchedule = savedMeanwhile
+          ? state.schedule!
+          : schedule ??
+              WeeklySchedule(
+                id: '${fetchedWeekStart.year}-${fetchedWeekStart.month}-${fetchedWeekStart.day}',
+                weekStartDate: fetchedWeekStart,
+                weekEndDate: fetchedWeekStart
+                    .add(const Duration(days: 6, hours: 23, minutes: 59)),
+                version: 1,
+                status: ScheduleStatus.draft,
+                createdBy: currentUserId,
+                assignments: [],
+              );
 
-      _base = newSchedule.assignments;
+      if (!savedMeanwhile) _base = newSchedule.assignments;
       state = state.copyWith(
         isLoading: false,
         schedule: newSchedule,
@@ -234,8 +245,8 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         availabilities: availabilities,
         leaves: leaves,
         shiftTemplates: templates,
-        hasUnsavedChanges: false,
-        pendingEdits: pending,
+        hasUnsavedChanges: savedMeanwhile ? state.hasUnsavedChanges : false,
+        pendingEdits: savedMeanwhile ? state.pendingEdits : pending,
       );
       _recomputeConflicts();
     } catch (e) {
@@ -768,6 +779,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         // Never take a published week away from employees by saving: keep
         // the edits aside until "publish changes".
         await repository.savePendingEdits(state.schedule!);
+        _saves++;
         _base = state.schedule!.assignments;
         state = state.copyWith(hasUnsavedChanges: false, pendingEdits: true);
         logAudit(firestore, 'save', 'schedule',
@@ -776,6 +788,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       }
       final draft = state.schedule!.copyWith(status: ScheduleStatus.draft);
       final savedAt = await repository.saveSchedule(draft);
+      _saves++;
       _base = draft.assignments;
       state = state.copyWith(
           schedule: draft.copyWith(updatedAt: savedAt),
@@ -812,6 +825,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
             .toList(),
       );
       final savedAt = await repository.saveSchedule(published);
+      _saves++;
       if (state.pendingEdits) await _discardPending(published.weekStartDate);
       _base = published.assignments;
       state = state.copyWith(
@@ -875,6 +889,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
             .toList(),
       );
       final savedAt = await repository.saveSchedule(draft);
+      _saves++;
       if (state.pendingEdits) await _discardPending(draft.weekStartDate);
       _base = draft.assignments;
       state = state.copyWith(
@@ -904,6 +919,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
             .toList(),
       );
       final savedAt = await repository.saveSchedule(next);
+      _saves++;
       if (state.pendingEdits) await _discardPending(next.weekStartDate);
       _base = next.assignments;
       state = state.copyWith(
@@ -1370,3 +1386,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     return reasons;
   }
 }
+
+/// True when both dates fall on the same calendar day (week starts).
+bool sameWeek(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
