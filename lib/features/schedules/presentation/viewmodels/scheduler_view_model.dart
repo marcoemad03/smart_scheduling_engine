@@ -185,7 +185,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       ]);
 
       // A newer loadWeek call superseded this one - discard the stale data.
-      if (token != _loadToken) return;
+      if (!mounted || token != _loadToken) return;
 
       var schedule = results[0] as WeeklySchedule?;
       final savedMeanwhile = _saves != saves &&
@@ -209,7 +209,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         } catch (_) {
           edits = null;
         }
-        if (token != _loadToken) return;
+        if (!mounted || token != _loadToken) return;
         if (edits != null) {
           schedule = edits.copyWith(
             status: ScheduleStatus.published,
@@ -250,7 +250,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       );
       _recomputeConflicts();
     } catch (e) {
-      if (token != _loadToken) return;
+      if (!mounted || token != _loadToken) return;
       state = state.copyWith(isLoading: false, error: e);
     }
   }

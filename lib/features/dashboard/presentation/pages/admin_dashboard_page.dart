@@ -38,20 +38,33 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final vm = ref.read(schedulerViewModelProvider.notifier);
       if (ref.read(schedulerViewModelProvider).weekCoverage == null) {
-        vm.loadWeek(DateTimeUtils.getStartOfWeek(DateTime.now()));
+        _loadWeek(vm);
       }
-      ref.read(adminAttendanceProvider.notifier).watch(
-            employeeId: '',
-            from: DateTimeUtils.getStartOfWeek(DateTime.now())
-                .subtract(const Duration(days: 1)),
-            to: DateTimeUtils.getStartOfWeek(DateTime.now())
-                .add(const Duration(days: 8)),
-          );
+      _watchAttendance(ref.read(adminAttendanceProvider.notifier));
     });
   }
 
+  void _loadWeek(SchedulerViewModel vm) =>
+      vm.loadWeek(DateTimeUtils.getStartOfWeek(DateTime.now()));
+
+  void _watchAttendance(AttendanceViewModel attendance) => attendance.watch(
+        employeeId: '',
+        from: DateTimeUtils.getStartOfWeek(DateTime.now())
+            .subtract(const Duration(days: 1)),
+        to: DateTimeUtils.getStartOfWeek(DateTime.now())
+            .add(const Duration(days: 8)),
+      );
+
   @override
   Widget build(BuildContext context) {
+    // Signing in makes fresh (empty) copies of these: load them again, or
+    // the dashboard stays at zero until the schedules page is opened.
+    ref.listen(schedulerViewModelProvider.notifier, (prev, next) {
+      if (!identical(prev, next)) _loadWeek(next);
+    });
+    ref.listen(adminAttendanceProvider.notifier, (prev, next) {
+      if (!identical(prev, next)) _watchAttendance(next);
+    });
     final state = ref.watch(schedulerViewModelProvider);
     final attendanceAsync = ref.watch(adminAttendanceProvider);
     final leaves = ref.watch(adminLeavesViewModelProvider).asData?.value ?? [];
