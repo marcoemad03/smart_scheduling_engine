@@ -59,6 +59,31 @@ bool _sameDay(DateTime a, DateTime b) =>
 /// Admin-only Smart Schedule Builder: a visual grid of Area × Shift slots
 /// per day with drag-and-drop assignment, live coverage, suggestions and
 /// one-tap Auto Fill. Shift times always come from shift templates.
+/// Opened directly (link, refresh, saved page) the builder has no week
+/// loaded yet; load the current one instead of showing a blank page.
+class _LoadWeekOnOpen extends ConsumerStatefulWidget {
+  const _LoadWeekOnOpen();
+
+  @override
+  ConsumerState<_LoadWeekOnOpen> createState() => _LoadWeekOnOpenState();
+}
+
+class _LoadWeekOnOpenState extends ConsumerState<_LoadWeekOnOpen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final vm = ref.read(schedulerViewModelProvider.notifier);
+      vm.loadWeek(ref.read(schedulerViewModelProvider).weekStart);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const Center(child: CircularProgressIndicator());
+}
+
 class ScheduleBuilderPage extends ConsumerWidget {
   const ScheduleBuilderPage({super.key});
 
@@ -118,7 +143,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
           : state.error != null
               ? Center(child: Text(l10n.errorPrefix(state.error!)))
               : state.schedule == null
-                  ? const SizedBox.shrink()
+                  ? const _LoadWeekOnOpen()
                   : Column(children: [
                       PreflightBanner(state: state),
                       Expanded(
@@ -309,7 +334,12 @@ class ScheduleBuilderPage extends ConsumerWidget {
       );
     }
     return Column(children: [
-      _employeePool(context, ref, state, weeklyHours, compact: true),
+      // The pool scrolls on its own; on a narrow screen it needs a bounded
+      // height or the whole page fails to lay out.
+      SizedBox(
+        height: 170,
+        child: _employeePool(context, ref, state, weeklyHours, compact: true),
+      ),
       const Divider(height: 1),
       Expanded(
           child: _shiftGroupedGrid(context, ref, state, slots, weeklyHours)),
