@@ -108,3 +108,17 @@ export function notificationText(n, timeZone) {
     default: return { title: n.title || 'إشعار جديد', body: n.body || '' };
   }
 }
+
+/** Push text for managers about a new employee request. */
+export function requestText(kind, firstName, r) {
+  const who = firstName || 'موظف';
+  const day = (ts) => {
+    const ms = ts?.toMillis?.();
+    if (!ms) return '';
+    return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }).format(new Date(ms));
+  };
+  if (kind === 'leave') {
+    return { title: `طلب إجازة جديد من ${who}`, body: `من ${day(r.startDateTime)} — افتح «الإجازات» للموافقة أو الرفض.` };
+  }
+  return { title: `طلب تبديل جديد من ${who}`, body: `وردية ${day(r.preferredDatetime)} — افتح «تبديل الورديات» للموافقة أو الرفض.` };
+}

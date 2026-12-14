@@ -53,3 +53,13 @@ test('schedule notifications get readable push text', () => {
   assert.match(t.body, /5/);
   assert.equal(notificationText({ type: 'x', title: 'a', body: 'b' }).title, 'a');
 });
+
+test('managers get a clear text for new requests', async () => {
+  const { requestText } = await import('./lib.mjs');
+  const ts = { toMillis: () => Date.UTC(2026, 11, 16, 10) };
+  const leave = requestText('leave', 'سارة', { startDateTime: ts });
+  assert.match(leave.title, /طلب إجازة جديد من سارة/);
+  const swap = requestText('swap', '', { preferredDatetime: ts });
+  assert.match(swap.title, /طلب تبديل جديد من موظف/);
+  assert.match(swap.body, /١٦|16/);
+});

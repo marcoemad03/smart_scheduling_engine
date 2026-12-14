@@ -10,7 +10,7 @@
 import { cert, initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
-import { dueReminders, notificationText, readSettings, reminderText } from './lib.mjs';
+import { dueReminders, notificationText, readSettings, reminderText, requestText } from './lib.mjs';
 
 const APP_URL = 'https://smart-scheduling-engine.web.app';
 const DAY = 24 * 60 * 60 * 1000;
@@ -184,6 +184,48 @@ async function pushNewNotifications(now, general) {
   }
 }
 
+/**
+ * Tells the managers (admins and supervisors) about new leave and swap
+ * requests from employees. Each request is announced once
+ * (managerNotifiedAt); requests older than a day are never announced late.
+ */
+async function notifyManagersOfRequests(now) {
+  const kinds = [
+    ['leaveRequests', 'leave', '/admin/leaves'],
+    ['swapRequests', 'swap', '/admin/swaps'],
+  ];
+  let managers = null;
+  for (const [collection, kind, route] of kinds) {
+    const snap = await db.collection(collection)
+      .where('status', '==', 'pending')
+      .get();
+    for (const d of snap.docs) {
+      const r = d.data();
+      const created = r.createdAt?.toMillis?.() ?? 0;
+      if (r.managerNotifiedAt || created < now - DAY) continue;
+      try {
+        await d.ref.update({ managerNotifiedAt: Timestamp.now() });
+        if (managers === null) {
+          const users = await db.collection('users').get();
+          managers = users.docs
+            .filter((u) => ['admin', 'supervisor'].includes(String(u.data().role ?? '').trim().toLowerCase())
+              && u.data().isActive !== false)
+            .map((u) => u.id);
+        }
+        const who = await employee(kind === 'leave' ? r.employeeId : r.requestingEmployeeId);
+        const text = requestText(kind, who?.firstName ?? '', r);
+        for (const uid of managers) {
+          await pushToUid(uid, text, `${APP_URL}/#${route}`, DAY / 1000, `${kind}_${d.id}`);
+        }
+        stats.pushed += managers.length;
+      } catch (e) {
+        stats.failures++;
+        errors.push(`${kind} request ${d.id}: ${e.message}`);
+      }
+    }
+  }
+}
+
 /** One pass: reminders, new notifications, test pushes. */
 async function runOnce() {
 stats = { reminders: 0, pushed: 0, failures: 0 };
@@ -198,6 +240,7 @@ const general = generalDoc.data() ?? {};
 
 await sendReminders(now, settings);
 await pushNewNotifications(now, general);
+await notifyManagersOfRequests(now);
 await answerPushTests();
 
 await db.collection('systemSettings').doc('reminders').set({
