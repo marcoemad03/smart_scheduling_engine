@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import '../../domain/entities/user.dart';
 
 class AuthRemoteDataSource {
@@ -61,14 +62,18 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    // Profiles edited by hand in the console may miss fields or differ in
+    // case; a missing field must not turn an admin into an employee.
+    DateTime date(Object? v) =>
+        v is Timestamp ? v.toDate() : DateTime.fromMillisecondsSinceEpoch(0);
     return UserModel(
-      uid: json['uid'] as String,
-      email: json['email'] as String,
-      role: json['role'] as String,
-      displayName: json['displayName'] as String,
-      createdAt: (json['createdAt'] as Timestamp).toDate(),
-      lastLoginAt: (json['lastLoginAt'] as Timestamp).toDate(),
-      isActive: json['isActive'] as bool,
+      uid: json['uid'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      role: normalizeRole(json['role']) ?? 'employee',
+      displayName: json['displayName'] as String? ?? '',
+      createdAt: date(json['createdAt']),
+      lastLoginAt: date(json['lastLoginAt']),
+      isActive: json['isActive'] is bool ? json['isActive'] as bool : true,
     );
   }
 

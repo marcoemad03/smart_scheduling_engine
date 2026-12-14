@@ -309,7 +309,7 @@ class AuthRoleNotifier extends ChangeNotifier {
                 .snapshots()
                 .listen((doc) {
               if (_disposed) return;
-              final newRole = doc.data()?['role'] as String?;
+              final newRole = normalizeRole(doc.data()?['role']);
               if (newRole != null) {
                 prefs?.setString(_cacheKey(user.uid), newRole);
               }
@@ -322,9 +322,11 @@ class AuthRoleNotifier extends ChangeNotifier {
                 .collection('users')
                 .doc(user.uid)
                 .get();
-            role = doc.data()?['role'] as String?;
+            role = normalizeRole(doc.data()?['role']) ?? role;
           } catch (_) {
-            role = 'employee';
+            // Offline or unreadable: keep what the cache or the live
+            // listener already said; only fall back when there is nothing.
+            role ??= 'employee';
           }
         }
         notifyListeners();

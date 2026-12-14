@@ -74,4 +74,11 @@ void main() {
     expect((await db.collection('users').doc('u2').get()).data()!['role'],
         'employee');
   });
+
+  test('a hand-edited profile still reads as admin', () {
+    expect(normalizeRole(' Admin '), 'admin');
+    expect(normalizeRole(null), isNull);
+    final user = UserModel.fromJson({'role': 'ADMIN', 'email': 'e@x.com'});
+    expect(user.toDomain().role, UserRole.admin);
+  });
 }

@@ -52,6 +52,14 @@ final linkedEmployeeIdProvider = StreamProvider<String>((ref) {
       );
 });
 
+/// The stored role in its canonical form: «Admin », "ADMIN" → 'admin'.
+/// Null when the value is missing or not text.
+String? normalizeRole(Object? value) {
+  if (value is! String) return null;
+  final r = value.trim().toLowerCase();
+  return r.isEmpty ? null : r;
+}
+
 /// Role on the signed-in user's login profile: 'admin', 'supervisor',
 /// 'employee', or null while loading / signed out.
 final currentRoleProvider = StreamProvider<String?>((ref) {
@@ -61,7 +69,7 @@ final currentRoleProvider = StreamProvider<String?>((ref) {
       .collection('users')
       .doc(uid)
       .snapshots()
-      .map((d) => d.data()?['role'] as String?);
+      .map((d) => normalizeRole(d.data()?['role']));
 });
 
 /// Admin pages a supervisor may not open: they change the setup itself.

@@ -24,14 +24,16 @@ service cloud.firestore {
 
     function isAdmin() {
       let u = userDoc();
-      return signedIn() && u.role == 'admin' && u.get('isActive', true) == true;
+      return signedIn() && u.get('role', '').trim().lower() == 'admin' &&
+        u.get('isActive', true) == true;
     }
 
     // Admin or supervisor. Supervisors run the week (schedules, requests,
     // attendance) but cannot change the setup, accounts or settings.
     function isManager() {
       let u = userDoc();
-      return signedIn() && u.role in ['admin', 'supervisor'] &&
+      return signedIn() &&
+        u.get('role', '').trim().lower() in ['admin', 'supervisor'] &&
         u.get('isActive', true) == true;
     }
 
