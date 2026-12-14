@@ -9,7 +9,6 @@ import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/setup_checklist.dart';
-import 'package:reception_workforce_scheduler/features/responses/data/shift_responses.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/readiness_card.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:reception_workforce_scheduler/features/attendance/data/attendance_repository.dart';
@@ -56,13 +55,6 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final leaves = ref.watch(adminLeavesViewModelProvider).asData?.value ?? [];
     final swaps = ref.watch(adminSwapsViewModelProvider).asData?.value ?? [];
 
-    // Only shifts still ahead need the manager; past ones would nag forever.
-    final declined =
-        (ref.watch(allShiftResponsesProvider).valueOrNull ?? const [])
-            .where((r) =>
-                r.status == ShiftResponseStatus.declined &&
-                (r.shiftStart?.isAfter(DateTime.now()) ?? true))
-            .length;
     final l10n = AppLocalizations.of(context)!;
     final supervisor =
         ref.watch(currentRoleProvider).valueOrNull == 'supervisor';
@@ -113,7 +105,6 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                   pendingSwaps: pendingSwaps,
                   scheduleErrors: errors,
                   shortAreasToday: shortAreas,
-                  declinedShifts: declined,
                 ),
                 const SizedBox(height: AppSpacing.xl),
               ],

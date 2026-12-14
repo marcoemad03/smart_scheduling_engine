@@ -1032,7 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String swapRejectedBody(String date) {
-    return 'Your shift swap for $date was rejected.';
+    return 'Your swap request for $date was rejected.';
   }
 
   @override
@@ -2310,7 +2310,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get waMsgClosing => 'Please reply to confirm. Thank you.';
+  String get waMsgClosing =>
+      'If you have any question, contact your manager. Thank you.';
 
   @override
   String get fxSaving => 'Saving…';
@@ -2760,76 +2761,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get srTitle => 'Shift responses';
-
-  @override
-  String get srHint =>
-      'How employees answered their published shifts. A declined shift needs a replacement.';
-
-  @override
-  String get srDeclined => 'Declined';
-
-  @override
-  String get srAll => 'All answers';
-
-  @override
-  String get srNoDeclined => 'Nobody has declined a shift';
-
-  @override
-  String get srNone => 'No answers yet';
-
-  @override
-  String get srDeclinedLabel => 'Declined';
-
-  @override
-  String get srConfirmedLabel => 'Confirmed';
-
-  @override
-  String get srOpenSchedule => 'Open schedule';
-
-  @override
-  String get navShiftResponses => 'Shift responses';
-
-  @override
-  String attnDeclined(int count) {
-    return '$count shifts were declined by employees.';
-  }
-
-  @override
-  String get myConfirm => 'Confirm';
-
-  @override
-  String get myDecline => 'Decline';
-
-  @override
-  String get myConfirmed => 'Confirmed';
-
-  @override
-  String get myDeclined => 'Declined';
-
-  @override
-  String get myAwaiting => 'Awaiting your answer';
-
-  @override
-  String get myChange => 'Change';
-
-  @override
-  String get myDeclineTitle => 'Decline this shift?';
-
-  @override
-  String get myDeclineBody =>
-      'Your manager will be told so a replacement can be found. You can add a reason.';
-
-  @override
-  String get myDeclineReason => 'Reason (optional)';
-
-  @override
-  String get myAnswerFailed => 'Could not send your answer. Try again.';
-
-  @override
-  String get myAnswerSent => 'Answer sent';
-
-  @override
   String get auTitle => 'Change history';
 
   @override
@@ -2919,11 +2850,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inCopied => 'Copied. Paste it into Excel or Google Sheets.';
-
-  @override
-  String srShift(String when) {
-    return 'Shift: $when';
-  }
 
   @override
   String get inCopyShifts => 'Copy shift list';
@@ -3512,4 +3438,37 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Latest version loaded and $_temp0. Review, then save or publish again.';
   }
+
+  @override
+  String durHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String durMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String durHoursText(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get myCantCome => 'Can\'t come?';
+
+  @override
+  String get myCantComeBody =>
+      'Your shift is already confirmed, you don\'t need to do anything. If you can\'t come, ask your manager:';
+
+  @override
+  String get myAskDayOff => 'Ask for a day off';
+
+  @override
+  String get myAskSwap => 'Ask to swap with a colleague';
 }

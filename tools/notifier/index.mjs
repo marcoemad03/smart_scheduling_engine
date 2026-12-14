@@ -113,9 +113,6 @@ async function sendReminders(now, settings) {
     const person = people.get(a.employeeId);
     if (!person || person.isActive === false) continue;
     try {
-      const response = await db.collection('shiftResponses').doc(`${a.assignmentId}_${a.employeeId}`).get();
-      if (response.exists && response.data().status === 'declined') continue;
-
       // Claim the reminder first; a second run sees the log and skips it.
       try {
         await db.collection('reminderLog').doc(r.key).create({

@@ -1026,7 +1026,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String swapRejectedBody(String date) {
-    return 'تم رفض تبديل وردیتك في $date.';
+    return 'تم رفض طلب تبديل ورديتك يوم $date.';
   }
 
   @override
@@ -2312,7 +2312,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get waMsgClosing => 'برجاء الرد للتأكيد. شكراً لك.';
+  String get waMsgClosing => 'لو عندك أي استفسار كلّم المدير. شكراً لك.';
 
   @override
   String get fxSaving => 'جارٍ الحفظ…';
@@ -2758,75 +2758,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get srTitle => 'ردود الورديات';
-
-  @override
-  String get srHint =>
-      'كيف ردّ الموظفون على ورديّاتهم المنشورة. الوردية المرفوضة تحتاج بديلاً.';
-
-  @override
-  String get srDeclined => 'المرفوضة';
-
-  @override
-  String get srAll => 'كل الردود';
-
-  @override
-  String get srNoDeclined => 'لم يرفض أحد وردية';
-
-  @override
-  String get srNone => 'لا توجد ردود بعد';
-
-  @override
-  String get srDeclinedLabel => 'رفض';
-
-  @override
-  String get srConfirmedLabel => 'أكّد';
-
-  @override
-  String get srOpenSchedule => 'فتح الجدول';
-
-  @override
-  String get navShiftResponses => 'ردود الورديات';
-
-  @override
-  String attnDeclined(int count) {
-    return '$count ورديات رفضها الموظفون.';
-  }
-
-  @override
-  String get myConfirm => 'تأكيد';
-
-  @override
-  String get myDecline => 'رفض';
-
-  @override
-  String get myConfirmed => 'تم التأكيد';
-
-  @override
-  String get myDeclined => 'مرفوضة';
-
-  @override
-  String get myAwaiting => 'بانتظار ردّك';
-
-  @override
-  String get myChange => 'تغيير';
-
-  @override
-  String get myDeclineTitle => 'رفض هذه الوردية؟';
-
-  @override
-  String get myDeclineBody => 'سيُبلَّغ مديرك ليجد بديلاً. يمكنك كتابة السبب.';
-
-  @override
-  String get myDeclineReason => 'السبب (اختياري)';
-
-  @override
-  String get myAnswerFailed => 'تعذّر إرسال ردّك. حاول مرة أخرى.';
-
-  @override
-  String get myAnswerSent => 'تم إرسال الرد';
-
-  @override
   String get auTitle => 'سجل التغييرات';
 
   @override
@@ -2916,11 +2847,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inCopied => 'تم النسخ. الصقه في Excel أو Google Sheets.';
-
-  @override
-  String srShift(String when) {
-    return 'الوردية: $when';
-  }
 
   @override
   String get inCopyShifts => 'نسخ قائمة الورديات';
@@ -3511,4 +3437,37 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'اتحمّلت آخر نسخة و$_temp0. راجع واضغط حفظ أو نشر تاني.';
   }
+
+  @override
+  String durHours(int hours) {
+    return '$hours س';
+  }
+
+  @override
+  String durMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String durHoursMinutes(int hours, int minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String durHoursText(String hours) {
+    return '$hours س';
+  }
+
+  @override
+  String get myCantCome => 'مش هتقدر تيجي؟';
+
+  @override
+  String get myCantComeBody =>
+      'ورديتك متأكدة خلاص ومش محتاج تعمل حاجة. لو مش هتقدر تيجي، اطلب من المدير:';
+
+  @override
+  String get myAskDayOff => 'اطلب إجازة';
+
+  @override
+  String get myAskSwap => 'اطلب تبديل مع زميل';
 }

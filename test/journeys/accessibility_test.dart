@@ -12,7 +12,6 @@ import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart
 import 'package:reception_workforce_scheduler/features/audit/presentation/audit_page.dart';
 import 'package:reception_workforce_scheduler/features/employees/presentation/pages/employee_list_page.dart';
 import 'package:reception_workforce_scheduler/features/insights/presentation/insights_page.dart';
-import 'package:reception_workforce_scheduler/features/responses/presentation/shift_responses_page.dart';
 import 'package:reception_workforce_scheduler/features/setup/presentation/setup_wizard_page.dart';
 import 'package:reception_workforce_scheduler/features/shifts/presentation/pages/shift_template_page.dart';
 import 'package:reception_workforce_scheduler/features/staffing/presentation/pages/staffing_requirements_page.dart';
@@ -85,7 +84,6 @@ void main() {
     'employees': () => const EmployeeListPage(),
     'staffing': () => const StaffingRequirementsPage(),
     'setup': () => const SetupWizardPage(),
-    'responses': () => const ShiftResponsesPage(),
     'insights': () => const InsightsPage(),
     'audit': () => const AuditPage(),
   };
@@ -117,7 +115,6 @@ void guidelines() {
     'employees': () => const EmployeeListPage(),
     'staffing': () => const StaffingRequirementsPage(),
     'setup': () => const SetupWizardPage(),
-    'responses': () => const ShiftResponsesPage(),
     'insights': () => const InsightsPage(),
     'audit': () => const AuditPage(),
   };

@@ -4,7 +4,6 @@ import 'dart:async';
 
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:reception_workforce_scheduler/features/setup/presentation/setup_wizard_page.dart';
-import 'package:reception_workforce_scheduler/features/responses/presentation/shift_responses_page.dart';
 import 'package:reception_workforce_scheduler/features/insights/presentation/insights_page.dart';
 import 'package:reception_workforce_scheduler/features/audit/presentation/audit_page.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/pages/employee_reports_page.dart';
@@ -142,10 +141,6 @@ class AppRoutes {
               name: 'employeeDetails',
               builder: (context, state) => EmployeeDetailsPage(
                   employeeId: state.pathParameters['id'] ?? '')),
-          GoRoute(
-              path: '/admin/responses',
-              name: 'responses',
-              builder: (context, state) => const ShiftResponsesPage()),
           GoRoute(
               path: '/admin/insights',
               name: 'insights',
@@ -422,10 +417,6 @@ class AdminDashboardShell extends ConsumerWidget {
             icon: Icons.swap_horiz_outlined,
             label: l10n.navSwaps,
             route: '/admin/swaps'),
-        ShellItem(
-            icon: Icons.mark_email_read_outlined,
-            label: l10n.navShiftResponses,
-            route: '/admin/responses'),
       ]),
       ShellGroup(label: l10n.groupSetup, items: [
         ShellItem(

@@ -1,5 +1,6 @@
 import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
-import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
+import 'package:go_router/go_router.dart';
+import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -8,13 +9,13 @@ import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/utils/directional_icons.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
-import 'package:reception_workforce_scheduler/features/responses/data/shift_responses.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/employee_schedule_providers.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 
-/// The employee's OWN published week. The schedule itself is read-only; the
-/// employee can confirm or decline each upcoming shift.
+/// The employee's OWN published week, read-only. A published shift counts as
+/// accepted: nobody has to confirm it. Someone who cannot come asks for a
+/// day off or a swap from here.
 class EmployeeWeeklySchedulePage extends ConsumerStatefulWidget {
   const EmployeeWeeklySchedulePage({super.key, this.initialWeek});
 
@@ -46,8 +47,6 @@ class _EmployeeWeeklySchedulePageState
     final l10n = AppLocalizations.of(context)!;
     final employeeId = ref.watch(currentEmployeeIdProvider);
     final weekAsync = ref.watch(myWeekProvider(_weekStart));
-    final responses =
-        ref.watch(myShiftResponsesProvider).valueOrNull ?? const {};
     final range =
         '${DateFormat.MMMd(l10n.localeName).format(_weekStart)} - ${DateFormat.yMMMd(l10n.localeName).format(_weekStart.add(const Duration(days: 6)))}';
 
@@ -101,9 +100,7 @@ class _EmployeeWeeklySchedulePageState
                   shift: a,
                   area: week.areaNames[a.areaId] ?? a.areaId,
                   shiftName: _shiftName(l10n, a, week),
-                  response: _current(responses[a.id], a),
-                  onConfirm: () => _answer(a, ShiftResponseStatus.confirmed),
-                  onDecline: () => _decline(a),
+                  onCantCome: () => _cantCome(a),
                 ),
             ]),
           );
@@ -111,10 +108,6 @@ class _EmployeeWeeklySchedulePageState
       ),
     );
   }
-
-  /// An answer counts only while the shift still starts when it did.
-  ShiftResponse? _current(ShiftResponse? r, ScheduleAssignment a) =>
-      (r?.shiftStart?.isAtSameMomentAs(a.startDateTime) ?? false) ? r : null;
 
   /// The template's name (never its internal id), else a time-of-day label.
   String _shiftName(
@@ -128,38 +121,37 @@ class _EmployeeWeeklySchedulePageState
     return l10n.lateShift;
   }
 
-  Future<void> _decline(ScheduleAssignment a) async {
-    final note = await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const _DeclineDialog(),
-    );
-    // null = cancelled; an empty string is a decline without a reason.
-    if (note == null || !mounted) return;
-    await _answer(a, ShiftResponseStatus.declined, note: note);
-  }
-
-  Future<void> _answer(ScheduleAssignment a, ShiftResponseStatus status,
-      {String note = ''}) async {
+  /// "I can't come": the simple paths are a day off or a swap, both of
+  /// which go to the manager for approval.
+  Future<void> _cantCome(ScheduleAssignment a) async {
     final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final employeeId = ref.read(currentEmployeeIdProvider);
-    try {
-      await ref.read(shiftResponsesRepositoryProvider).respond(
-            assignmentId: a.id,
-            employeeId: employeeId,
-            status: status,
-            shiftStart: a.startDateTime,
-            note: note,
-          );
-      messenger
-        ..clearSnackBars()
-        ..showTop(SnackBar(content: Text(l10n.myAnswerSent)));
-    } catch (_) {
-      messenger
-        ..clearSnackBars()
-        ..showTop(SnackBar(content: Text(l10n.myAnswerFailed)));
-    }
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Text(l10n.myCantComeBody,
+                style: Theme.of(ctx).textTheme.bodyMedium),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ListTile(
+            leading: const Icon(Icons.beach_access_outlined),
+            title: Text(l10n.myAskDayOff),
+            onTap: () => Navigator.pop(ctx, '/employee/leaves'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.swap_horiz),
+            title: Text(l10n.myAskSwap),
+            onTap: () => Navigator.pop(ctx, '/employee/swaps'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ]),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    context.go(choice);
   }
 }
 
@@ -167,17 +159,13 @@ class _ShiftCard extends StatelessWidget {
   final ScheduleAssignment shift;
   final String area;
   final String shiftName;
-  final ShiftResponse? response;
-  final VoidCallback onConfirm;
-  final VoidCallback onDecline;
+  final VoidCallback onCantCome;
 
   const _ShiftCard({
     required this.shift,
     required this.area,
     required this.shiftName,
-    required this.response,
-    required this.onConfirm,
-    required this.onDecline,
+    required this.onCantCome,
   });
 
   @override
@@ -185,12 +173,8 @@ class _ShiftCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final c = theme.colorScheme;
-    final d = shift.duration;
-    final length = d.inMinutes % 60 == 0
-        ? '${d.inHours}h'
-        : '${d.inHours}h ${d.inMinutes % 60}m';
-    final upcoming = shift.endDateTime.isAfter(DateTime.now());
-    final ok = response?.status == ShiftResponseStatus.confirmed;
+    final length = formatDuration(l10n, shift.duration);
+    final upcoming = shift.startDateTime.isAfter(DateTime.now());
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -209,89 +193,18 @@ class _ShiftCard extends StatelessWidget {
                 style: theme.textTheme.headlineSmall),
             Text('$area • $shiftName • $length',
                 style: theme.textTheme.bodyMedium),
-            if (upcoming) ...[
-              const SizedBox(height: AppSpacing.md),
-              if (response == null)
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    FilledButton.icon(
-                      icon: const Icon(Icons.check, size: 18),
-                      label: Text(l10n.myConfirm),
-                      onPressed: onConfirm,
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.close, size: 18),
-                      label: Text(l10n.myDecline),
-                      onPressed: onDecline,
-                    ),
-                  ],
-                )
-              else
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Icon(ok ? Icons.check_circle : Icons.cancel,
-                        size: 20, color: ok ? c.primary : c.error),
-                    Text(ok ? l10n.myConfirmed : l10n.myDeclined,
-                        style: theme.textTheme.titleSmall),
-                    TextButton(
-                      onPressed: ok ? onDecline : onConfirm,
-                      child: Text(l10n.myChange),
-                    ),
-                  ],
+            if (upcoming)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.event_busy_outlined, size: 18),
+                  label: Text(l10n.myCantCome),
+                  onPressed: onCantCome,
                 ),
-            ],
+              ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Pops the (possibly empty) reason, or null when cancelled. Owns its
-/// controller so it is disposed only after the dialog has left the screen.
-class _DeclineDialog extends StatefulWidget {
-  const _DeclineDialog();
-
-  @override
-  State<_DeclineDialog> createState() => _DeclineDialogState();
-}
-
-class _DeclineDialogState extends State<_DeclineDialog> {
-  final _ctrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(l10n.myDeclineTitle),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(l10n.myDeclineBody),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _ctrl,
-            maxLength: 140,
-            decoration: InputDecoration(labelText: l10n.myDeclineReason),
-          ),
-        ]),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.pop(context, _ctrl.text),
-            child: Text(l10n.myDecline)),
-      ],
     );
   }
 }

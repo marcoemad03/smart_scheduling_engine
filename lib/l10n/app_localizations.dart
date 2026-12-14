@@ -2003,7 +2003,7 @@ abstract class AppLocalizations {
   /// No description provided for @swapRejectedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your shift swap for {date} was rejected.'**
+  /// **'Your swap request for {date} was rejected.'**
   String swapRejectedBody(String date);
 
   /// No description provided for @myAvailabilityTitle.
@@ -4109,7 +4109,7 @@ abstract class AppLocalizations {
   /// No description provided for @waMsgClosing.
   ///
   /// In en, this message translates to:
-  /// **'Please reply to confirm. Thank you.'**
+  /// **'If you have any question, contact your manager. Thank you.'**
   String get waMsgClosing;
 
   /// No description provided for @fxSaving.
@@ -4856,138 +4856,6 @@ abstract class AppLocalizations {
   /// **'{count} more checks on the dashboard.'**
   String pfMore(int count);
 
-  /// No description provided for @srTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shift responses'**
-  String get srTitle;
-
-  /// No description provided for @srHint.
-  ///
-  /// In en, this message translates to:
-  /// **'How employees answered their published shifts. A declined shift needs a replacement.'**
-  String get srHint;
-
-  /// No description provided for @srDeclined.
-  ///
-  /// In en, this message translates to:
-  /// **'Declined'**
-  String get srDeclined;
-
-  /// No description provided for @srAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All answers'**
-  String get srAll;
-
-  /// No description provided for @srNoDeclined.
-  ///
-  /// In en, this message translates to:
-  /// **'Nobody has declined a shift'**
-  String get srNoDeclined;
-
-  /// No description provided for @srNone.
-  ///
-  /// In en, this message translates to:
-  /// **'No answers yet'**
-  String get srNone;
-
-  /// No description provided for @srDeclinedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Declined'**
-  String get srDeclinedLabel;
-
-  /// No description provided for @srConfirmedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmed'**
-  String get srConfirmedLabel;
-
-  /// No description provided for @srOpenSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Open schedule'**
-  String get srOpenSchedule;
-
-  /// No description provided for @navShiftResponses.
-  ///
-  /// In en, this message translates to:
-  /// **'Shift responses'**
-  String get navShiftResponses;
-
-  /// No description provided for @attnDeclined.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} shifts were declined by employees.'**
-  String attnDeclined(int count);
-
-  /// No description provided for @myConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get myConfirm;
-
-  /// No description provided for @myDecline.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline'**
-  String get myDecline;
-
-  /// No description provided for @myConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmed'**
-  String get myConfirmed;
-
-  /// No description provided for @myDeclined.
-  ///
-  /// In en, this message translates to:
-  /// **'Declined'**
-  String get myDeclined;
-
-  /// No description provided for @myAwaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Awaiting your answer'**
-  String get myAwaiting;
-
-  /// No description provided for @myChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get myChange;
-
-  /// No description provided for @myDeclineTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline this shift?'**
-  String get myDeclineTitle;
-
-  /// No description provided for @myDeclineBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your manager will be told so a replacement can be found. You can add a reason.'**
-  String get myDeclineBody;
-
-  /// No description provided for @myDeclineReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason (optional)'**
-  String get myDeclineReason;
-
-  /// No description provided for @myAnswerFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not send your answer. Try again.'**
-  String get myAnswerFailed;
-
-  /// No description provided for @myAnswerSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer sent'**
-  String get myAnswerSent;
-
   /// No description provided for @auTitle.
   ///
   /// In en, this message translates to:
@@ -5149,12 +5017,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied. Paste it into Excel or Google Sheets.'**
   String get inCopied;
-
-  /// No description provided for @srShift.
-  ///
-  /// In en, this message translates to:
-  /// **'Shift: {when}'**
-  String srShift(String when);
 
   /// No description provided for @inCopyShifts.
   ///
@@ -6133,6 +5995,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Latest version loaded and {count, plural, =0{no edits needed re-applying} =1{1 edit re-applied} other{{count} edits re-applied}}. Review, then save or publish again.'**
   String conflictReapplied(int count);
+
+  /// No description provided for @durHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String durHours(int hours);
+
+  /// No description provided for @durMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durMinutes(int minutes);
+
+  /// No description provided for @durHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @durHoursText.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String durHoursText(String hours);
+
+  /// No description provided for @myCantCome.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t come?'**
+  String get myCantCome;
+
+  /// No description provided for @myCantComeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shift is already confirmed, you don\'t need to do anything. If you can\'t come, ask your manager:'**
+  String get myCantComeBody;
+
+  /// No description provided for @myAskDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a day off'**
+  String get myAskDayOff;
+
+  /// No description provided for @myAskSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to swap with a colleague'**
+  String get myAskSwap;
 }
 
 class _AppLocalizationsDelegate

@@ -15,7 +15,6 @@ void main() {
       '/admin/leaves',
       '/admin/swaps',
       '/admin/attendance',
-      '/admin/responses',
       '/admin/insights',
       '/admin/help',
     ]) {
