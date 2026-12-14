@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
@@ -40,8 +41,8 @@ class MySwapsPage extends ConsumerWidget {
               .toList()
             ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
           if (myShifts.isEmpty) {
-            ScaffoldMessenger.of(context).showTop(
-                SnackBar(content: Text(l10n.noUpcomingShiftsSwap)));
+            ScaffoldMessenger.of(context)
+                .showTop(SnackBar(content: Text(l10n.noUpcomingShiftsSwap)));
             return;
           }
           _showSwapDialog(context, ref, myShifts);
@@ -49,7 +50,12 @@ class MySwapsPage extends ConsumerWidget {
       ),
       body: swapsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'my-swaps',
+          onRetry: () => ref.invalidate(mySwapsViewModelProvider),
+        ),
         data: (list) {
           if (list.isEmpty) {
             return EmptyState(

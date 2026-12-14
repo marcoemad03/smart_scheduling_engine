@@ -24,10 +24,13 @@ import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/features/attendance/data/attendance_repository.dart';
 import 'package:reception_workforce_scheduler/features/attendance/domain/entities/attendance_record.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/gap_finder.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_merge.dart';
 
 class SchedulerState {
   final bool isLoading;
-  final String? error;
+
+  /// Why the week could not be loaded (shown as a friendly message).
+  final Object? error;
   final DateTime weekStart;
   final WeeklySchedule? schedule;
   final List<Employee> employees;
@@ -77,7 +80,7 @@ class SchedulerState {
 
   SchedulerState copyWith({
     bool? isLoading,
-    String? error,
+    Object? error,
     DateTime? weekStart,
     WeeklySchedule? schedule,
     List<Employee>? employees,
@@ -129,6 +132,10 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   final FirebaseFirestore firestore;
   final String currentUserId;
   int _loadToken = 0;
+
+  /// The assignments as last loaded from / saved to the server. A save
+  /// conflict re-applies this editor's changes relative to this baseline.
+  List<ScheduleAssignment> _base = const [];
 
   SchedulerViewModel({
     required this.repository,
@@ -199,6 +206,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
             assignments: [],
           );
 
+      _base = newSchedule.assignments;
       state = state.copyWith(
         isLoading: false,
         schedule: newSchedule,
@@ -214,8 +222,49 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       );
       _recomputeConflicts();
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      if (token != _loadToken) return;
+      state = state.copyWith(isLoading: false, error: e);
     }
+  }
+
+  /// Loads the latest saved version of the week and applies this editor's
+  /// unsaved changes on top of it (merged on the assignment id). Used after a
+  /// save conflict: nothing is lost and the next save is accepted. Returns how
+  /// many of this editor's changes were re-applied.
+  Future<int> reloadAndReapply() async {
+    final local = state.schedule;
+    if (local == null) return 0;
+    final weekStart = DateTimeUtils.getStartOfWeek(local.weekStartDate);
+    final latest = await repository.getLatest(weekStart);
+    final remote = latest.week;
+    var remoteAssignments = remote?.assignments ?? const <ScheduleAssignment>[];
+    var pending = false;
+    final edits = latest.pending;
+    if (remote != null &&
+        remote.status == ScheduleStatus.published &&
+        edits != null) {
+      remoteAssignments = edits.assignments;
+      pending = true;
+    }
+    final merged = mergeScheduleEdits(
+      base: _base,
+      local: local.assignments,
+      remote: remoteAssignments,
+    );
+    _base = remoteAssignments;
+    final next = (remote ?? local).copyWith(
+      assignments: merged.assignments,
+      updatedAt: remote?.updatedAt,
+    );
+    state = state.copyWith(
+      schedule: next,
+      hasUnsavedChanges: merged.applied > 0,
+      pendingEdits: pending,
+      clearSelectedAssignment: true,
+      clearError: true,
+    );
+    _recomputeConflicts();
+    return merged.applied;
   }
 
   Future<List<Employee>> _fetchEmployees() async {
@@ -702,6 +751,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         // Never take a published week away from employees by saving: keep
         // the edits aside until "publish changes".
         await repository.savePendingEdits(state.schedule!);
+        _base = state.schedule!.assignments;
         state = state.copyWith(hasUnsavedChanges: false, pendingEdits: true);
         logAudit(firestore, 'save', 'schedule',
             state.schedule!.weekStartDate.toIso8601String().substring(0, 10));
@@ -709,13 +759,15 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       }
       final draft = state.schedule!.copyWith(status: ScheduleStatus.draft);
       final savedAt = await repository.saveSchedule(draft);
+      _base = draft.assignments;
       state = state.copyWith(
           schedule: draft.copyWith(updatedAt: savedAt),
           hasUnsavedChanges: false);
       logAudit(firestore, 'save', 'schedule',
           draft.weekStartDate.toIso8601String().substring(0, 10));
-    } catch (e) {
-      state = state.copyWith(error: e.toString());
+    } catch (_) {
+      // The caller shows the problem; the editor and its edits stay as they
+      // are so the admin can retry or reload-and-reapply.
       rethrow;
     }
   }
@@ -744,6 +796,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       );
       final savedAt = await repository.saveSchedule(published);
       if (state.pendingEdits) await _discardPending(published.weekStartDate);
+      _base = published.assignments;
       state = state.copyWith(
           schedule: published.copyWith(updatedAt: savedAt),
           hasUnsavedChanges: false,
@@ -752,8 +805,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
           published.weekStartDate.toIso8601String().substring(0, 10));
       unawaited(notifySchedulePublished(firestore, published));
       unawaited(_createAttendanceRecords(published));
-    } catch (e) {
-      state = state.copyWith(error: e.toString());
+    } catch (_) {
       rethrow;
     }
   }
@@ -807,12 +859,12 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       );
       final savedAt = await repository.saveSchedule(draft);
       if (state.pendingEdits) await _discardPending(draft.weekStartDate);
+      _base = draft.assignments;
       state = state.copyWith(
           schedule: draft.copyWith(updatedAt: savedAt),
           hasUnsavedChanges: false,
           pendingEdits: false);
-    } catch (e) {
-      state = state.copyWith(error: e.toString());
+    } catch (_) {
       rethrow;
     }
   }
@@ -836,12 +888,12 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       );
       final savedAt = await repository.saveSchedule(next);
       if (state.pendingEdits) await _discardPending(next.weekStartDate);
+      _base = next.assignments;
       state = state.copyWith(
           schedule: next.copyWith(updatedAt: savedAt),
           hasUnsavedChanges: false,
           pendingEdits: false);
-    } catch (e) {
-      state = state.copyWith(error: e.toString());
+    } catch (_) {
       rethrow;
     }
   }
@@ -903,9 +955,15 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         createdBy: currentUserId,
       );
       final result = generator.generate();
+      // Keep the week's identity: its status (a published week stays
+      // published until "publish changes") and the loaded updatedAt used for
+      // conflict detection.
       final draft = result.draft.copyWith(
         id: state.schedule!.id,
         version: state.schedule!.version,
+        status: state.schedule!.status,
+        publishedAt: state.schedule!.publishedAt,
+        updatedAt: state.schedule!.updatedAt,
       );
       state = state.copyWith(
         isLoading: false,
@@ -917,9 +975,9 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       );
       _recomputeConflicts();
       return result;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      return null;
+    } catch (_) {
+      state = state.copyWith(isLoading: false);
+      rethrow;
     }
   }
 

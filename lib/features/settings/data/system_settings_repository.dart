@@ -1,7 +1,7 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
@@ -19,7 +19,8 @@ class SystemSettingsRemoteDataSource {
   }
 
   Future<SystemSettings?> loadOnce() async {
-    final doc = await firestore.collection('systemSettings').doc(docId).getLive();
+    final doc =
+        await firestore.collection('systemSettings').doc(docId).getLive();
     return doc.exists ? SystemSettings.fromMap(doc.id, doc.data()!) : null;
   }
 
@@ -86,8 +87,11 @@ final systemSettingsDataSourceProvider =
 final systemSettingsViewModelProvider =
     StateNotifierProvider<SystemSettingsViewModel, AsyncValue<SystemSettings>>(
         (ref) {
+  ref.watch(authEpochProvider);
   return SystemSettingsViewModel(
     ref.watch(systemSettingsDataSourceProvider),
-    FirebaseAuth.instance.currentUser?.uid ?? 'admin',
+    ref.watch(currentUidProvider).isEmpty
+        ? 'admin'
+        : ref.watch(currentUidProvider),
   );
 });

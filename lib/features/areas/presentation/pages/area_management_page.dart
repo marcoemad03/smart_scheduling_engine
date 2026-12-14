@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,9 +47,10 @@ class AreaManagementPage extends ConsumerWidget {
       ),
       body: areasAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorState(
-          message: l10n.errorPrefix('$error'),
-          retryLabel: l10n.tryAgain,
+        error: (error, st) => AppErrorView(
+          error: error,
+          stack: st,
+          page: 'areas',
           onRetry: () => ref.invalidate(areaListViewModelProvider),
         ),
         data: (areas) => areas.isEmpty

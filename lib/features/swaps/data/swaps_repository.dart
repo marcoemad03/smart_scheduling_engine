@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/features/notifications/data/notify.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
@@ -93,11 +94,20 @@ class SwapViewModel extends StateNotifier<AsyncValue<List<SwapRequest>>> {
   SwapViewModel(this.dataSource,
       {required this.employeeId, required this.adminMode})
       : super(const AsyncValue.loading()) {
-    (adminMode ? dataSource.watchAll() : dataSource.watchMine(employeeId))
-        .listen((list) {
+    _sub =
+        (adminMode ? dataSource.watchAll() : dataSource.watchMine(employeeId))
+            .listen((list) {
       list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       state = AsyncValue.data(list);
-    }, onError: (e) => state = AsyncValue.error(e, StackTrace.current));
+    }, onError: (Object e, StackTrace st) => state = AsyncValue.error(e, st));
+  }
+
+  StreamSubscription<List<SwapRequest>>? _sub;
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 
   Future<void> submit({
@@ -133,6 +143,7 @@ class SwapViewModel extends StateNotifier<AsyncValue<List<SwapRequest>>> {
 
 final mySwapsViewModelProvider =
     StateNotifierProvider<SwapViewModel, AsyncValue<List<SwapRequest>>>((ref) {
+  ref.watch(authEpochProvider);
   return SwapViewModel(
     SwapRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: ref.watch(currentEmployeeIdProvider),
@@ -142,6 +153,7 @@ final mySwapsViewModelProvider =
 
 final adminSwapsViewModelProvider =
     StateNotifierProvider<SwapViewModel, AsyncValue<List<SwapRequest>>>((ref) {
+  ref.watch(authEpochProvider);
   return SwapViewModel(
     SwapRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: '',

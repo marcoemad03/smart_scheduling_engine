@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
@@ -61,5 +62,7 @@ class ReminderSettingsRepository {
 final reminderSettingsRepositoryProvider = Provider<ReminderSettingsRepository>(
     (ref) => ReminderSettingsRepository(ref.watch(firebaseFirestoreProvider)));
 
-final reminderSettingsProvider = StreamProvider<ReminderSettings>(
-    (ref) => ref.watch(reminderSettingsRepositoryProvider).watch());
+final reminderSettingsProvider = StreamProvider<ReminderSettings>((ref) {
+  ref.watch(authEpochProvider);
+  return ref.watch(reminderSettingsRepositoryProvider).watch();
+});

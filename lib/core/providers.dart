@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 // Core
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 
 // Features
 import 'package:reception_workforce_scheduler/features/authentication/data/datasources/auth_remote_datasource.dart';
@@ -23,6 +24,7 @@ final firebaseAuthProvider = Provider<FirebaseAuth>((ref) {
   if (!firebaseAvailable) throw UnsupportedError('Firebase is not available');
   return FirebaseAuth.instance;
 });
+
 final firebaseFirestoreProvider = Provider<FirebaseFirestore>((ref) {
   if (!firebaseAvailable) throw UnsupportedError('Firebase is not available');
   return FirebaseFirestore.instance;
@@ -85,6 +87,7 @@ final areaRepositoryProvider = Provider<AreaRepository>((ref) {
 final areaListViewModelProvider =
     StateNotifierProvider<AreaListViewModel, AsyncValue<List<ReceptionArea>>>(
         (ref) {
+  ref.watch(authEpochProvider);
   return AreaListViewModel(repository: ref.watch(areaRepositoryProvider));
 });
 

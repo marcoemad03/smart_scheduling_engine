@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'dart:async';
@@ -96,6 +97,7 @@ class EmployeesViewModel extends StateNotifier<AsyncValue<List<Employee>>> {
 final employeesViewModelProvider =
     StateNotifierProvider<EmployeesViewModel, AsyncValue<List<Employee>>>(
         (ref) {
+  ref.watch(authEpochProvider);
   return EmployeesViewModel(ref.watch(firebaseFirestoreProvider));
 });
 

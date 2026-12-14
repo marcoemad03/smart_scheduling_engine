@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/features/notifications/data/notify.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
@@ -94,11 +95,20 @@ class LeaveViewModel extends StateNotifier<AsyncValue<List<LeaveRequest>>> {
   LeaveViewModel(this.dataSource,
       {required this.employeeId, required this.adminMode})
       : super(const AsyncValue.loading()) {
-    (adminMode ? dataSource.watchAll() : dataSource.watchMine(employeeId))
-        .listen((list) {
+    _sub =
+        (adminMode ? dataSource.watchAll() : dataSource.watchMine(employeeId))
+            .listen((list) {
       list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       state = AsyncValue.data(list);
-    }, onError: (e) => state = AsyncValue.error(e, StackTrace.current));
+    }, onError: (Object e, StackTrace st) => state = AsyncValue.error(e, st));
+  }
+
+  StreamSubscription<List<LeaveRequest>>? _sub;
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 
   /// Submits a leave or single-day-off request. Always starts PENDING —
@@ -144,6 +154,7 @@ class LeaveViewModel extends StateNotifier<AsyncValue<List<LeaveRequest>>> {
 final myLeavesViewModelProvider =
     StateNotifierProvider<LeaveViewModel, AsyncValue<List<LeaveRequest>>>(
         (ref) {
+  ref.watch(authEpochProvider);
   return LeaveViewModel(
     LeaveRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: ref.watch(currentEmployeeIdProvider),
@@ -154,6 +165,7 @@ final myLeavesViewModelProvider =
 final adminLeavesViewModelProvider =
     StateNotifierProvider<LeaveViewModel, AsyncValue<List<LeaveRequest>>>(
         (ref) {
+  ref.watch(authEpochProvider);
   return LeaveViewModel(
     LeaveRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: '',

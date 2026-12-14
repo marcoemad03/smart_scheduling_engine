@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @startingApp.
   ///
   /// In en, this message translates to:
-  /// **'Starting Reception Schedulerâ€¦'**
+  /// **'Starting Reception Scheduler…'**
   String get startingApp;
 
   /// No description provided for @firebaseInitFailed.
@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @todaysCoverage.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s Coverage â€” {date}'**
+  /// **'Today\'s Coverage — {date}'**
   String todaysCoverage(String date);
 
   /// No description provided for @noRequirementsToday.
@@ -815,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTemplatesYet.
   ///
   /// In en, this message translates to:
-  /// **'No shift templates yet.\nTemplates are shortcuts â€” schedules always store actual start/end times.'**
+  /// **'No shift templates yet.\nTemplates are shortcuts — schedules always store actual start/end times.'**
   String get noTemplatesYet;
 
   /// No description provided for @colStart.
@@ -1115,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardedMsg.
   ///
   /// In en, this message translates to:
-  /// **'Discarded â€” no changes applied.'**
+  /// **'Discarded — no changes applied.'**
   String get discardedMsg;
 
   /// No description provided for @proposedChanges.
@@ -1451,13 +1451,13 @@ abstract class AppLocalizations {
   /// No description provided for @draftGeneratedValid.
   ///
   /// In en, this message translates to:
-  /// **'Draft generated â€” validated with no conflicts'**
+  /// **'Draft generated — validated with no conflicts'**
   String get draftGeneratedValid;
 
   /// No description provided for @draftGeneratedReview.
   ///
   /// In en, this message translates to:
-  /// **'Draft generated â€” review the report for unmet requirements'**
+  /// **'Draft generated — review the report for unmet requirements'**
   String get draftGeneratedReview;
 
   /// No description provided for @concurrentModification.
@@ -1979,7 +1979,7 @@ abstract class AppLocalizations {
   /// No description provided for @employeeShiftLabel.
   ///
   /// In en, this message translates to:
-  /// **'Employee {id} â€¢ shift {datetime}'**
+  /// **'Employee {id} • shift {datetime}'**
   String employeeShiftLabel(String id, String datetime);
 
   /// No description provided for @swapApprovedTitle.
@@ -2273,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @draftGeneratedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Draft Generated â€” DRAFT only'**
+  /// **'Draft Generated — DRAFT only'**
   String get draftGeneratedTitle;
 
   /// No description provided for @couldNotSatisfy.
@@ -2441,7 +2441,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextShiftLabel.
   ///
   /// In en, this message translates to:
-  /// **'Next: {day} â€¢ {time}'**
+  /// **'Next: {day} • {time}'**
   String nextShiftLabel(String day, String time);
 
   /// No description provided for @workingNow.
@@ -6073,6 +6073,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Employees will no longer see this week\'s schedule until you publish it again.'**
   String get unpublishConfirmBody;
+
+  /// No description provided for @errOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check the connection and try again.'**
+  String get errOffline;
+
+  /// No description provided for @errPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission for this. Sign in again or ask the admin.'**
+  String get errPermission;
+
+  /// No description provided for @errConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This was changed from somewhere else. Load the latest version and try again.'**
+  String get errConflict;
+
+  /// No description provided for @errNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists.'**
+  String get errNotFound;
+
+  /// No description provided for @errUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again; if it keeps happening, tell the admin.'**
+  String get errUnknown;
+
+  /// No description provided for @conflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule was changed from somewhere else'**
+  String get conflictTitle;
+
+  /// No description provided for @conflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone saved this week (from another tab, device or admin) after you opened it. Your edits are still here. Load the latest version and your edits will be applied on top of it; then review and save or publish again.'**
+  String get conflictBody;
+
+  /// No description provided for @conflictReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Load latest and apply my edits'**
+  String get conflictReload;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @conflictReapplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version loaded and {count, plural, =0{no edits needed re-applying} =1{1 edit re-applied} other{{count} edits re-applied}}. Review, then save or publish again.'**
+  String conflictReapplied(int count);
 }
 
 class _AppLocalizationsDelegate

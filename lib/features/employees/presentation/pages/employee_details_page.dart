@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/features/employees/data/employee_photos.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +46,12 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
       ),
       body: employeesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'employee-details',
+          onRetry: () => ref.invalidate(employeesViewModelProvider),
+        ),
         data: (employees) {
           Employee? employee;
           for (final e in employees) {
@@ -164,8 +171,8 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                       style: TextStyle(
                           fontSize: 12,
                           color: isAllowed ? Colors.green : Colors.red)),
-                  backgroundColor:
-                      (isAllowed ? Colors.green : Colors.red).withValues(alpha: 0.08),
+                  backgroundColor: (isAllowed ? Colors.green : Colors.red)
+                      .withValues(alpha: 0.08),
                 );
               }).toList(),
             ),
@@ -205,8 +212,14 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
               padding: EdgeInsets.all(16),
               child: CircularProgressIndicator(),
             )),
-            error: (err, _) => Text(l10n.errorPrefix('$err'),
-                style: const TextStyle(color: Colors.red)),
+            error: (err, st) => AppErrorView(
+              error: err,
+              stack: st,
+              page: 'employee-stats',
+              compact: true,
+              onRetry: () =>
+                  ref.invalidate(employeeScheduleStatsProvider(e.id)),
+            ),
             data: (stats) => Column(children: [
               Wrap(
                 spacing: 16,
@@ -320,6 +333,7 @@ class EmployeeScheduleStats {
 final employeeScheduleStatsProvider =
     FutureProvider.family<EmployeeScheduleStats, String>(
         (ref, employeeId) async {
+  ref.watch(authEpochProvider);
   final repository = ref.watch(scheduleRepositoryProvider);
   final now = DateTime.now();
   final weekStart = DateTimeUtils.getStartOfWeek(now);

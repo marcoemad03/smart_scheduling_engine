@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -186,6 +187,7 @@ class AttendanceViewModel
 
 final myAttendanceProvider = StateNotifierProvider<AttendanceViewModel,
     AsyncValue<List<AttendanceRecord>>>((ref) {
+  ref.watch(authEpochProvider);
   return AttendanceViewModel(
     AttendanceRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     adminMode: false,
@@ -194,6 +196,7 @@ final myAttendanceProvider = StateNotifierProvider<AttendanceViewModel,
 
 final adminAttendanceProvider = StateNotifierProvider<AttendanceViewModel,
     AsyncValue<List<AttendanceRecord>>>((ref) {
+  ref.watch(authEpochProvider);
   return AttendanceViewModel(
     AttendanceRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     adminMode: true,

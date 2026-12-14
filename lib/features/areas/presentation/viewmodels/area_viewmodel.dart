@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/entities/reception_area.dart';
 import 'package:reception_workforce_scheduler/features/areas/domain/repositories/area_repository.dart';
@@ -7,9 +9,18 @@ class AreaListViewModel extends StateNotifier<AsyncValue<List<ReceptionArea>>> {
 
   AreaListViewModel({required this.repository})
       : super(const AsyncValue.loading()) {
-    repository.getAreas().listen((areas) {
-      state = AsyncValue.data(areas);
-    });
+    _sub = repository.getAreas().listen(
+          (areas) => state = AsyncValue.data(areas),
+          onError: (Object e, StackTrace st) => state = AsyncValue.error(e, st),
+        );
+  }
+
+  StreamSubscription<List<ReceptionArea>>? _sub;
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 }
 

@@ -1,4 +1,5 @@
-import 'package:reception_workforce_scheduler/features/staffing/presentation/pages/staffing_requirements_page.dart' show localizedDayName;
+import 'package:reception_workforce_scheduler/features/staffing/presentation/pages/staffing_requirements_page.dart'
+    show localizedDayName;
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'dart:math';
@@ -107,7 +108,9 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
     _allowed = {...?e?.allowedAreaIds};
     _preferred = [...?e?.preferredAreaIds];
     _autoSchedule = e?.autoSchedule ?? true;
-    _daysOff = {...(e?.daysOff ?? const [DateTime.friday])};
+    _daysOff = {
+      ...(e?.daysOff ?? const [DateTime.friday])
+    };
     _homeAreas = {...?e?.homeAreas};
     _usualShifts = {...?e?.usualShiftIds};
     _createAccount = _isCreate;
@@ -305,8 +308,7 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
           try {
             await accounts.updateUserRole(authUid, _role);
           } catch (_) {
-            messenger
-                .showTop(SnackBar(content: Text(l10n.fxRoleNotSaved)));
+            messenger.showTop(SnackBar(content: Text(l10n.fxRoleNotSaved)));
           }
         }
       }
@@ -500,7 +502,8 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
               onChanged: (v) => setState(() => _autoSchedule = v),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(l10n.daysOffLabel, style: Theme.of(context).textTheme.titleSmall),
+            Text(l10n.daysOffLabel,
+                style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.daysOffHelp,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(

@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +10,9 @@ class ErrorReporter {
   ErrorReporter(this._db, {String Function()? uid, String? platform})
       : _uid = uid ?? _authUid,
         _platform = platform ?? (kIsWeb ? 'web' : defaultTargetPlatform.name);
+
+  /// The reporter installed at start-up, or null (tests, no Firebase).
+  static ErrorReporter? instance;
 
   final FirebaseFirestore _db;
   final String Function() _uid;
@@ -29,6 +31,7 @@ class ErrorReporter {
   /// Hooks into Flutter's and the platform's error handlers, keeping the
   /// existing behaviour (console output) intact.
   void install() {
+    instance = this;
     final previous = FlutterError.onError;
     FlutterError.onError = (details) {
       previous?.call(details);
@@ -40,6 +43,22 @@ class ErrorReporter {
       return previousPlatform?.call(error, stack) ?? false;
     };
   }
+
+  /// Logs an error the user saw, with where it happened: the page, the
+  /// operation and (when relevant) the week. Stored in the message itself so
+  /// the security rules for `errorReports` stay unchanged.
+  Future<void> reportOperation({
+    required String page,
+    required String operation,
+    required String kind,
+    required String details,
+    String? week,
+    StackTrace? stack,
+  }) =>
+      report(
+          '[$page • $operation${week == null ? '' : ' • $week'} • $kind] '
+          '$details',
+          stack);
 
   Future<void> report(String message, StackTrace? stack) async {
     final uid = _uid();

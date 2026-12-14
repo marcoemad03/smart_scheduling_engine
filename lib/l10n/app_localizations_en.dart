@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Reception Scheduler';
 
   @override
-  String get startingApp => 'Starting Reception Schedulerâ€¦';
+  String get startingApp => 'Starting Reception Scheduler…';
 
   @override
   String get firebaseInitFailed => 'Failed to initialize Firebase';
@@ -215,7 +215,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String todaysCoverage(String date) {
-    return 'Today\'s Coverage â€” $date';
+    return 'Today\'s Coverage — $date';
   }
 
   @override
@@ -389,7 +389,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTemplatesYet =>
-      'No shift templates yet.\nTemplates are shortcuts â€” schedules always store actual start/end times.';
+      'No shift templates yet.\nTemplates are shortcuts — schedules always store actual start/end times.';
 
   @override
   String get colStart => 'Start';
@@ -555,7 +555,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discard => 'Discard';
 
   @override
-  String get discardedMsg => 'Discarded â€” no changes applied.';
+  String get discardedMsg => 'Discarded — no changes applied.';
 
   @override
   String get proposedChanges => 'Proposed Changes';
@@ -735,11 +735,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get draftGeneratedValid =>
-      'Draft generated â€” validated with no conflicts';
+      'Draft generated — validated with no conflicts';
 
   @override
   String get draftGeneratedReview =>
-      'Draft generated â€” review the report for unmet requirements';
+      'Draft generated — review the report for unmet requirements';
 
   @override
   String get concurrentModification =>
@@ -1016,7 +1016,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String employeeShiftLabel(String id, String datetime) {
-    return 'Employee $id â€¢ shift $datetime';
+    return 'Employee $id • shift $datetime';
   }
 
   @override
@@ -1188,7 +1188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get draftGeneratedTitle => 'Draft Generated â€” DRAFT only';
+  String get draftGeneratedTitle => 'Draft Generated — DRAFT only';
 
   @override
   String get couldNotSatisfy => 'Could not be satisfied';
@@ -1280,7 +1280,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nextShiftLabel(String day, String time) {
-    return 'Next: $day â€¢ $time';
+    return 'Next: $day • $time';
   }
 
   @override
@@ -3468,4 +3468,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unpublishConfirmBody =>
       'Employees will no longer see this week\'s schedule until you publish it again.';
+
+  @override
+  String get errOffline =>
+      'No internet connection. Check the connection and try again.';
+
+  @override
+  String get errPermission =>
+      'You don\'t have permission for this. Sign in again or ask the admin.';
+
+  @override
+  String get errConflict =>
+      'This was changed from somewhere else. Load the latest version and try again.';
+
+  @override
+  String get errNotFound => 'This item no longer exists.';
+
+  @override
+  String get errUnknown =>
+      'Something went wrong. Try again; if it keeps happening, tell the admin.';
+
+  @override
+  String get conflictTitle => 'The schedule was changed from somewhere else';
+
+  @override
+  String get conflictBody =>
+      'Someone saved this week (from another tab, device or admin) after you opened it. Your edits are still here. Load the latest version and your edits will be applied on top of it; then review and save or publish again.';
+
+  @override
+  String get conflictReload => 'Load latest and apply my edits';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String conflictReapplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count edits re-applied',
+      one: '1 edit re-applied',
+      zero: 'no edits needed re-applying',
+    );
+    return 'Latest version loaded and $_temp0. Review, then save or publish again.';
+  }
 }

@@ -57,6 +57,14 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
   }
 
   @override
+  Future<({WeeklySchedule? week, WeeklySchedule? pending})> getLatest(
+      DateTime weekStart) async {
+    final (week, pending) =
+        await remoteDataSource.getLatestFromServer(weekStart);
+    return (week: week?.toDomain(), pending: pending?.toDomain());
+  }
+
+  @override
   Future<WeeklySchedule?> getPendingEdits(DateTime weekStart) async =>
       (await remoteDataSource.getPendingEdits(weekStart))?.toDomain();
 

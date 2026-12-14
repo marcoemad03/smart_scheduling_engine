@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -45,6 +46,7 @@ void logAudit(
 }
 
 final auditLogProvider = StreamProvider<List<AuditEntry>>((ref) {
+  ref.watch(authEpochProvider);
   return ref
       .watch(firebaseFirestoreProvider)
       .collection('auditLog')

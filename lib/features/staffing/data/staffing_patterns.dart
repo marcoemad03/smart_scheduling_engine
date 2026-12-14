@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
@@ -75,5 +76,7 @@ class StaffingPatternsRepository {
 final staffingPatternsRepositoryProvider = Provider<StaffingPatternsRepository>(
     (ref) => StaffingPatternsRepository(ref.watch(firebaseFirestoreProvider)));
 
-final staffingPatternsProvider = StreamProvider<List<StaffingPattern>>(
-    (ref) => ref.watch(staffingPatternsRepositoryProvider).watch());
+final staffingPatternsProvider = StreamProvider<List<StaffingPattern>>((ref) {
+  ref.watch(authEpochProvider);
+  return ref.watch(staffingPatternsRepositoryProvider).watch();
+});

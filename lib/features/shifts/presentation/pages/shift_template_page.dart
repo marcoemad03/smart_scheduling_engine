@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,9 +58,10 @@ class ShiftTemplatePage extends ConsumerWidget {
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorState(
-          message: l10n.errorPrefix('$e'),
-          retryLabel: l10n.tryAgain,
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'shifts',
           onRetry: () => ref.invalidate(shiftTemplatesProvider),
         ),
         data: (templates) {

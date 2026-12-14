@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
@@ -281,8 +282,7 @@ class _StaffingRequirementsPageState
       return;
     }
     cells.forEach((c, n) => _setCells(grid, [c], n));
-    messenger
-        .showTop(SnackBar(content: Text(l10n.plSuggested(cells.length))));
+    messenger.showTop(SnackBar(content: Text(l10n.plSuggested(cells.length))));
   }
 
   Future<void> _patterns(Map<String, WeekCounts> grid, ReceptionArea area,
@@ -459,9 +459,9 @@ class _StaffingRequirementsPageState
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.error != null
-              ? ErrorState(
-                  message: l10n.errorPrefix(state.error!),
-                  retryLabel: l10n.tryAgain,
+              ? AppErrorView(
+                  error: state.error!,
+                  page: 'staffing',
                   onRetry: () => ref.invalidate(staffingViewModelProvider),
                 )
               : PageContainer(
@@ -1301,7 +1301,13 @@ class _SavedPatternsDialogState extends ConsumerState<_SavedPatternsDialog> {
               const Divider(height: AppSpacing.xl),
               patterns.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Text(l10n.errorPrefix('$e')),
+                error: (e, st) => AppErrorView(
+                  error: e,
+                  stack: st,
+                  page: 'staffing-patterns',
+                  compact: true,
+                  onRetry: () => ref.invalidate(staffingPatternsProvider),
+                ),
                 data: (list) => list.isEmpty
                     ? Text(l10n.spEmpty, style: theme.textTheme.bodyMedium)
                     : Column(children: [

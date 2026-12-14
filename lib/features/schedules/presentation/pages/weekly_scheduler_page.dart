@@ -1,5 +1,7 @@
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/schedule_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -63,6 +65,12 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // A fresh editor (another user signed in) loads its week by itself.
+    ref.listen(schedulerViewModelProvider.notifier, (prev, next) {
+      if (!identical(prev, next)) {
+        next.loadWeek(ref.read(schedulerViewModelProvider).weekStart);
+      }
+    });
     final state = ref.watch(schedulerViewModelProvider);
     final days = _weekDays(state.weekStart);
     if (_dayIndex < 0) _dayIndex = _initialDayIndex(days);
@@ -91,9 +99,9 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
       return const Center(child: CircularProgressIndicator());
     }
     if (state.error != null && state.schedule == null) {
-      return ErrorState(
-        message: l10n.errorPrefix(state.error!),
-        retryLabel: l10n.tryAgain,
+      return AppErrorView(
+        error: state.error!,
+        page: 'schedule',
         onRetry: () => ref
             .read(schedulerViewModelProvider.notifier)
             .loadWeek(state.weekStart),
@@ -365,7 +373,8 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
     final busy = state.isLoading;
     final days = _weekDays(state.weekStart);
 
-    Future<void> run(Future<void> Function() f) => _guard(context, f);
+    Future<void> run(Future<void> Function() f) =>
+        _guard(context, f, operation: 'unpublish');
 
     return Wrap(
       spacing: AppSpacing.sm,
@@ -783,15 +792,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
 
   Future<void> _publish() async {
     final vm = ref.read(schedulerViewModelProvider.notifier);
-    var ok = true;
-    await _guard(context, () async {
-      try {
-        await vm.publish();
-      } catch (_) {
-        ok = false;
-        rethrow;
-      }
-    });
+    final ok = await _guard(context, vm.publish, operation: 'publish');
     if (!ok || !mounted) return;
     await askToShareAfterPublish(context, ref);
   }
@@ -839,22 +840,9 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
             content: Text(published ? l10n.editsSaved : l10n.draftSaved)));
       });
 
-  Future<void> _guard(
-      BuildContext context, Future<void> Function() action) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final errorColor = Theme.of(context).colorScheme.error;
-    try {
-      await action();
-    } catch (e) {
-      messenger.showTop(SnackBar(
-        content: Text(e.toString().contains('CONCURRENT_MODIFICATION')
-            ? l10n.concurrentModification
-            : l10n.operationFailed(e.toString())),
-        backgroundColor: errorColor,
-      ));
-    }
-  }
+  Future<bool> _guard(BuildContext context, Future<void> Function() action,
+          {String operation = 'save'}) =>
+      runScheduleAction(context, ref, action, operation: operation);
 
   void _validate(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

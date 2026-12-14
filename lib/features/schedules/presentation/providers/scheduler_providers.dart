@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/features/schedules/data/datasources/schedule_remote_datasource.dart';
@@ -19,10 +19,11 @@ final scheduleRepositoryProvider = Provider<ScheduleRepository>((ref) {
 
 final schedulerViewModelProvider =
     StateNotifierProvider<SchedulerViewModel, SchedulerState>((ref) {
-  final user = FirebaseAuth.instance.currentUser;
+  ref.watch(authEpochProvider);
+  final uid = ref.watch(currentUidProvider);
   return SchedulerViewModel(
     repository: ref.watch(scheduleRepositoryProvider),
     firestore: ref.watch(firebaseFirestoreProvider),
-    currentUserId: user?.uid ?? 'admin',
+    currentUserId: uid.isEmpty ? 'admin' : uid,
   );
 });

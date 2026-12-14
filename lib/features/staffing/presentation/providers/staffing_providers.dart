@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'dart:async';
 
@@ -23,7 +24,7 @@ final staffingRepositoryProvider = Provider<StaffingRepository>((ref) {
 
 class StaffingState {
   final bool isLoading;
-  final String? error;
+  final Object? error;
   final List<StaffingRequirementEntity> requirements;
   final List<ReceptionArea> areas;
 
@@ -36,7 +37,7 @@ class StaffingState {
 
   StaffingState copyWith({
     bool? isLoading,
-    String? error,
+    Object? error,
     bool clearError = false,
     List<StaffingRequirementEntity>? requirements,
     List<ReceptionArea>? areas,
@@ -78,8 +79,7 @@ class StaffingViewModel extends StateNotifier<StaffingState> {
           requirements: requirements,
         );
       },
-      onError: (e) =>
-          state = state.copyWith(isLoading: false, error: e.toString()),
+      onError: (e) => state = state.copyWith(isLoading: false, error: e),
     );
   }
 
@@ -119,6 +119,7 @@ class StaffingViewModel extends StateNotifier<StaffingState> {
 
 final staffingViewModelProvider =
     StateNotifierProvider<StaffingViewModel, StaffingState>((ref) {
+  ref.watch(authEpochProvider);
   return StaffingViewModel(
     repository: ref.watch(staffingRepositoryProvider),
     firestore: ref.watch(firebaseFirestoreProvider),

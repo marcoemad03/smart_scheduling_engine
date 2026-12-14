@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'dart:async';
 
@@ -55,6 +56,10 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
   Widget build(BuildContext context) {
     // Re-subscribe once the signed-in employee's id is resolved/changes.
     ref.listen<String>(currentEmployeeIdProvider, (_, __) => _watch());
+    // A new view model (after sign-in, or "try again") starts listening too.
+    ref.listen(myAttendanceProvider.notifier, (prev, next) {
+      if (!identical(prev, next)) _watch();
+    });
     final async = ref.watch(myAttendanceProvider);
     final vm = ref.read(myAttendanceProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
@@ -75,7 +80,12 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'my-attendance',
+          onRetry: () => ref.invalidate(myAttendanceProvider),
+        ),
         data: (records) {
           final summary = AttendanceSummary.of(records);
           final now = DateTime.now();
@@ -235,7 +245,9 @@ class _SummaryRow extends StatelessWidget {
                 Colors.deepOrange),
             stat(
                 l10n.colOvertime,
-                summary.totalOvertimeMinutes > 0 ? "+${(summary.totalOvertimeMinutes / 60).toStringAsFixed(1)}h" : "0",
+                summary.totalOvertimeMinutes > 0
+                    ? "+${(summary.totalOvertimeMinutes / 60).toStringAsFixed(1)}h"
+                    : "0",
                 Colors.purple),
           ],
         ),

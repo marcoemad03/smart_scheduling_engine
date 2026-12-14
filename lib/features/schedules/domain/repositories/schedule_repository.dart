@@ -4,6 +4,11 @@ abstract class ScheduleRepository {
   Future<WeeklySchedule?> getScheduleByWeek(DateTime weekStart);
   Future<List<WeeklySchedule>> getAllSchedules();
 
+  /// The latest saved week and its pending (unpublished) edits, read from the
+  /// server, bypassing caches. Used to recover from a save conflict.
+  Future<({WeeklySchedule? week, WeeklySchedule? pending})> getLatest(
+      DateTime weekStart);
+
   /// Saves the week and returns the server-side `updatedAt` of the stored
   /// document, which the caller must keep for optimistic concurrency checks.
   Future<DateTime?> saveSchedule(WeeklySchedule schedule);

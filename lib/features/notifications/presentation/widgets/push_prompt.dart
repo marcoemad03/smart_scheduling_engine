@@ -51,7 +51,8 @@ class _PushPromptState extends ConsumerState<PushPrompt> {
     // Already on or blocked: nothing to ask. Unsupported (e.g. an iPhone tab
     // not yet added to the Home Screen): ask later, when it can work.
     if (status != PushStatus.off) {
-      if (status != PushStatus.unsupported) await prefs.setBool(_key(uid), true);
+      if (status != PushStatus.unsupported)
+        await prefs.setBool(_key(uid), true);
       return;
     }
     final employeeId = await ref.read(linkedEmployeeIdProvider.future);

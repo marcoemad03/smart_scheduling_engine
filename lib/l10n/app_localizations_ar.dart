@@ -3467,4 +3467,48 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get unpublishConfirmBody =>
       'الموظفين مش هيشوفوا جدول الأسبوع ده لحد ما تنشره تاني.';
+
+  @override
+  String get errOffline => 'مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get errPermission => 'مش مسموح لك تعمل ده. ادخل تاني أو كلّم المدير.';
+
+  @override
+  String get errConflict =>
+      'الحاجة دي اتعدلت من مكان تاني. حمّل آخر نسخة وجرّب تاني.';
+
+  @override
+  String get errNotFound => 'الحاجة دي مبقتش موجودة.';
+
+  @override
+  String get errUnknown => 'حصلت مشكلة. جرّب تاني، ولو فضلت تحصل بلّغ المدير.';
+
+  @override
+  String get conflictTitle => 'الجدول اتعدل من مكان تاني';
+
+  @override
+  String get conflictBody =>
+      'حد حفظ الأسبوع ده (من تاب أو جهاز تاني أو مدير تاني) بعد ما فتحته. تعديلاتك لسه موجودة. حمّل آخر نسخة وهنطبّق تعديلاتك عليها، وبعدها راجع واضغط حفظ أو نشر تاني.';
+
+  @override
+  String get conflictReload => 'حمّل آخر نسخة وطبّق تعديلاتي';
+
+  @override
+  String get notNow => 'مش دلوقتي';
+
+  @override
+  String conflictReapplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتطبّق $count تعديل',
+      many: 'اتطبّق $count تعديل',
+      few: 'اتطبّق $count تعديلات',
+      two: 'اتطبّق تعديلين',
+      one: 'اتطبّق تعديل واحد',
+      zero: 'مفيش تعديلات محتاجة تتطبّق',
+    );
+    return 'اتحمّلت آخر نسخة و$_temp0. راجع واضغط حفظ أو نشر تاني.';
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +45,12 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
         Expanded(
           child: async.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
+            error: (e, st) => AppErrorView(
+              error: e,
+              stack: st,
+              page: 'my-leaves',
+              onRetry: () => ref.invalidate(myLeavesViewModelProvider),
+            ),
             data: (list) {
               if (list.isEmpty) {
                 return EmptyState(

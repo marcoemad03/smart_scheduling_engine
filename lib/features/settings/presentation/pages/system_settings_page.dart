@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/settings/presentation/widgets/reminder_settings_section.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
@@ -171,7 +172,12 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'settings',
+          onRetry: () => ref.invalidate(systemSettingsViewModelProvider),
+        ),
         data: (s) {
           _loadInto(s);
           return ListView(

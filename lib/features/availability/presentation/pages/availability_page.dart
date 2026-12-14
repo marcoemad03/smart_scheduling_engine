@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -96,7 +97,11 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
         stream: _blocksStream(ref.watch(currentEmployeeIdProvider)),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text(l10n.errorPrefix('${snapshot.error}')));
+            return AppErrorView(
+              error: snapshot.error!,
+              page: 'availability',
+              onRetry: () => setState(() {}),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());

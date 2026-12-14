@@ -1,6 +1,9 @@
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_generator.dart';
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/schedule_actions.dart';
 import 'package:reception_workforce_scheduler/features/dashboard/presentation/widgets/readiness_card.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -145,8 +148,13 @@ class ScheduleBuilderPage extends ConsumerWidget {
       ),
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
-          : state.error != null
-              ? Center(child: Text(l10n.errorPrefix(state.error!)))
+          : state.error != null && state.schedule == null
+              ? AppErrorView(
+                  error: state.error!,
+                  page: 'builder',
+                  onRetry: () => ref
+                      .read(schedulerViewModelProvider.notifier)
+                      .loadWeek(state.weekStart))
               : state.schedule == null
                   ? const _LoadWeekOnOpen()
                   : Column(children: [
@@ -994,7 +1002,11 @@ void _onMenu(BuildContext context, WidgetRef ref, String action,
       break;
     case 'unpublish':
       confirmUnpublish(context).then((ok) {
-        if (ok) ref.read(schedulerViewModelProvider.notifier).unpublish();
+        if (ok && context.mounted) {
+          runScheduleAction(context, ref,
+              ref.read(schedulerViewModelProvider.notifier).unpublish,
+              operation: 'unpublish');
+        }
       });
       break;
     case 'print':
@@ -1007,15 +1019,10 @@ void _onMenu(BuildContext context, WidgetRef ref, String action,
 }
 
 Future<void> _publishAndShare(BuildContext context, WidgetRef ref) async {
-  final messenger = ScaffoldMessenger.of(context);
-  try {
-    await ref.read(schedulerViewModelProvider.notifier).publish();
-  } catch (e) {
-    messenger.showTop(SnackBar(content: Text('$e')));
-    return;
-  }
-  if (!context.mounted) return;
-  // publish() reports problems through the view model instead of throwing.
+  final ok = await runScheduleAction(
+      context, ref, ref.read(schedulerViewModelProvider.notifier).publish,
+      operation: 'publish');
+  if (!ok || !context.mounted) return;
   if (ref.read(schedulerViewModelProvider).schedule?.status !=
       ScheduleStatus.published) {
     return;
@@ -1027,16 +1034,19 @@ Future<void> _autoFill(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
   final state = ref.read(schedulerViewModelProvider);
-  final result =
-      await ref.read(schedulerViewModelProvider.notifier).generateSchedule();
-  if (result == null) return;
+  GenerationResult? result;
+  final ok = await runScheduleAction(context, ref, () async {
+    result =
+        await ref.read(schedulerViewModelProvider.notifier).generateSchedule();
+  }, operation: 'generate');
+  if (!ok || result == null) return;
   if (!context.mounted) return;
   final areaNames = {for (final a in state.areas) a.areaId: a.name};
   final employeeNames = {for (final e in state.employees) e.id: e.fullName};
   await showDialog(
     context: context,
     builder: (_) => GenerationReportDialog(
-      result: result,
+      result: result!,
       areaNames: areaNames,
       employeeNames: employeeNames,
     ),
@@ -1049,12 +1059,10 @@ Future<void> _saveDraft(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
   final published = ref.read(schedulerViewModelProvider).isPublished;
-  try {
-    await ref.read(schedulerViewModelProvider.notifier).saveDraft();
-  } catch (e) {
-    messenger.showTop(SnackBar(content: Text('$e')));
-    return;
-  }
+  final ok = await runScheduleAction(
+      context, ref, ref.read(schedulerViewModelProvider.notifier).saveDraft,
+      operation: 'save');
+  if (!ok) return;
   messenger.showTop(
       SnackBar(content: Text(published ? l10n.editsSaved : l10n.draftSaved)));
 }

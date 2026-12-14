@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/features/employees/data/employee_photos.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +23,7 @@ export 'package:reception_workforce_scheduler/features/employees/presentation/pa
 
 /// Number of assignments per employee for the current week, shown on each card.
 final weekShiftCountsProvider = FutureProvider<Map<String, int>>((ref) async {
+  ref.watch(authEpochProvider);
   final repository = ref.watch(scheduleRepositoryProvider);
   final weekStart = DateTimeUtils.getStartOfWeek(DateTime.now());
   final schedule = await repository.getScheduleByWeek(weekStart);
@@ -70,9 +73,10 @@ class _EmployeeListPageState extends ConsumerState<EmployeeListPage> {
       ),
       body: employeesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorState(
-          message: l10n.errorPrefix('$e'),
-          retryLabel: l10n.tryAgain,
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'employees',
           onRetry: () => ref.invalidate(employeesViewModelProvider),
         ),
         data: (all) {
@@ -403,7 +407,6 @@ class _EmployeeCard extends ConsumerWidget {
     await vm.delete(employee);
     messenger
       ..clearSnackBars()
-      ..showTop(
-          SnackBar(content: Text(l10n.fxDeleted(employee.fullName))));
+      ..showTop(SnackBar(content: Text(l10n.fxDeleted(employee.fullName))));
   }
 }

@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
@@ -51,8 +52,10 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
   }
 
   Future<void> _loadEmployees() async {
-    final snapshot =
-        await ref.read(firebaseFirestoreProvider).collection('employees').getLive();
+    final snapshot = await ref
+        .read(firebaseFirestoreProvider)
+        .collection('employees')
+        .getLive();
     if (!mounted) return;
     setState(() {
       employeeNames = {
@@ -102,6 +105,10 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
 
   @override
   Widget build(BuildContext context) {
+    // A new view model (after sign-in, or "try again") starts listening too.
+    ref.listen(adminAttendanceProvider.notifier, (prev, next) {
+      if (!identical(prev, next)) _watch();
+    });
     final async = ref.watch(adminAttendanceProvider);
     final vm = ref.read(adminAttendanceProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
@@ -127,7 +134,12 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(l10n.errorPrefix('$e'))),
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'admin-attendance',
+          onRetry: () => ref.invalidate(adminAttendanceProvider),
+        ),
         data: (records) {
           final summary = AttendanceSummary.of(records);
           return Column(children: [

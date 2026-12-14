@@ -14,7 +14,8 @@ class StaffingRemoteDataSource {
   }
 
   Future<List<StaffingRequirementEntity>> getRequirementsOnce() async {
-    final snapshot = await firestore.collection('staffingRequirements').getLive();
+    final snapshot =
+        await firestore.collection('staffingRequirements').getLive();
     return snapshot.docs.map((doc) => _fromMap(doc.id, doc.data())).toList();
   }
 

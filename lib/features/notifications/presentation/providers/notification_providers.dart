@@ -5,6 +5,7 @@ import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/features/notifications/domain/entities/app_notification.dart';
 
 final myNotificationsProvider = StreamProvider<List<AppNotification>>((ref) {
+  ref.watch(authEpochProvider);
   // Notifications are addressed to the Employee.id.
   final employeeId = ref.watch(currentEmployeeIdProvider);
   if (employeeId.isEmpty) return Stream.value(const <AppNotification>[]);

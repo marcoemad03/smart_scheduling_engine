@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
@@ -43,8 +44,12 @@ class EmployeeDashboardPage extends ConsumerWidget {
       ),
       body: weekAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-            child: Text(AppLocalizations.of(context)!.errorPrefix('$e'))),
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'employee-home',
+          onRetry: () => ref.invalidate(myWeekProvider),
+        ),
         data: (week) {
           final l10n = AppLocalizations.of(context)!;
           final myShifts = week.myAssignments(employeeId);

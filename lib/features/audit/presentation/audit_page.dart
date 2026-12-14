@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,7 @@ typedef ErrorReport = ({
 });
 
 final errorReportsProvider = StreamProvider<List<ErrorReport>>((ref) {
+  ref.watch(authEpochProvider);
   return ref
       .watch(firebaseFirestoreProvider)
       .collection('errorReports')
@@ -86,9 +89,10 @@ class _Changes extends ConsumerWidget {
 
     return ref.watch(auditLogProvider).when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => ErrorState(
-            message: l10n.errorPrefix('$e'),
-            retryLabel: l10n.tryAgain,
+          error: (e, st) => AppErrorView(
+            error: e,
+            stack: st,
+            page: 'audit',
             onRetry: () => ref.invalidate(auditLogProvider),
           ),
           data: (list) => list.isEmpty
@@ -120,9 +124,10 @@ class _Errors extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     return ref.watch(errorReportsProvider).when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => ErrorState(
-            message: l10n.errorPrefix('$e'),
-            retryLabel: l10n.tryAgain,
+          error: (e, st) => AppErrorView(
+            error: e,
+            stack: st,
+            page: 'audit-errors',
             onRetry: () => ref.invalidate(errorReportsProvider),
           ),
           data: (list) => list.isEmpty

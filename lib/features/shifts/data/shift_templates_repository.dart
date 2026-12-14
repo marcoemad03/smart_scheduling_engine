@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/features/audit/data/audit_log.dart';
 import 'dart:async';
 
@@ -84,5 +85,6 @@ class ShiftTemplatesViewModel
 
 final shiftTemplatesProvider = StateNotifierProvider<ShiftTemplatesViewModel,
     AsyncValue<List<ShiftTemplateEntity>>>((ref) {
+  ref.watch(authEpochProvider);
   return ShiftTemplatesViewModel(ref.watch(firebaseFirestoreProvider));
 });

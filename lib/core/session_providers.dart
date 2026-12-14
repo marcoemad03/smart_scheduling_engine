@@ -16,6 +16,23 @@ final authUserProvider = StreamProvider<User?>((ref) {
   }
 });
 
+/// Bumps on every sign-in and sign-out.
+///
+/// Every provider that reads or listens to Firestore watches this, so it is
+/// rebuilt for the new user: a listener that died with permission-denied
+/// while the user switched is never kept, and no page shows the previous
+/// user's data or error. (Watching the uid is not enough: signing out and
+/// back in as the same user leaves the uid unchanged.)
+final authEpochProvider = StateProvider<int>((ref) {
+  ref.listen(authUserProvider, (prev, next) {
+    if (prev?.valueOrNull?.uid != next.valueOrNull?.uid ||
+        next.valueOrNull == null) {
+      ref.controller.state++;
+    }
+  });
+  return 0;
+});
+
 /// Firebase Auth uid of the signed-in user, or '' when signed out.
 final currentUidProvider = Provider<String>((ref) {
   final user = ref.watch(authUserProvider);
@@ -31,6 +48,7 @@ final currentUidProvider = Provider<String>((ref) {
 /// created before the link was stored. Emits '' while unresolved/unlinked so
 /// consumers never match another person's data by accident.
 final linkedEmployeeIdProvider = StreamProvider<String>((ref) {
+  ref.watch(authEpochProvider);
   final uid = ref.watch(currentUidProvider);
   if (uid.isEmpty) return Stream<String>.value('');
   final firestore = FirebaseFirestore.instance;
@@ -63,6 +81,7 @@ String? normalizeRole(Object? value) {
 /// Role on the signed-in user's login profile: 'admin', 'supervisor',
 /// 'employee', or null while loading / signed out.
 final currentRoleProvider = StreamProvider<String?>((ref) {
+  ref.watch(authEpochProvider);
   final uid = ref.watch(currentUidProvider);
   if (uid.isEmpty) return Stream<String?>.value(null);
   return FirebaseFirestore.instance

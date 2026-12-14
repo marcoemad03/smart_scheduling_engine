@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/core/firebase_target.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -181,6 +182,7 @@ class EmployeeAccountService {
 
 /// Runs [EmployeeAccountService.syncAccountLinks] once per admin session.
 final accountLinksSyncProvider = FutureProvider<int>((ref) async {
+  ref.watch(authEpochProvider);
   return ref.read(employeeAccountServiceProvider).syncAccountLinks();
 });
 

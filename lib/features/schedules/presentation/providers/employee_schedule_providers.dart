@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart' show authEpochProvider;
 import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
@@ -33,6 +34,7 @@ class MyWeekData {
 /// open screen within seconds, with no refresh.
 final myWeekProvider = StreamProvider.autoDispose
     .family<MyWeekData, DateTime>((ref, weekStart) async* {
+  ref.watch(authEpochProvider);
   final repo = ref.watch(scheduleRepositoryProvider);
   final firestore = ref.watch(firebaseFirestoreProvider);
 

@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
+import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +23,7 @@ import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 /// Every assignment of the last [weeks] weeks, including the current one.
 final insightAssignmentsProvider = FutureProvider.autoDispose
     .family<List<ScheduleAssignment>, int>((ref, weeks) async {
+  ref.watch(authEpochProvider);
   final repo = ref.watch(scheduleRepositoryProvider);
   final thisWeek = DateTimeUtils.getStartOfWeek(DateTime.now());
   final schedules = await Future.wait([
@@ -33,6 +36,7 @@ final insightAssignmentsProvider = FutureProvider.autoDispose
 
 /// Weekend days (ISO weekday numbers), stored in `systemSettings/insights`.
 final weekendDaysProvider = StreamProvider<Set<int>>((ref) {
+  ref.watch(authEpochProvider);
   return ref
       .watch(firebaseFirestoreProvider)
       .collection('systemSettings')
@@ -70,8 +74,8 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
     final l10n = AppLocalizations.of(context)!;
     final employees =
         ref.watch(employeesViewModelProvider).valueOrNull ?? const [];
-    final weekend = ref.watch(weekendDaysProvider).valueOrNull ??
-        const {DateTime.friday};
+    final weekend =
+        ref.watch(weekendDaysProvider).valueOrNull ?? const {DateTime.friday};
     final async = ref.watch(insightAssignmentsProvider(_weeks));
     final staffing = ref.watch(staffingViewModelProvider);
     final requirements = resolveRequirements(staffing.requirements,
@@ -84,9 +88,10 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
       appBar: AppBar(title: Text(l10n.inTitle)),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorState(
-          message: l10n.errorPrefix('$e'),
-          retryLabel: l10n.tryAgain,
+        error: (e, st) => AppErrorView(
+          error: e,
+          stack: st,
+          page: 'insights',
           onRetry: () => ref.invalidate(insightAssignmentsProvider(_weeks)),
         ),
         data: (assignments) {

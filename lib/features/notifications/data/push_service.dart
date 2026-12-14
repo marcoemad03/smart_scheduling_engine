@@ -110,8 +110,10 @@ final pushServiceProvider = Provider<PushService>((ref) {
   return PushService(ref.watch(firebaseFirestoreProvider), messaging);
 });
 
-final pushStatusProvider = FutureProvider<PushStatus>(
-    (ref) => ref.watch(pushServiceProvider).status());
+final pushStatusProvider = FutureProvider<PushStatus>((ref) {
+  ref.watch(authEpochProvider);
+  return ref.watch(pushServiceProvider).status();
+});
 
 /// Watched by the employee shell: re-saves the token once per session when
 /// notifications are already on.

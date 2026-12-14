@@ -24,6 +24,5 @@ class AuthException extends AppException {
 }
 
 class PermissionException extends AppException {
-  PermissionException(super.message)
-      : super(code: 'permission_denied');
+  PermissionException(super.message) : super(code: 'permission_denied');
 }

@@ -461,7 +461,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                           w.overtimeHours > 0;
                   return DataRow(
                     color: flagged
-                        ? WidgetStateProperty.all(Colors.red.withValues(alpha: 0.07))
+                        ? WidgetStateProperty.all(
+                            Colors.red.withValues(alpha: 0.07))
                         : null,
                     cells: [
                       DataCell(Row(children: [

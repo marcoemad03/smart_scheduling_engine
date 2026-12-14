@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -81,8 +82,10 @@ final employeePhotosServiceProvider = Provider<EmployeePhotos>(
     (ref) => EmployeePhotos(ref.watch(firebaseFirestoreProvider)));
 
 /// All photos by employee id (empty map until loaded or when offline).
-final employeePhotosProvider = StreamProvider<Map<String, Uint8List>>(
-    (ref) => ref.watch(employeePhotosServiceProvider).watchAll());
+final employeePhotosProvider = StreamProvider<Map<String, Uint8List>>((ref) {
+  ref.watch(authEpochProvider);
+  return ref.watch(employeePhotosServiceProvider).watchAll();
+});
 
 /// Round photo of an employee, or their initials when there is none.
 class EmployeeAvatar extends ConsumerWidget {
@@ -108,8 +111,8 @@ class EmployeeAvatar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final photo = ref.watch(employeePhotosProvider
-        .select((v) => v.valueOrNull?[employeeId]));
+    final photo = ref.watch(
+        employeePhotosProvider.select((v) => v.valueOrNull?[employeeId]));
     return Semantics(
       label: name,
       image: true,
@@ -202,7 +205,8 @@ class _EditableEmployeePhotoState extends ConsumerState<EditableEmployeePhoto> {
                       : const Icon(Icons.photo_camera_outlined),
                   onPressed: _busy
                       ? null
-                      : () => _run(() => service.pickAndSave(widget.employeeId)),
+                      : () =>
+                          _run(() => service.pickAndSave(widget.employeeId)),
                 ),
               ),
             ),
@@ -210,8 +214,9 @@ class _EditableEmployeePhotoState extends ConsumerState<EditableEmployeePhoto> {
         ),
         if (hasPhoto)
           TextButton(
-            onPressed:
-                _busy ? null : () => _run(() => service.remove(widget.employeeId)),
+            onPressed: _busy
+                ? null
+                : () => _run(() => service.remove(widget.employeeId)),
             child: Text(l10n.photoRemove),
           ),
       ],
