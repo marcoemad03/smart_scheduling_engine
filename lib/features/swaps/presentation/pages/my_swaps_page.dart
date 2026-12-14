@@ -13,7 +13,7 @@ import 'package:reception_workforce_scheduler/features/schedules/presentation/pr
 /// Employee page: request a shift swap for one of MY published shifts and
 /// view swap request history.
 class MySwapsPage extends ConsumerWidget {
-  const MySwapsPage({Key? key}) : super(key: key);
+  const MySwapsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,7 +97,7 @@ class MySwapsPage extends ConsumerWidget {
       SwapStatus.pending => l10n.statusPending,
     };
     return Chip(
-      backgroundColor: color.withOpacity(0.15),
+      backgroundColor: color.withValues(alpha: 0.15),
       label: Text(label,
           style: TextStyle(
               color: color, fontSize: 11, fontWeight: FontWeight.bold)),

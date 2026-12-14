@@ -676,7 +676,9 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   List<ScheduleConflict> validateSchedule() {
     _recomputeConflicts();
     final all = <ScheduleConflict>[];
-    for (final c in state.conflictsByAssignment.values) all.addAll(c);
+    for (final c in state.conflictsByAssignment.values) {
+      all.addAll(c);
+    }
     all.addAll(state.staffingConflicts);
     return all;
   }
@@ -1105,7 +1107,9 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     for (final leave in state.leaves) {
       if (leave.employeeId != employeeId) continue;
       if (leave.status != LeaveStatus.approved &&
-          leave.status != LeaveStatus.pending) continue;
+          leave.status != LeaveStatus.pending) {
+        continue;
+      }
       final leaveStart = DateTime(leave.startDateTime.year,
           leave.startDateTime.month, leave.startDateTime.day);
       final leaveEnd = DateTime(leave.endDateTime.year, leave.endDateTime.month,
@@ -1132,8 +1136,9 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     if (state.schedule == null) return false;
     final mine = state.schedule!.assignments.where((a) {
       if (a.employeeId != employeeId) return false;
-      if (excludeAssignmentId != null && a.id == excludeAssignmentId)
+      if (excludeAssignmentId != null && a.id == excludeAssignmentId) {
         return false;
+      }
       return start.isBefore(a.endDateTime) && a.startDateTime.isBefore(end);
     }).toList();
     return mine.isNotEmpty;

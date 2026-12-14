@@ -80,7 +80,7 @@ List<ReceptionArea> get _areas =>
 
 void main() {
   group('RuleBasedCommandInterpreter', () {
-    final interpreter = const RuleBasedCommandInterpreter();
+    const interpreter = RuleBasedCommandInterpreter();
 
     InterpreterResult parse(String text) => interpreter.interpret(
         request: text, employees: _staff, areas: _areas, weekStart: _monday());
@@ -157,7 +157,7 @@ void main() {
     }
 
     test('day off removes only that employee\'s assignments that day', () {
-      final tuesday = 1;
+      const tuesday = 1;
       final base = baseWith([
         _a('a1', 'ahmed', 'window', tuesday, 480, 900),
         _a('a2', 'mohamed', 'window', tuesday, 480, 900),
@@ -167,7 +167,7 @@ void main() {
         SetDayOffCommand(
             employeeId: 'ahmed',
             employeeName: 'Ahmed',
-            date: _monday().add(Duration(days: tuesday))),
+            date: _monday().add(const Duration(days: tuesday))),
       ]);
 
       expect(proposal.removed.map((r) => r.id), ['a1']);
@@ -203,14 +203,14 @@ void main() {
     });
 
     test('extra coverage assigns eligible, non-busy employees', () {
-      final friday = 4;
+      const friday = 4;
       final base = baseWith([
         _a('busy1', 'ahmed', 'window', friday, 480, 900),
         _a('other-day', 'mina', 'window', 0, 480, 900),
       ]);
       final proposal = engine(base).execute([
         AddCoverageCommand(
-          date: _monday().add(Duration(days: friday)),
+          date: _monday().add(const Duration(days: friday)),
           startMinute: 480,
           endMinute: 900,
           areaId: 'window',
@@ -272,7 +272,7 @@ void main() {
   });
 
   group('Egyptian Arabic requests', () {
-    final interpreter = const RuleBasedCommandInterpreter();
+    const interpreter = RuleBasedCommandInterpreter();
     final staff = [
       _emp('ahmed', 'أحمد'),
       _emp('mohamed', 'محمد'),

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
-import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/features/responses/presentation/shift_responses_page.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';

@@ -13,11 +13,11 @@ class GenerationReportDialog extends StatelessWidget {
   final Map<String, String> areaNames;
 
   const GenerationReportDialog({
-    Key? key,
+    super.key,
     required this.result,
     required this.employeeNames,
     required this.areaNames,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +151,7 @@ class GenerationReportDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.08),
+        color: statusColor.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: statusColor),
       ),

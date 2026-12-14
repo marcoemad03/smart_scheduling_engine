@@ -68,7 +68,7 @@ DateTime _monday() {
 
 void main() {
   group('CoverageCalculator', () {
-    final calculator = const CoverageCalculator();
+    const calculator = CoverageCalculator();
     final monday = _monday();
 
     test('counts missing employees per time window (understaffed)', () {
@@ -323,7 +323,7 @@ void main() {
       );
     });
 
-    ScheduleAssignment _on(int dayOffset, int startMin, int endMin) {
+    ScheduleAssignment on(int dayOffset, int startMin, int endMin) {
       final day = _monday().add(Duration(days: dayOffset));
       final endDate =
           endMin <= startMin ? day.add(const Duration(days: 1)) : day;
@@ -337,8 +337,8 @@ void main() {
     }
 
     test('flags overlapping assignments for same employee', () {
-      final existing = [_on(0, 480, 900)];
-      final newOne = _on(0, 800, 1000);
+      final existing = [on(0, 480, 900)];
+      final newOne = on(0, 800, 1000);
       final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.employeeTimeOverlap),
@@ -348,13 +348,13 @@ void main() {
 
     test('flags assignment in inactive area', () {
       final conflicts = detector.detectAssignmentConflicts(
-          _on(0, 480, 900).copyWith(areaId: 'old'), []);
+          on(0, 480, 900).copyWith(areaId: 'old'), []);
       expect(conflicts.any((c) => c.type == ConflictType.inactiveArea), isTrue);
     });
 
     test('flags unqualified area assignment', () {
       final conflicts = detector.detectAssignmentConflicts(
-          _on(0, 480, 900).copyWith(areaId: 'other'), []);
+          on(0, 480, 900).copyWith(areaId: 'other'), []);
       expect(
         conflicts.any((c) => c.type == ConflictType.notQualifiedArea),
         isTrue,
@@ -364,13 +364,13 @@ void main() {
     test('flags exceeding consecutive working days', () {
       // e1 already worked Mon-Fri (5 days); adding Saturday exceeds limit of 5.
       final existing = [
-        _on(0, 480, 900),
-        _on(1, 480, 900),
-        _on(2, 480, 900),
-        _on(3, 480, 900),
-        _on(4, 480, 900),
+        on(0, 480, 900),
+        on(1, 480, 900),
+        on(2, 480, 900),
+        on(3, 480, 900),
+        on(4, 480, 900),
       ];
-      final newOne = _on(5, 480, 900);
+      final newOne = on(5, 480, 900);
       final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.consecutiveDaysExceeded),
@@ -379,8 +379,8 @@ void main() {
     });
 
     test('does not flag consecutive days within limit', () {
-      final existing = [_on(0, 480, 900), _on(1, 480, 900)];
-      final newOne = _on(2, 480, 900);
+      final existing = [on(0, 480, 900), on(1, 480, 900)];
+      final newOne = on(2, 480, 900);
       final conflicts = detector.detectAssignmentConflicts(newOne, existing);
       expect(
         conflicts.any((c) => c.type == ConflictType.consecutiveDaysExceeded),

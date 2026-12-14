@@ -12,7 +12,7 @@ import 'package:reception_workforce_scheduler/features/attendance/data/attendanc
 import 'package:reception_workforce_scheduler/features/attendance/domain/entities/attendance_record.dart';
 
 class MyAttendancePage extends ConsumerStatefulWidget {
-  const MyAttendancePage({Key? key}) : super(key: key);
+  const MyAttendancePage({super.key});
 
   @override
   ConsumerState<MyAttendancePage> createState() => _MyAttendancePageState();
@@ -91,7 +91,7 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
             ),
             if (active != null)
               Card(
-                color: Colors.green.withOpacity(0.08),
+                color: Colors.green.withValues(alpha: 0.08),
                 margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 child: ListTile(
                   leading: const Icon(Icons.timer, color: Colors.green),
@@ -200,7 +200,7 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
       AttendanceStatus.scheduled => (Colors.grey, l10n.statusScheduled),
     };
     return Chip(
-      backgroundColor: color.withOpacity(0.15),
+      backgroundColor: color.withValues(alpha: 0.15),
       label: Text(label,
           style: TextStyle(
               color: color, fontSize: 11, fontWeight: FontWeight.bold)),
@@ -235,7 +235,7 @@ class _SummaryRow extends StatelessWidget {
                 Colors.deepOrange),
             stat(
                 l10n.colOvertime,
-                '${summary.totalOvertimeMinutes > 0 ? "+${(summary.totalOvertimeMinutes / 60).toStringAsFixed(1)}h" : "0"}',
+                summary.totalOvertimeMinutes > 0 ? "+${(summary.totalOvertimeMinutes / 60).toStringAsFixed(1)}h" : "0",
                 Colors.purple),
           ],
         ),

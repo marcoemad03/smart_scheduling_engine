@@ -14,7 +14,7 @@ import 'package:reception_workforce_scheduler/features/employees/data/employees_
 import 'package:reception_workforce_scheduler/features/attendance/domain/entities/attendance_record.dart';
 
 class AdminAttendancePage extends ConsumerStatefulWidget {
-  const AdminAttendancePage({Key? key}) : super(key: key);
+  const AdminAttendancePage({super.key});
 
   @override
   ConsumerState<AdminAttendancePage> createState() =>
@@ -262,7 +262,7 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
       AttendanceStatus.scheduled => (Colors.grey, l10n.statusScheduled),
     };
     return Chip(
-      backgroundColor: color.withOpacity(0.15),
+      backgroundColor: color.withValues(alpha: 0.15),
       label: Text(label, style: TextStyle(color: color, fontSize: 11)),
     );
   }

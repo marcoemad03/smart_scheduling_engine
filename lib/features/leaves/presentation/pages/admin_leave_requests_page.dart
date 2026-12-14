@@ -10,7 +10,7 @@ import 'package:reception_workforce_scheduler/features/leaves/domain/entities/le
 import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
 
 class AdminLeaveRequestsPage extends ConsumerWidget {
-  const AdminLeaveRequestsPage({Key? key}) : super(key: key);
+  const AdminLeaveRequestsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

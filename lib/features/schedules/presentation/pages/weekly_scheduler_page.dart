@@ -35,7 +35,7 @@ import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 /// * Week tab: every employee against every day, equal-width cells (no
 ///   horizontal scrolling, works on a phone).
 class WeeklySchedulerPage extends ConsumerStatefulWidget {
-  const WeeklySchedulerPage({Key? key}) : super(key: key);
+  const WeeklySchedulerPage({super.key});
 
   @override
   ConsumerState<WeeklySchedulerPage> createState() =>

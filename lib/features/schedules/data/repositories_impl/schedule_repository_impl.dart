@@ -20,8 +20,9 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
   Future<WeeklySchedule?> getPublishedScheduleByWeek(DateTime weekStart) async {
     try {
       final model = await remoteDataSource.getScheduleByWeekOnce(weekStart);
-      if (model == null || model.status != ScheduleStatus.published)
+      if (model == null || model.status != ScheduleStatus.published) {
         return null;
+      }
       return model.toDomain();
     } on FirebaseException catch (e) {
       // Security rules hide weeks that are drafts or do not exist from

@@ -17,14 +17,14 @@ class AssignmentDialog extends ConsumerStatefulWidget {
   final String? initialEmployeeId;
 
   const AssignmentDialog({
-    Key? key,
+    super.key,
     this.assignment,
     this.initialAreaId,
     this.initialEmployeeId,
     required this.initialDate,
     required this.employees,
     required this.areas,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<AssignmentDialog> createState() => _AssignmentDialogState();
@@ -130,7 +130,7 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withOpacity(0.12),
+                      color: Colors.orange.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Colors.orange),
                     ),

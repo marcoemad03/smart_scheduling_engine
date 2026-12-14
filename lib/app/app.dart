@@ -10,7 +10,7 @@ import '../core/widgets/top_toast.dart';
 import 'routes.dart';
 
 class ReceptionSchedulerApp extends ConsumerWidget {
-  const ReceptionSchedulerApp({Key? key}) : super(key: key);
+  const ReceptionSchedulerApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +22,7 @@ class ReceptionSchedulerApp extends ConsumerWidget {
           AppLocalizations.of(context)?.appName ?? 'Reception Scheduler',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       routerConfig: AppRoutes.router,
       debugShowCheckedModeBanner: false,
       locale: locale,

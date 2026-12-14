@@ -60,7 +60,7 @@ bool _sameDay(DateTime a, DateTime b) =>
 /// per day with drag-and-drop assignment, live coverage, suggestions and
 /// one-tap Auto Fill. Shift times always come from shift templates.
 class ScheduleBuilderPage extends ConsumerWidget {
-  const ScheduleBuilderPage({Key? key}) : super(key: key);
+  const ScheduleBuilderPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -422,9 +422,9 @@ class ScheduleBuilderPage extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       margin: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(
-        color: headerColor.withOpacity(0.12),
+        color: headerColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: headerColor.withOpacity(0.4)),
+        border: Border.all(color: headerColor.withValues(alpha: 0.4)),
       ),
       child: Text(
         group == 'Morning'
@@ -530,7 +530,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
         margin: const EdgeInsets.all(3),
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
+          color: color.withValues(alpha: 0.08),
           border: Border.all(color: color, width: 1),
           borderRadius: BorderRadius.circular(8),
         ),
@@ -591,7 +591,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: hasConflict ? Colors.deepOrange.withOpacity(0.15) : null,
+          color: hasConflict ? Colors.deepOrange.withValues(alpha: 0.15) : null,
           borderRadius: BorderRadius.circular(10),
           border:
               Border.all(color: hasConflict ? Colors.deepOrange : Colors.grey),

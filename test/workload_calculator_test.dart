@@ -48,7 +48,7 @@ SystemSettings _settings() => SystemSettings(
     );
 
 void main() {
-  final calculator = const WorkloadCalculator();
+  const calculator = WorkloadCalculator();
   final weekStart = DateTime(2026, 3, 2);
 
   test('computes hours, days and shift categories', () {

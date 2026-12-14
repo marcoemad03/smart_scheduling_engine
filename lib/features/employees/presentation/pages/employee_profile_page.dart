@@ -12,7 +12,7 @@ import 'package:reception_workforce_scheduler/features/employees/presentation/wi
 /// their own data or work permissions (admin-only, enforced by Firestore
 /// rules as well as the UI).
 class EmployeeProfilePage extends ConsumerWidget {
-  const EmployeeProfilePage({Key? key}) : super(key: key);
+  const EmployeeProfilePage({super.key});
 
   Stream<Employee?> _myEmployeeStream(WidgetRef ref) {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -158,7 +158,7 @@ class EmployeeProfilePage extends ConsumerWidget {
                                             : Colors.red)),
                                 backgroundColor:
                                     (isAllowed ? Colors.green : Colors.red)
-                                        .withOpacity(0.08),
+                                        .withValues(alpha: 0.08),
                               );
                             }).toList(),
                           ),

@@ -10,7 +10,7 @@ import 'package:reception_workforce_scheduler/features/swaps/data/swaps_reposito
 import 'package:reception_workforce_scheduler/features/swaps/domain/entities/swap_request.dart';
 
 class AdminSwapRequestsPage extends ConsumerWidget {
-  const AdminSwapRequestsPage({Key? key}) : super(key: key);
+  const AdminSwapRequestsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

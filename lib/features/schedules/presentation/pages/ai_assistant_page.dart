@@ -24,7 +24,7 @@ class _ChatMessage {
 }
 
 class AiAssistantPage extends ConsumerStatefulWidget {
-  const AiAssistantPage({Key? key}) : super(key: key);
+  const AiAssistantPage({super.key});
 
   @override
   ConsumerState<AiAssistantPage> createState() => _AiAssistantPageState();

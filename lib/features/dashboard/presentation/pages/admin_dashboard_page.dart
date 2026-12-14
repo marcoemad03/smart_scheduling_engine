@@ -24,7 +24,7 @@ import 'package:reception_workforce_scheduler/features/schedules/presentation/pr
 import 'package:reception_workforce_scheduler/features/schedules/presentation/viewmodels/scheduler_view_model.dart';
 
 class AdminDashboardPage extends ConsumerStatefulWidget {
-  const AdminDashboardPage({Key? key}) : super(key: key);
+  const AdminDashboardPage({super.key});
 
   @override
   ConsumerState<AdminDashboardPage> createState() => _AdminDashboardPageState();
@@ -156,10 +156,12 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     var understaffedAreas = <String>{};
     var overstaffedAreas = <String>{};
     for (final i in todayResult.intervals) {
-      if (i.status == CoverageStatus.understaffed)
+      if (i.status == CoverageStatus.understaffed) {
         understaffedAreas.add(i.areaId);
-      if (i.status == CoverageStatus.overstaffed)
+      }
+      if (i.status == CoverageStatus.overstaffed) {
         overstaffedAreas.add(i.areaId);
+      }
     }
 
     final errorConflicts = state.conflictsByAssignment.values
@@ -266,7 +268,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                   padding: const EdgeInsets.all(14),
                   child: Row(children: [
                     CircleAvatar(
-                      backgroundColor: color.withOpacity(0.12),
+                      backgroundColor: color.withValues(alpha: 0.12),
                       child: Icon(icon, color: color),
                     ),
                     const SizedBox(width: 12),
@@ -400,7 +402,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
   // ----------------------------------------------- Weekly workload section
 
   Widget _weeklyWorkloadSection(BuildContext context, SchedulerState state) {
-    final calculator = const WorkloadCalculator();
+    const calculator = WorkloadCalculator();
     final workloads = calculator.compute(
       weekStart: state.weekStart,
       assignments: state.schedule?.assignments ?? const [],
@@ -459,7 +461,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                           w.overtimeHours > 0;
                   return DataRow(
                     color: flagged
-                        ? WidgetStateProperty.all(Colors.red.withOpacity(0.07))
+                        ? WidgetStateProperty.all(Colors.red.withValues(alpha: 0.07))
                         : null,
                     cells: [
                       DataCell(Row(children: [

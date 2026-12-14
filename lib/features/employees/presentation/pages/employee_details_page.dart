@@ -19,8 +19,7 @@ import 'package:reception_workforce_scheduler/features/employees/presentation/wi
 /// schedule statistics.
 class EmployeeDetailsPage extends ConsumerStatefulWidget {
   final String employeeId;
-  const EmployeeDetailsPage({Key? key, required this.employeeId})
-      : super(key: key);
+  const EmployeeDetailsPage({super.key, required this.employeeId});
 
   @override
   ConsumerState<EmployeeDetailsPage> createState() =>
@@ -166,7 +165,7 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                           fontSize: 12,
                           color: isAllowed ? Colors.green : Colors.red)),
                   backgroundColor:
-                      (isAllowed ? Colors.green : Colors.red).withOpacity(0.08),
+                      (isAllowed ? Colors.green : Colors.red).withValues(alpha: 0.08),
                 );
               }).toList(),
             ),
@@ -291,7 +290,7 @@ class _Chip extends StatelessWidget {
       label: Text(label,
           style: TextStyle(
               color: color, fontSize: 11, fontWeight: FontWeight.bold)),
-      backgroundColor: color.withOpacity(0.12),
+      backgroundColor: color.withValues(alpha: 0.12),
     );
   }
 }

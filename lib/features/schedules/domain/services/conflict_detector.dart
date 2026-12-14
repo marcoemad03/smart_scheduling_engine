@@ -110,7 +110,7 @@ class ConflictDetector {
     if (resolved.isEmpty) {
       return conflicts;
     }
-    final calculator = const CoverageCalculator();
+    const calculator = CoverageCalculator();
     final weekStart = DateTimeUtils.getStartOfWeek(assignments
         .map((a) => a.scheduledDate)
         .reduce((a, b) => a.isBefore(b) ? a : b));

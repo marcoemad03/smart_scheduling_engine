@@ -13,7 +13,7 @@ import 'package:reception_workforce_scheduler/features/schedules/domain/services
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/employee_schedule_providers.dart';
 
 class EmployeeDashboardPage extends ConsumerWidget {
-  const EmployeeDashboardPage({Key? key}) : super(key: key);
+  const EmployeeDashboardPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -109,7 +109,7 @@ class _BootstrapMaterialApp extends StatelessWidget {
       // Same look as the page's own loading screen and the app itself.
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

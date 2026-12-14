@@ -13,11 +13,11 @@ class BulkAssignDialog extends ConsumerStatefulWidget {
   final List<ReceptionArea> areas;
 
   const BulkAssignDialog({
-    Key? key,
+    super.key,
     required this.date,
     required this.employees,
     required this.areas,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<BulkAssignDialog> createState() => _BulkAssignDialogState();
@@ -159,10 +159,10 @@ class TemplateDialog extends ConsumerStatefulWidget {
   final List<ReceptionArea> areas;
 
   const TemplateDialog({
-    Key? key,
+    super.key,
     required this.employees,
     required this.areas,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<TemplateDialog> createState() => _TemplateDialogState();

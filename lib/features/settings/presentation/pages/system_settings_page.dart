@@ -15,7 +15,7 @@ import 'package:reception_workforce_scheduler/features/settings/data/system_sett
 import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
 
 class SystemSettingsPage extends ConsumerStatefulWidget {
-  const SystemSettingsPage({Key? key}) : super(key: key);
+  const SystemSettingsPage({super.key});
 
   @override
   ConsumerState<SystemSettingsPage> createState() => _SystemSettingsPageState();

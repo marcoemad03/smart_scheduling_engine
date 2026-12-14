@@ -89,14 +89,19 @@ class AppRoutes {
           // The login page may ask again after the user has already moved
           // on, so fall back to where they went.
           final wanted = _wantedPath ?? _lastPath;
-          if (wanted != null &&
-              !(role == 'employee' && wanted.startsWith('/admin'))) {
-            return wanted;
-          }
+          if (wanted != null && _allowed(role, wanted)) return wanted;
           return role == 'employee' ? '/employee' : '/admin';
         }
         if (role == 'employee' && path.startsWith('/admin')) {
           return '/employee';
+        }
+        // Admins and supervisors work in the admin area; a saved link or a
+        // notification pointing at the employee pages must not strand them
+        // there with no way back.
+        if (role != null &&
+            role != 'employee' &&
+            path.startsWith('/employee')) {
+          return '/admin';
         }
         if (role == 'supervisor' && !supervisorMayOpen(path)) {
           return '/admin';
@@ -250,6 +255,11 @@ class AppRoutes {
     ],
   );
 }
+
+/// Whether [role] may land on [path] after signing in.
+bool _allowed(String role, String path) => role == 'employee'
+    ? !path.startsWith('/admin')
+    : !path.startsWith('/employee');
 
 class AuthRoleNotifier extends ChangeNotifier {
   String? role;

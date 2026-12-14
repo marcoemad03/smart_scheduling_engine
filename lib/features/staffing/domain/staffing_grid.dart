@@ -71,8 +71,9 @@ double weeklyDemandHours(
 int weeklySlots(Map<String, WeekCounts> grid, Set<String> areaIds) {
   var n = 0;
   grid.forEach((key, row) {
-    if (areaIds.contains(key.split('|').first))
+    if (areaIds.contains(key.split('|').first)) {
       n += row.fold<int>(0, (s, c) => s + c);
+    }
   });
   return n;
 }

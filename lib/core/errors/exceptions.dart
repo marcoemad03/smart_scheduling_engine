@@ -9,21 +9,21 @@ class AppException implements Exception {
 }
 
 class NetworkException extends AppException {
-  NetworkException(String message) : super(message, code: 'network_error');
+  NetworkException(super.message) : super(code: 'network_error');
 }
 
 class ValidationException extends AppException {
   final Map<String, List<String>> errors;
 
-  ValidationException(String message, this.errors)
-      : super(message, code: 'validation_error');
+  ValidationException(super.message, this.errors)
+      : super(code: 'validation_error');
 }
 
 class AuthException extends AppException {
-  AuthException(String message) : super(message, code: 'auth_error');
+  AuthException(super.message) : super(code: 'auth_error');
 }
 
 class PermissionException extends AppException {
-  PermissionException(String message)
-      : super(message, code: 'permission_denied');
+  PermissionException(super.message)
+      : super(code: 'permission_denied');
 }

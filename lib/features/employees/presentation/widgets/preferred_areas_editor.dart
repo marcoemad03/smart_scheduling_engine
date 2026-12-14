@@ -11,12 +11,12 @@ class PreferredAreasEditor extends StatelessWidget {
   final bool enabled;
 
   const PreferredAreasEditor({
-    Key? key,
+    super.key,
     required this.areas,
     required this.preferredAreaIds,
     required this.onChanged,
     this.enabled = true,
-  }) : super(key: key);
+  });
 
   Map<String, ReceptionArea> get _byId => {
         for (final a in areas) a.areaId: a,

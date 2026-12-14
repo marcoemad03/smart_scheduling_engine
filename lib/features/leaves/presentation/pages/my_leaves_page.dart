@@ -9,7 +9,7 @@ import 'package:reception_workforce_scheduler/features/leaves/domain/entities/le
 
 /// Employee page: submit leave / day-off requests and view request history.
 class MyLeavesPage extends ConsumerStatefulWidget {
-  const MyLeavesPage({Key? key}) : super(key: key);
+  const MyLeavesPage({super.key});
 
   @override
   ConsumerState<MyLeavesPage> createState() => _MyLeavesPageState();
@@ -110,7 +110,7 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
       LeaveStatus.pending => l10n.statusPending,
     };
     return Chip(
-      backgroundColor: color.withOpacity(0.15),
+      backgroundColor: color.withValues(alpha: 0.15),
       label: Text(label,
           style: TextStyle(
               color: color, fontSize: 11, fontWeight: FontWeight.bold)),

@@ -30,8 +30,7 @@ class TodayShiftCard extends StatelessWidget {
   final EmployeeShiftStatus status;
   final String? areaName;
 
-  const TodayShiftCard({Key? key, required this.status, this.areaName})
-      : super(key: key);
+  const TodayShiftCard({super.key, required this.status, this.areaName});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +54,7 @@ class TodayShiftCard extends StatelessWidget {
                       fontSize: 18, fontWeight: FontWeight.bold)),
               const Spacer(),
               Chip(
-                backgroundColor: accent.withOpacity(0.12),
+                backgroundColor: accent.withValues(alpha: 0.12),
                 label: Text(_localizedTodayLabel(context, status.todayLabel),
                     style:
                         TextStyle(color: accent, fontWeight: FontWeight.w600)),
@@ -122,8 +121,7 @@ class NextShiftCard extends StatelessWidget {
   final ScheduleAssignment? next;
   final Map<String, String> areaNames;
 
-  const NextShiftCard({Key? key, required this.next, required this.areaNames})
-      : super(key: key);
+  const NextShiftCard({super.key, required this.next, required this.areaNames});
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +151,7 @@ class NextShiftCard extends StatelessWidget {
 /// Ticker widget that rebuilds its child every second (for live countdowns).
 class SecondTicker extends StatefulWidget {
   final WidgetBuilder builder;
-  const SecondTicker({Key? key, required this.builder}) : super(key: key);
+  const SecondTicker({super.key, required this.builder});
 
   @override
   State<SecondTicker> createState() => _SecondTickerState();

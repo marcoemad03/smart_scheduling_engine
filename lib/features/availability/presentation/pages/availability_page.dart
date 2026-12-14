@@ -11,7 +11,7 @@ import 'package:reception_workforce_scheduler/core/providers.dart';
 import 'package:reception_workforce_scheduler/features/availability/domain/entities/availability_block.dart';
 
 class AvailabilityPage extends ConsumerStatefulWidget {
-  const AvailabilityPage({Key? key}) : super(key: key);
+  const AvailabilityPage({super.key});
 
   @override
   ConsumerState<AvailabilityPage> createState() => _AvailabilityPageState();

@@ -172,8 +172,9 @@ class _NotificationCard extends ConsumerWidget {
   String range() {
     if (n.from == null) return '';
     final to = n.to;
-    if (to == null || DateUtils.isSameDay(n.from, to))
+    if (to == null || DateUtils.isSameDay(n.from, to)) {
       return fmt.format(n.from!);
+    }
     return '${fmt.format(n.from!)} – ${fmt.format(to)}';
   }
 

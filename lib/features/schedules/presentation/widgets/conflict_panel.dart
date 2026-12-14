@@ -14,11 +14,11 @@ class ConflictPanel extends ConsumerWidget {
   final Map<String, String> areaNames;
 
   const ConflictPanel({
-    Key? key,
+    super.key,
     required this.conflicts,
     required this.employeeNames,
     required this.areaNames,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -41,6 +41,8 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1
   fake_cloud_firestore: ^3.1.0
 
+  plugin_platform_interface: any
+  url_launcher_platform_interface: any
 flutter_launcher_icons:
   android: true
   ios: true

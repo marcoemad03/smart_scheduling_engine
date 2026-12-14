@@ -11,7 +11,7 @@ import 'package:reception_workforce_scheduler/core/utils/validators.dart';
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({Key? key}) : super(key: key);
+  const LoginPage({super.key});
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -189,10 +189,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username],
                         validator: (value) {
-                          if (value == null || value.isEmpty)
+                          if (value == null || value.isEmpty) {
                             return l10n.emailRequired;
-                          if (!Validators.isValidEmail(value))
+                          }
+                          if (!Validators.isValidEmail(value)) {
                             return l10n.invalidEmail;
+                          }
                           return null;
                         },
                       ),
@@ -217,8 +219,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         autofillHints: const [AutofillHints.password],
                         onFieldSubmitted: (_) => _attemptSignIn(),
                         validator: (value) {
-                          if (value == null || value.isEmpty)
+                          if (value == null || value.isEmpty) {
                             return l10n.passwordRequired;
+                          }
                           if (value.length < 6) return l10n.passwordTooShort;
                           return null;
                         },

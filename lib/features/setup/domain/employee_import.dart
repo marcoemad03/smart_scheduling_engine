@@ -111,8 +111,9 @@ List<ImportRow> parseEmployeeImport(
 
   final seen = <String>{};
   for (final e in existing) {
-    if (e.email.trim().isNotEmpty)
+    if (e.email.trim().isNotEmpty) {
       seen.add('e:${e.email.trim().toLowerCase()}');
+    }
     seen.add('n:${normalizeName(e.fullName)}');
   }
 
