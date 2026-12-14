@@ -1,1 +1,3 @@
-Future<bool> showLocalNotification(String title, String body) async => false;
+Future<bool> showLocalNotification(String title, String body,
+        {String? tag}) async =>
+    false;

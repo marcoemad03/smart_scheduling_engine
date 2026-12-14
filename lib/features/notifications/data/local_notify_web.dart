@@ -2,7 +2,8 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
-Future<bool> showLocalNotification(String title, String body) async {
+Future<bool> showLocalNotification(String title, String body,
+    {String? tag}) async {
   try {
     final registrations =
         (await web.window.navigator.serviceWorker.getRegistrations().toDart)
@@ -23,6 +24,7 @@ Future<bool> showLocalNotification(String title, String body) async {
             badge: 'icons/badge-96.png',
             dir: 'rtl',
             lang: 'ar',
+            tag: tag ?? '',
           ),
         )
         .toDart;

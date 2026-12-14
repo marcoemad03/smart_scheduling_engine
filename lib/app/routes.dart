@@ -20,6 +20,8 @@ import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 import 'package:reception_workforce_scheduler/app/app_shell.dart';
 import 'package:reception_workforce_scheduler/features/employees/domain/services/employee_account_service.dart';
 import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:reception_workforce_scheduler/features/notifications/presentation/live_alerts.dart';
+import 'package:reception_workforce_scheduler/features/notifications/data/local_notify.dart';
 
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/dashboard/presentation/pages/admin_dashboard_page.dart';
@@ -472,6 +474,17 @@ class EmployeeDashboardShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final unread = ref.watch(unreadNotificationCountProvider);
     ref.watch(pushTokenSyncProvider);
+    // While the app is open, news shows on the device at once; the push
+    // sender (tagged with the same id) only covers devices where it is closed.
+    ref.listen(myNotificationsProvider, (prev, next) {
+      final now = next.valueOrNull;
+      if (now == null) return;
+      for (final n
+          in freshNotifications(prev?.valueOrNull, now, DateTime.now())) {
+        final text = describeNotification(l10n, n);
+        unawaited(showLocalNotification(text.title, text.body, tag: n.id));
+      }
+    });
     return AppShell(
       helpRoute: '/employee/help',
       groups: [

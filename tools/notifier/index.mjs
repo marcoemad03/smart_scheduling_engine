@@ -32,10 +32,10 @@ let errors = [];
  * [ttlSeconds] drops the message if the phone stays offline longer (a
  * reminder that arrives hours late is useless).
  */
-async function push(employeeId, message, link, ttlSeconds) {
+async function push(employeeId, message, link, ttlSeconds, tag) {
   const uid = (await employee(employeeId))?.authUid ?? '';
   if (!uid) return 0;
-  return pushToUid(uid, message, link, ttlSeconds);
+  return pushToUid(uid, message, link, ttlSeconds, tag);
 }
 
 const employeeCache = new Map();
@@ -47,7 +47,11 @@ async function employee(id) {
   return employeeCache.get(id);
 }
 
-async function pushToUid(uid, { title, body }, link, ttlSeconds) {
+/**
+ * [tag] is the notification's id: the app shows the same id the moment it
+ * arrives while open, so a device never shows it twice.
+ */
+async function pushToUid(uid, { title, body }, link, ttlSeconds, tag) {
   const snap = await db.collection('pushTokens').where('uid', '==', uid).get();
   const tokens = snap.docs.map((d) => d.id);
   if (tokens.length === 0) return 0;
@@ -61,6 +65,7 @@ async function pushToUid(uid, { title, body }, link, ttlSeconds) {
         badge: `${APP_URL}/icons/badge-96.png`,
         dir: 'rtl',
         lang: 'ar',
+        ...(tag ? { tag } : {}),
       },
       fcmOptions: { link },
     },
@@ -164,12 +169,17 @@ async function pushNewNotifications(now, general) {
   for (const d of snap.docs) {
     const n = d.data();
     if (n.pushedAt || !n.userId) continue;
+    // Already read in the app (it was open): a late push would only repeat it.
+    if (n.isRead) {
+      await d.ref.update({ pushedAt: Timestamp.now() }).catch(() => {});
+      continue;
+    }
     try {
       // Scheduled runs can be hours apart, so look back a full day; pushedAt
       // keeps each one to a single push. Mark first so a failure never repeats the push every five minutes.
       await d.ref.update({ pushedAt: Timestamp.now() });
       await push(n.userId, notificationText(n, general.timezone || 'Africa/Cairo'),
-        `${APP_URL}/#/employee/notifications`, DAY / 1000);
+        `${APP_URL}/#/employee/notifications`, DAY / 1000, d.id);
     } catch (e) {
       stats.failures++;
       errors.push(`notification ${d.id}: ${e.message}`);
