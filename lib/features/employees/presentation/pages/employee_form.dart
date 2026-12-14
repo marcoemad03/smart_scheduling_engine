@@ -78,6 +78,10 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
   bool _showPassword = false;
   String _initialRole = 'employee';
   String _role = 'employee';
+
+  /// True once the admin picks a role; until then an existing account's
+  /// role is left alone.
+  bool _roleTouched = false;
   List<ReceptionArea> _areas = const [];
   bool _saving = false;
   String? _error;
@@ -250,6 +254,10 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             displayName: '${_first.text.trim()} ${_last.text.trim()}'.trim(),
             linkedEmployeeId: employeeId,
           );
+          if (existed) {
+            _initialRole =
+                await accounts.fetchUserRole(authUid) ?? _initialRole;
+          }
           messenger.showTop(SnackBar(
               content: Text(existed
                   ? l10n.accountReused(email)
@@ -293,7 +301,7 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
         } catch (_) {
           // Repaired by syncAccountLinks on the next admin start.
         }
-        if (_role != _initialRole) {
+        if (_role != _initialRole && (_hasAccount || _roleTouched)) {
           try {
             await accounts.updateUserRole(authUid, _role);
           } catch (_) {
@@ -621,7 +629,10 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
                       value: 'supervisor', child: Text(l10n.roleSupervisor)),
                   DropdownMenuItem(value: 'admin', child: Text(l10n.roleAdmin)),
                 ],
-                onChanged: (v) => setState(() => _role = v ?? 'employee'),
+                onChanged: (v) => setState(() {
+                  _role = v ?? 'employee';
+                  _roleTouched = true;
+                }),
               ),
             ] else
               Padding(

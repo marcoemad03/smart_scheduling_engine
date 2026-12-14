@@ -90,6 +90,8 @@ class EmployeeAccountService {
   }
 
   /// Creates the Firestore login profile for [uid] (role: employee).
+  /// An existing profile keeps its role: reusing an admin's account for an
+  /// employee record must never demote that admin.
   /// The password is NEVER stored here.
   Future<void> ensureUserProfile({
     required String uid,
@@ -97,7 +99,17 @@ class EmployeeAccountService {
     String displayName = '',
     String linkedEmployeeId = '',
   }) async {
-    await firestore.collection('users').doc(uid).set({
+    final ref = firestore.collection('users').doc(uid);
+    final existing = await ref.get();
+    if (existing.exists) {
+      await ref.set({
+        'email': email,
+        if (displayName.isNotEmpty) 'displayName': displayName,
+        'linkedEmployeeId': linkedEmployeeId,
+      }, SetOptions(merge: true));
+      return;
+    }
+    await ref.set({
       'uid': uid,
       'email': email,
       'role': 'employee',

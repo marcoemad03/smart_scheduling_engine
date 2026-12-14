@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/features/authentication/data/datasources/auth_remote_datasource.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:reception_workforce_scheduler/features/employees/domain/services/employee_account_service.dart';
 
 void main() {
   test('a supervisor runs the week but cannot change the setup', () {
@@ -47,5 +49,29 @@ void main() {
     expect(roleOf('supervisor'), UserRole.supervisor);
     expect(roleOf('employee'), UserRole.employee);
     expect(roleOf('anything else'), UserRole.employee);
+  });
+
+  test('linking an admin\'s account to an employee keeps them admin', () async {
+    final db = FakeFirebaseFirestore();
+    await db
+        .collection('users')
+        .doc('u1')
+        .set({'role': 'admin', 'email': 'a@x.com'});
+    await EmployeeAccountService(firestore: db).ensureUserProfile(
+        uid: 'u1',
+        email: 'a@x.com',
+        displayName: 'Ereny',
+        linkedEmployeeId: 'e1');
+    final data = (await db.collection('users').doc('u1').get()).data()!;
+    expect(data['role'], 'admin');
+    expect(data['linkedEmployeeId'], 'e1');
+  });
+
+  test('a brand-new account starts as employee', () async {
+    final db = FakeFirebaseFirestore();
+    await EmployeeAccountService(firestore: db)
+        .ensureUserProfile(uid: 'u2', email: 'b@x.com');
+    expect((await db.collection('users').doc('u2').get()).data()!['role'],
+        'employee');
   });
 }
