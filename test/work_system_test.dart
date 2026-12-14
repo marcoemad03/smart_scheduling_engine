@@ -69,9 +69,10 @@ DateTime _monday() {
 }
 
 GenerationResult _run(
-        List<Employee> people, List<StaffingRequirementEntity> needs) =>
+        List<Employee> people, List<StaffingRequirementEntity> needs,
+        {SystemSettings? settings}) =>
     ScheduleGenerator(
-      settings: SystemSettings.defaults(),
+      settings: settings ?? SystemSettings.defaults(),
       employees: people,
       areas: [_area('booking'), _area('switch'), _area('ops')],
       requirements: needs,
@@ -148,15 +149,39 @@ void main() {
     expect(r.draft.assignments.single.employeeId, 'switchFixed');
   });
 
-  test('no rest rule: a day shift can be followed by a night shift', () {
+  test('doubles allowed: a day shift can be followed by a night shift', () {
+    final r = _run([
+      _emp('both', usual: ['8-8', '20-8']),
+    ], [
+      _need('booking', morning, 1),
+      _need('ops', night, 1),
+    ], settings: SystemSettings(
+      settingsId: 'default',
+      maxWeeklyHours: 48,
+      workingHoursStart: 480,
+      workingHoursEnd: 1320,
+      allowCustomSchedules: true,
+      enableAttendanceTracking: false,
+      timezone: 'UTC',
+      weekStartDay: 6,
+      allowDoubleShifts: true,
+      updatedAt: DateTime(2026),
+      updatedBy: '',
+    ));
+    final shifts = r.draft.assignments.map(_hours).toList()..sort();
+    expect(shifts, ['booking 8-20', 'ops 20-8']);
+  });
+
+  test('F10/F29: by default nobody works a day and a night back to back', () {
     final r = _run([
       _emp('both', usual: ['8-8', '20-8']),
     ], [
       _need('booking', morning, 1),
       _need('ops', night, 1),
     ]);
-    final shifts = r.draft.assignments.map(_hours).toList()..sort();
-    expect(shifts, ['booking 8-20', 'ops 20-8']);
+    expect(r.draft.assignments, hasLength(1),
+        reason: 'a 24-hour double is not allowed');
+    expect(r.unfilled, isNotEmpty);
   });
 
   test('parts of the day are cut at 08, 15 and 22', () {

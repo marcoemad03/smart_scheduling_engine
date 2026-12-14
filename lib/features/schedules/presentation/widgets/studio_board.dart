@@ -48,6 +48,8 @@ String blockerText(AppLocalizations l10n, AssignBlocker b) => switch (b) {
       AssignBlocker.availability => l10n.blkAvailability,
       AssignBlocker.leave => l10n.blkLeave,
       AssignBlocker.consecutiveDays => l10n.blkConsecutive,
+      AssignBlocker.dailyHours => l10n.blkDailyHours,
+      AssignBlocker.rest => l10n.blkRest,
     };
 
 String _hm(DateTime d) =>

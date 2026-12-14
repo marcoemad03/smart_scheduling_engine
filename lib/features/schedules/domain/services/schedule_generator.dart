@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/work_rules.dart';
 import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
@@ -47,6 +48,12 @@ enum AssignBlocker {
   availability,
   leave,
   consecutiveDays,
+
+  /// Back-to-back shifts would make one stretch longer than the daily limit.
+  dailyHours,
+
+  /// Too little rest since (or before) another shift.
+  rest,
 }
 
 class ScheduleGenerator {
@@ -345,6 +352,14 @@ class ScheduleGenerator {
           a.startDateTime.isBefore(slot.end)) {
         return AssignBlocker.overlap;
       }
+    }
+
+    final rule = checkWorkRules(
+        start: slot.start, end: slot.end, others: mine, settings: settings);
+    if (rule != null) {
+      return rule.kind == WorkRuleKind.tooLong
+          ? AssignBlocker.dailyHours
+          : AssignBlocker.rest;
     }
 
     for (final block in availabilities) {

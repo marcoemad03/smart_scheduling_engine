@@ -18,4 +18,10 @@ enum ConflictType {
 
   /// Placed on one of the person's weekly days off (allowed; reported).
   workingOnDayOff,
+
+  /// Back-to-back shifts make one stretch longer than the daily limit.
+  dailyHoursExceeded,
+
+  /// Too little rest between two shifts of the same person.
+  restTooShort,
 }

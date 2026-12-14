@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/work_rules.dart';
 import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/core/constants/enums.dart';
 import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
@@ -84,8 +85,37 @@ class ConflictDetector {
     conflicts.addAll(_detectNotQualifiedArea(assignment));
     conflicts.addAll(_detectConsecutiveDays(assignment, others));
     conflicts.addAll(_detectDayOff(assignment));
+    conflicts.addAll(_detectWorkRules(assignment, others));
 
     return conflicts;
+  }
+
+  /// No 16-hour doubles and enough rest between shifts (see Settings).
+  List<ScheduleConflict> _detectWorkRules(
+      ScheduleAssignment a, List<ScheduleAssignment> others) {
+    final issue = checkWorkRules(
+      start: a.startDateTime,
+      end: a.endDateTime,
+      others: others.where((o) => o.employeeId == a.employeeId),
+      settings: settings,
+    );
+    if (issue == null) return const [];
+    final tooLong = issue.kind == WorkRuleKind.tooLong;
+    return [
+      ScheduleConflict(
+        id: const Uuid().v4(),
+        type: tooLong
+            ? ConflictType.dailyHoursExceeded
+            : ConflictType.restTooShort,
+        severity: ConflictSeverity.error,
+        employeeId: a.employeeId,
+        assignmentId1: a.id,
+        message: tooLong
+            ? 'Works ${issue.hours.toStringAsFixed(1)} h in a row, the limit is ${issue.limit.toStringAsFixed(0)} h'
+            : 'Only ${issue.hours.toStringAsFixed(1)} h of rest, at least ${issue.limit.toStringAsFixed(0)} h needed',
+        args: {'hours': issue.hours, 'limit': issue.limit, 'date': a.scheduledDate},
+      ),
+    ];
   }
 
   Map<String, List<ScheduleConflict>> validateSchedule(

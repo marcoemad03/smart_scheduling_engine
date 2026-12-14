@@ -3851,7 +3851,7 @@ abstract class AppLocalizations {
   /// No description provided for @blkRest.
   ///
   /// In en, this message translates to:
-  /// **'Not enough rest between shifts'**
+  /// **'Not enough rest since another shift'**
   String get blkRest;
 
   /// No description provided for @blkWeeklyHours.
@@ -6043,6 +6043,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask to swap with a colleague'**
   String get myAskSwap;
+
+  /// No description provided for @cfTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Works {hours} h in a row (two shifts back to back); the limit is {limit} h'**
+  String cfTooLong(String hours, String limit);
+
+  /// No description provided for @cfShortRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {hours} h of rest between two shifts; at least {limit} h needed'**
+  String cfShortRest(String hours, String limit);
+
+  /// No description provided for @blkDailyHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Would work two shifts back to back'**
+  String get blkDailyHours;
 }
 
 class _AppLocalizationsDelegate

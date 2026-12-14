@@ -738,7 +738,7 @@
   "blkInactive": "Not active",
   "blkArea": "Not allowed in this area",
   "blkOverlap": "Already working at that time",
-  "blkRest": "Not enough rest between shifts",
+  "blkRest": "Not enough rest since another shift",
   "blkWeeklyHours": "Would pass the weekly hour limit",
   "blkAvailability": "Marked unavailable then",
   "blkLeave": "On approved leave",
@@ -1178,5 +1178,11 @@
   "myCantCome": "Can't come?",
   "myCantComeBody": "Your shift is already confirmed, you don't need to do anything. If you can't come, ask your manager:",
   "myAskDayOff": "Ask for a day off",
-  "myAskSwap": "Ask to swap with a colleague"
+  "myAskSwap": "Ask to swap with a colleague",
+
+  "cfTooLong": "Works {hours} h in a row (two shifts back to back); the limit is {limit} h",
+  "@cfTooLong": {"placeholders": {"hours": {"type": "String"}, "limit": {"type": "String"}}},
+  "cfShortRest": "Only {hours} h of rest between two shifts; at least {limit} h needed",
+  "@cfShortRest": {"placeholders": {"hours": {"type": "String"}, "limit": {"type": "String"}}},
+  "blkDailyHours": "Would work two shifts back to back"
 }

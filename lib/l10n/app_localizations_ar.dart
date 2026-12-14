@@ -2161,7 +2161,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get blkOverlap => 'يعمل بالفعل في هذا الوقت';
 
   @override
-  String get blkRest => 'لا تكفي الراحة بين الورديات';
+  String get blkRest => 'مش واخد راحة كفاية بين الورديات';
 
   @override
   String get blkWeeklyHours => 'سيتجاوز حدّ الساعات الأسبوعي';
@@ -3470,4 +3470,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myAskSwap => 'اطلب تبديل مع زميل';
+
+  @override
+  String cfTooLong(String hours, String limit) {
+    return 'شغال $hours س ورا بعض (ورديتين لازقين)، والحد $limit س';
+  }
+
+  @override
+  String cfShortRest(String hours, String limit) {
+    return 'راحة $hours س بس بين ورديتين، ولازم $limit س على الأقل';
+  }
+
+  @override
+  String get blkDailyHours => 'هيشتغل ورديتين ورا بعض';
 }

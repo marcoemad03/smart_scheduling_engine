@@ -2158,7 +2158,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blkOverlap => 'Already working at that time';
 
   @override
-  String get blkRest => 'Not enough rest between shifts';
+  String get blkRest => 'Not enough rest since another shift';
 
   @override
   String get blkWeeklyHours => 'Would pass the weekly hour limit';
@@ -3471,4 +3471,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myAskSwap => 'Ask to swap with a colleague';
+
+  @override
+  String cfTooLong(String hours, String limit) {
+    return 'Works $hours h in a row (two shifts back to back); the limit is $limit h';
+  }
+
+  @override
+  String cfShortRest(String hours, String limit) {
+    return 'Only $hours h of rest between two shifts; at least $limit h needed';
+  }
+
+  @override
+  String get blkDailyHours => 'Would work two shifts back to back';
 }
