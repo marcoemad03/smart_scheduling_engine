@@ -24,8 +24,8 @@ initializeApp({ credential: cert(JSON.parse(key)) });
 const db = getFirestore();
 const messaging = getMessaging();
 
-const stats = { reminders: 0, pushed: 0, failures: 0 };
-const errors = [];
+let stats = { reminders: 0, pushed: 0, failures: 0 };
+let errors = [];
 
 /**
  * Push to every saved device of one employee; forgets dead addresses.
@@ -177,6 +177,10 @@ async function pushNewNotifications(now, general) {
   }
 }
 
+/** One pass: reminders, new notifications, test pushes. */
+async function runOnce() {
+stats = { reminders: 0, pushed: 0, failures: 0 };
+errors = [];
 const now = Date.now();
 const [remindersDoc, generalDoc] = await Promise.all([
   db.collection('systemSettings').doc('reminders').get(),
@@ -196,3 +200,20 @@ await db.collection('systemSettings').doc('reminders').set({
 
 console.log(JSON.stringify(stats));
 for (const e of errors) console.error(e);
+}
+
+// GitHub starts scheduled runs only every few hours, so one run keeps
+// checking every minute for LOOP_MINUTES (0 = a single pass). Every send is
+// deduplicated (reminderLog, pushedAt, pushTests deleted), so passes are safe.
+const loopMs = Number(process.env.LOOP_MINUTES || 0) * 60 * 1000;
+const stopAt = Date.now() + loopMs;
+do {
+  try {
+    await runOnce();
+  } catch (e) {
+    console.error(`pass failed: ${e.message}`);
+    if (!loopMs) process.exitCode = 1;
+  }
+  if (Date.now() + 60 * 1000 >= stopAt) break;
+  await new Promise((r) => setTimeout(r, 60 * 1000));
+} while (true);

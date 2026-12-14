@@ -1,9 +1,10 @@
 name: Reminders
 
 # Sends clock-in/clock-out reminders and push notifications (tools/notifier).
-# The free Firebase plan has no Cloud Functions, so this scheduled job does the
-# sending. GitHub may start scheduled runs some minutes late; the reminder
-# sender also accepts a run up to 10 minutes after the moment.
+# The free Firebase plan has no Cloud Functions, so this job does the sending.
+# GitHub starts scheduled runs only every few hours, so each run checks every
+# minute for ~5h45m and then starts the next run itself; the schedule below
+# only restarts the chain if it ever breaks.
 on:
   schedule:
     - cron: '*/5 * * * *'
@@ -11,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: reminders
@@ -19,7 +21,7 @@ concurrency:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     env:
       HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
@@ -43,4 +45,10 @@ jobs:
         working-directory: tools/notifier
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          LOOP_MINUTES: '345'
         run: node index.mjs
+      - name: Start the next run
+        if: always() && env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run notify.yml --repo ${{ github.repository }} --ref ${{ github.ref_name }}

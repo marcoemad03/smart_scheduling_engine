@@ -21,6 +21,8 @@ import 'package:reception_workforce_scheduler/features/settings/domain/entities/
 import 'package:reception_workforce_scheduler/features/shifts/domain/entities/shift_template.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_generator.dart';
 import 'package:uuid/uuid.dart';
+import 'package:reception_workforce_scheduler/features/attendance/data/attendance_repository.dart';
+import 'package:reception_workforce_scheduler/features/attendance/domain/entities/attendance_record.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/gap_finder.dart';
 
 class SchedulerState {
@@ -702,9 +704,37 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       logAudit(firestore, 'publish', 'schedule',
           published.weekStartDate.toIso8601String().substring(0, 10));
       unawaited(notifySchedulePublished(firestore, published));
+      unawaited(_createAttendanceRecords(published));
     } catch (e) {
       state = state.copyWith(error: e.toString());
       rethrow;
+    }
+  }
+
+  /// Employees see their attendance as soon as the week is published, not
+  /// only after an admin happens to open the attendance page. Records that
+  /// already exist (possibly with a check-in) are left untouched.
+  Future<void> _createAttendanceRecords(WeeklySchedule published) async {
+    try {
+      final source = AttendanceRemoteDataSource(firestore: firestore);
+      final from = published.weekStartDate.subtract(const Duration(days: 1));
+      final to = published.weekStartDate.add(const Duration(days: 8));
+      final existing = await source.existingAssignmentIds(from, to);
+      final missing = [
+        for (final a in published.assignments)
+          if (!existing.contains(a.id))
+            AttendanceRecord.planned(
+              assignmentId: a.id,
+              employeeId: a.employeeId,
+              scheduledStart: a.startDateTime,
+              scheduledEnd: a.endDateTime,
+            ),
+      ];
+      if (missing.isNotEmpty) {
+        await source.ensureRecordsForAssignments(missing);
+      }
+    } catch (_) {
+      // Best effort: the admin attendance page syncs again on open.
     }
   }
 

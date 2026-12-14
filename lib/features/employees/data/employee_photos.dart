@@ -180,16 +180,20 @@ class _EditableEmployeePhotoState extends ConsumerState<EditableEmployeePhoto> {
                 employeeId: widget.employeeId,
                 name: widget.name,
                 radius: widget.radius),
+            // Sits on the avatar's edge, ringed in the surface colour, so it
+            // never covers the initials.
             PositionedDirectional(
-              end: -6,
-              bottom: -6,
+              end: -14,
+              bottom: -10,
               child: Material(
                 color: scheme.primary,
-                shape: const CircleBorder(),
+                shape: CircleBorder(
+                    side: BorderSide(color: scheme.surface, width: 3)),
                 child: IconButton(
                   tooltip: l10n.photoChange,
                   color: scheme.onPrimary,
                   iconSize: 18,
+                  visualDensity: VisualDensity.compact,
                   icon: _busy
                       ? SizedBox.square(
                           dimension: 18,
