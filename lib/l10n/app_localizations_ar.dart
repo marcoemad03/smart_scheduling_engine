@@ -3702,4 +3702,125 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rmOpenSettings => 'إعدادات الإشعارات';
+
+  @override
+  String get navWhoIsIn => 'مين في المستشفى';
+
+  @override
+  String get prNote =>
+      'بنحدد مكانك لما تفتح البرنامج بس، عشان نعرف إنت في المستشفى ولا لا.';
+
+  @override
+  String get prNoteOk => 'تمام';
+
+  @override
+  String get prInside => 'جوه';
+
+  @override
+  String get prOutside => 'بره';
+
+  @override
+  String get prNotToday => 'مفتحش البرنامج النهارده';
+
+  @override
+  String get prLocationOff => 'الموقع مقفول';
+
+  @override
+  String prEntered(String time) {
+    return 'دخل $time';
+  }
+
+  @override
+  String prLeft(String time) {
+    return 'خرج $time';
+  }
+
+  @override
+  String get prUpdatedNow => 'اتحدّث دلوقتي';
+
+  @override
+  String prUpdatedAgo(String ago) {
+    return 'آخر تحديث من $ago';
+  }
+
+  @override
+  String prUpdatedOn(String when) {
+    return 'آخر تحديث $when';
+  }
+
+  @override
+  String prInsideNow(int count) {
+    return 'في المستشفى دلوقتي: $count';
+  }
+
+  @override
+  String get prHonest =>
+      'كل حالة من آخر مرة الموظف فتح البرنامج أو داس حضور/انصراف.';
+
+  @override
+  String get prCardHint => 'من آخر مرة كل موظف فتح البرنامج';
+
+  @override
+  String get prSearch => 'دوّر بالاسم';
+
+  @override
+  String get prFilterAll => 'الكل';
+
+  @override
+  String get prNoOne => 'مفيش حد هنا';
+
+  @override
+  String get prTodayTitle => 'النهارده';
+
+  @override
+  String get prOpenMap => 'افتح على الخريطة';
+
+  @override
+  String get prByOpen => 'فتح البرنامج';
+
+  @override
+  String get prByCheckIn => 'حضور';
+
+  @override
+  String get prByCheckOut => 'انصراف';
+
+  @override
+  String get prPlaceTitle => 'مكان المستشفى';
+
+  @override
+  String get prPlaceHint =>
+      'بنستخدمه عشان نعرف مين في المستشفى. مكان الموظف بيتقرا بس لما يفتح البرنامج أو يدوس حضور/انصراف.';
+
+  @override
+  String get prPlaceNotSet => 'مكان المستشفى لسه متحددش.';
+
+  @override
+  String get prOpenSettings => 'حدده من الإعدادات';
+
+  @override
+  String get prUseHere => 'استخدم موقعي الحالي';
+
+  @override
+  String prHereDone(int meters) {
+    return 'اتاخد موقعك (بدقة حوالي $meters م). دوس حفظ.';
+  }
+
+  @override
+  String get prHereFailed =>
+      'مقدرناش نجيب موقعك. اسمح بالموقع في المتصفح، أو اكتب الأرقام.';
+
+  @override
+  String get prLat => 'خط العرض';
+
+  @override
+  String get prLng => 'خط الطول';
+
+  @override
+  String get prRadius => 'المسافة اللي تتحسب جوه (بالمتر)';
+
+  @override
+  String get prBadPoint => 'راجع أرقام خط العرض وخط الطول.';
+
+  @override
+  String get prSaved => 'اتحفظ مكان المستشفى';
 }

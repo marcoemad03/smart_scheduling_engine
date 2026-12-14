@@ -1,3 +1,5 @@
+import 'package:reception_workforce_scheduler/features/presence/data/presence_sighter.dart';
+import 'package:reception_workforce_scheduler/features/presence/domain/presence.dart';
 import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
@@ -112,7 +114,12 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
                   subtitle: Text(l10n.plannedEnd(
                       DateFormat('HH:mm').format(active.scheduledEnd))),
                   trailing: FilledButton(
-                    onPressed: () => vm.checkOut(active, DateTime.now()),
+                    onPressed: () async {
+                      await vm.checkOut(active, DateTime.now());
+                      unawaited(ref
+                          .read(presenceSighterProvider)
+                          .sight(kind: SightingKind.checkOut));
+                    },
                     child: Text(l10n.checkOut),
                   ),
                 ),
@@ -220,6 +227,8 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
       if (ok != true) return;
     }
     await vm.checkIn(r, DateTime.now());
+    unawaited(
+        ref.read(presenceSighterProvider).sight(kind: SightingKind.checkIn));
   }
 
   Widget _plannedActual(String label, String value) => Column(

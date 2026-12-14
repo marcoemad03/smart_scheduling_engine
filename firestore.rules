@@ -185,6 +185,32 @@ service cloud.firestore {
             request.resource.data.actualCheckOut <= request.time + duration.value(10, 'm'))));
     }
 
+    // ---- Presence: where an employee was the last time they opened the app ----
+    // An employee writes only their own state and log lines; managers read all.
+    function presenceKeysOk() {
+      return request.resource.data.keys().hasOnly(['employeeId', 'day',
+        'lastSeenAt', 'inside', 'locationOff', 'lastLat', 'lastLng',
+        'accuracy', 'enteredAt', 'leftAt']) &&
+        request.resource.data.lastSeenAt >= request.time - duration.value(10, 'm') &&
+        request.resource.data.lastSeenAt <= request.time + duration.value(10, 'm');
+    }
+    match /presence/{employeeId} {
+      allow read: if isManager() || ownsEmployee(employeeId);
+      allow create, update: if ownsEmployee(employeeId) &&
+        request.resource.data.employeeId == employeeId && presenceKeysOk();
+      allow delete: if isAdmin();
+    }
+    match /presenceLog/{entryId} {
+      allow read: if isManager() || ownsEmployee(resource.data.employeeId);
+      allow create: if ownsEmployee(request.resource.data.employeeId) &&
+        request.resource.data.keys().hasOnly(['employeeId', 'day', 'at',
+          'kind', 'inside', 'locationOff', 'lat', 'lng', 'accuracy']) &&
+        request.resource.data.kind in ['open', 'checkIn', 'checkOut'] &&
+        request.resource.data.at >= request.time - duration.value(10, 'm') &&
+        request.resource.data.at <= request.time + duration.value(10, 'm');
+      allow delete: if isAdmin();
+    }
+
     // ---- Shift responses: an employee confirms or declines their own shift ----
     // Document id == "{assignmentId}_{employeeId}", so nobody can occupy a
     // colleague's answer. The owner writes only their own, with a valid status.

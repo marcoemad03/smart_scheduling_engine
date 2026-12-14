@@ -6373,6 +6373,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notification settings'**
   String get rmOpenSettings;
+
+  /// No description provided for @navWhoIsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s at the hospital'**
+  String get navWhoIsIn;
+
+  /// No description provided for @prNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We check where you are only when you open the app, to know if you\'re at the hospital or not.'**
+  String get prNote;
+
+  /// No description provided for @prNoteOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get prNoteOk;
+
+  /// No description provided for @prInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside'**
+  String get prInside;
+
+  /// No description provided for @prOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside'**
+  String get prOutside;
+
+  /// No description provided for @prNotToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Hasn\'t opened the app today'**
+  String get prNotToday;
+
+  /// No description provided for @prLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get prLocationOff;
+
+  /// No description provided for @prEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'In {time}'**
+  String prEntered(String time);
+
+  /// No description provided for @prLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Out {time}'**
+  String prLeft(String time);
+
+  /// No description provided for @prUpdatedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated just now'**
+  String get prUpdatedNow;
+
+  /// No description provided for @prUpdatedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update {ago} ago'**
+  String prUpdatedAgo(String ago);
+
+  /// No description provided for @prUpdatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update {when}'**
+  String prUpdatedOn(String when);
+
+  /// No description provided for @prInsideNow.
+  ///
+  /// In en, this message translates to:
+  /// **'At the hospital now: {count}'**
+  String prInsideNow(int count);
+
+  /// No description provided for @prHonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Each status is from the last time the employee opened the app or pressed check-in/out.'**
+  String get prHonest;
+
+  /// No description provided for @prCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From the last time each employee opened the app'**
+  String get prCardHint;
+
+  /// No description provided for @prSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get prSearch;
+
+  /// No description provided for @prFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get prFilterAll;
+
+  /// No description provided for @prNoOne.
+  ///
+  /// In en, this message translates to:
+  /// **'No one here'**
+  String get prNoOne;
+
+  /// No description provided for @prTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get prTodayTitle;
+
+  /// No description provided for @prOpenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the map'**
+  String get prOpenMap;
+
+  /// No description provided for @prByOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened the app'**
+  String get prByOpen;
+
+  /// No description provided for @prByCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get prByCheckIn;
+
+  /// No description provided for @prByCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out'**
+  String get prByCheckOut;
+
+  /// No description provided for @prPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital location'**
+  String get prPlaceTitle;
+
+  /// No description provided for @prPlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to show who is at the hospital. The employee\'s location is read only when they open the app or press check-in/out.'**
+  String get prPlaceHint;
+
+  /// No description provided for @prPlaceNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'The hospital location is not set yet.'**
+  String get prPlaceNotSet;
+
+  /// No description provided for @prOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Set it in settings'**
+  String get prOpenSettings;
+
+  /// No description provided for @prUseHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get prUseHere;
+
+  /// No description provided for @prHereDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Location taken (accurate to about {meters} m). Press Save.'**
+  String prHereDone(int meters);
+
+  /// No description provided for @prHereFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Allow location in the browser, or type the numbers.'**
+  String get prHereFailed;
+
+  /// No description provided for @prLat.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get prLat;
+
+  /// No description provided for @prLng.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get prLng;
+
+  /// No description provided for @prRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance that counts as inside (meters)'**
+  String get prRadius;
+
+  /// No description provided for @prBadPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the latitude and longitude numbers.'**
+  String get prBadPoint;
+
+  /// No description provided for @prSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital location saved'**
+  String get prSaved;
 }
 
 class _AppLocalizationsDelegate

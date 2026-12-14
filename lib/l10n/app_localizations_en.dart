@@ -3700,4 +3700,125 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rmOpenSettings => 'Notification settings';
+
+  @override
+  String get navWhoIsIn => 'Who\'s at the hospital';
+
+  @override
+  String get prNote =>
+      'We check where you are only when you open the app, to know if you\'re at the hospital or not.';
+
+  @override
+  String get prNoteOk => 'OK';
+
+  @override
+  String get prInside => 'Inside';
+
+  @override
+  String get prOutside => 'Outside';
+
+  @override
+  String get prNotToday => 'Hasn\'t opened the app today';
+
+  @override
+  String get prLocationOff => 'Location is off';
+
+  @override
+  String prEntered(String time) {
+    return 'In $time';
+  }
+
+  @override
+  String prLeft(String time) {
+    return 'Out $time';
+  }
+
+  @override
+  String get prUpdatedNow => 'Updated just now';
+
+  @override
+  String prUpdatedAgo(String ago) {
+    return 'Last update $ago ago';
+  }
+
+  @override
+  String prUpdatedOn(String when) {
+    return 'Last update $when';
+  }
+
+  @override
+  String prInsideNow(int count) {
+    return 'At the hospital now: $count';
+  }
+
+  @override
+  String get prHonest =>
+      'Each status is from the last time the employee opened the app or pressed check-in/out.';
+
+  @override
+  String get prCardHint => 'From the last time each employee opened the app';
+
+  @override
+  String get prSearch => 'Search by name';
+
+  @override
+  String get prFilterAll => 'All';
+
+  @override
+  String get prNoOne => 'No one here';
+
+  @override
+  String get prTodayTitle => 'Today';
+
+  @override
+  String get prOpenMap => 'Open on the map';
+
+  @override
+  String get prByOpen => 'Opened the app';
+
+  @override
+  String get prByCheckIn => 'Checked in';
+
+  @override
+  String get prByCheckOut => 'Checked out';
+
+  @override
+  String get prPlaceTitle => 'Hospital location';
+
+  @override
+  String get prPlaceHint =>
+      'Used to show who is at the hospital. The employee\'s location is read only when they open the app or press check-in/out.';
+
+  @override
+  String get prPlaceNotSet => 'The hospital location is not set yet.';
+
+  @override
+  String get prOpenSettings => 'Set it in settings';
+
+  @override
+  String get prUseHere => 'Use my current location';
+
+  @override
+  String prHereDone(int meters) {
+    return 'Location taken (accurate to about $meters m). Press Save.';
+  }
+
+  @override
+  String get prHereFailed =>
+      'Couldn\'t get your location. Allow location in the browser, or type the numbers.';
+
+  @override
+  String get prLat => 'Latitude';
+
+  @override
+  String get prLng => 'Longitude';
+
+  @override
+  String get prRadius => 'Distance that counts as inside (meters)';
+
+  @override
+  String get prBadPoint => 'Check the latitude and longitude numbers.';
+
+  @override
+  String get prSaved => 'Hospital location saved';
 }

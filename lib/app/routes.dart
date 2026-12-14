@@ -14,6 +14,8 @@ import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/features/notifications/data/push_service.dart';
 import 'package:reception_workforce_scheduler/features/notifications/presentation/widgets/push_prompt.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reception_workforce_scheduler/features/presence/presentation/presence_tracker.dart';
+import 'package:reception_workforce_scheduler/features/presence/presentation/who_is_in_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:reception_workforce_scheduler/main.dart' show firebaseAvailable;
 import 'package:reception_workforce_scheduler/app/app_shell.dart';
@@ -220,6 +222,10 @@ class AppRoutes {
               name: 'attendance',
               builder: (context, state) => const AdminAttendancePage()),
           GoRoute(
+              path: '/admin/presence',
+              name: 'presence',
+              builder: (context, state) => const WhoIsInPage()),
+          GoRoute(
               path: '/admin/settings',
               name: 'settings',
               builder: (context, state) => const SystemSettingsPage()),
@@ -425,6 +431,10 @@ class AdminDashboardShell extends ConsumerWidget {
             route: '/admin/employees',
             pinned: true),
         ShellItem(
+            icon: Icons.local_hospital_outlined,
+            label: l10n.navWhoIsIn,
+            route: '/admin/presence'),
+        ShellItem(
             icon: Icons.check_circle_outline,
             label: l10n.navAttendance,
             route: '/admin/attendance'),
@@ -549,7 +559,7 @@ class EmployeeDashboardShell extends ConsumerWidget {
               route: '/employee/profile'),
         ]),
       ],
-      child: PushPrompt(child: child),
+      child: PushPrompt(child: PresenceTracker(child: child)),
     );
   }
 }

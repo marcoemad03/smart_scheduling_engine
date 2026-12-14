@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/presence/presentation/who_is_in_page.dart';
 import 'package:reception_workforce_scheduler/features/settings/data/reminder_settings.dart';
 import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
@@ -111,6 +112,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                 const SizedBox(height: AppSpacing.xl),
               ],
               if (!supervisor) const _SenderStoppedBanner(),
+              const InsideNowCard(),
               if (ready) ...[
                 ReadinessCard(state: state),
                 const SizedBox(height: AppSpacing.md),

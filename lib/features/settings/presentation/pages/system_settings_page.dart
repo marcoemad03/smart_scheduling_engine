@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/features/presence/presentation/hospital_place_section.dart';
 import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/settings/presentation/widgets/reminder_settings_section.dart';
@@ -311,6 +312,7 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                 ),
               ]),
               const ReminderSettingsSection(),
+              const HospitalPlaceSection(),
               _section(context, l10n.bkTitle, [
                 Text(l10n.bkHint),
                 const SizedBox(height: 12),
