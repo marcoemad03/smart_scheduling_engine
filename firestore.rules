@@ -116,6 +116,12 @@ service cloud.firestore {
       match /versions/{versionId} {
         allow read, write: if isManager();
       }
+
+      // Unpublished edits to a published week: employees keep seeing the
+      // published week until the admin publishes the changes.
+      match /pending/{docId} {
+        allow read, write: if isManager();
+      }
     }
 
     // ---- Availability: employees manage their own; admin full ----

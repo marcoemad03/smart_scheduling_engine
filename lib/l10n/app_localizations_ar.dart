@@ -3437,4 +3437,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get suggestion8 => 'املا النواقص';
+
+  @override
+  String get publishChanges => 'نشر التعديلات';
+
+  @override
+  String get saveEdits => 'حفظ من غير نشر';
+
+  @override
+  String get editsSaved =>
+      'اتحفظت التعديلات. الموظفين لسه شايفين الجدول المنشور لحد ما تضغط «نشر التعديلات».';
+
+  @override
+  String get statusPublishedEdited => 'منشور · فيه تعديلات لسه ماتنشرتش';
+
+  @override
+  String get boardEditsTitle => 'تعديلاتك لسه ماوصلتش للموظفين';
+
+  @override
+  String get boardEditsBody =>
+      'الموظفين لسه شايفين النسخة القديمة. اضغط «نشر التعديلات» عشان الجدول الجديد يوصلهم ويجيلهم إشعار.';
+
+  @override
+  String get publishedUpToDate => 'منشور';
+
+  @override
+  String get unpublishConfirmTitle => 'إلغاء نشر الأسبوع ده؟';
+
+  @override
+  String get unpublishConfirmBody =>
+      'الموظفين مش هيشوفوا جدول الأسبوع ده لحد ما تنشره تاني.';
 }

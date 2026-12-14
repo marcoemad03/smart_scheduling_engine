@@ -3438,4 +3438,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestion8 => 'Fill the gaps';
+
+  @override
+  String get publishChanges => 'Publish changes';
+
+  @override
+  String get saveEdits => 'Save without publishing';
+
+  @override
+  String get editsSaved =>
+      'Changes saved. Employees still see the published week until you publish the changes.';
+
+  @override
+  String get statusPublishedEdited => 'PUBLISHED · CHANGES NOT PUBLISHED';
+
+  @override
+  String get boardEditsTitle => 'Your changes are not published yet';
+
+  @override
+  String get boardEditsBody =>
+      'Employees still see the previous version. Publish the changes so they get the new schedule and a notification.';
+
+  @override
+  String get publishedUpToDate => 'Published';
+
+  @override
+  String get unpublishConfirmTitle => 'Unpublish this week?';
+
+  @override
+  String get unpublishConfirmBody =>
+      'Employees will no longer see this week\'s schedule until you publish it again.';
 }

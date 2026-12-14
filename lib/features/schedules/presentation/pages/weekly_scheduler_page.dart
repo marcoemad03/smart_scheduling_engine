@@ -200,6 +200,11 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
     final end = state.weekStart.add(const Duration(days: 6));
     final status = state.schedule?.status ?? ScheduleStatus.draft;
     final (label, tone, icon) = switch (status) {
+      ScheduleStatus.published when state.hasUnpublishedEdits => (
+          l10n.statusPublishedEdited,
+          Tone.warning,
+          Icons.edit_note
+        ),
       ScheduleStatus.published => (
           l10n.statusPublished,
           Tone.success,
@@ -328,6 +333,16 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         },
       );
     }
+    if (state.hasUnpublishedEdits) {
+      return InfoBanner(
+        tone: Tone.warning,
+        icon: Icons.campaign_outlined,
+        title: l10n.boardEditsTitle,
+        message: l10n.boardEditsBody,
+        actionLabel: l10n.publishChanges,
+        onAction: _publish,
+      );
+    }
     if (published) {
       return InfoBanner(
         tone: Tone.success,
@@ -361,7 +376,13 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
           label: Text(l10n.sbTitle),
           onPressed: busy ? null : () => showSmartBuilder(context),
         ),
-        state.hasUnsavedChanges
+        if (published && state.hasUnpublishedEdits)
+          FilledButton.icon(
+            icon: const Icon(Icons.campaign_outlined),
+            label: Text(l10n.publishChanges),
+            onPressed: busy ? null : _publish,
+          ),
+        state.hasUnsavedChanges && !published
             ? FilledButton.icon(
                 icon: const Icon(Icons.save_outlined),
                 label: Text(l10n.saveDraft),
@@ -369,8 +390,10 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
               )
             : OutlinedButton.icon(
                 icon: const Icon(Icons.save_outlined),
-                label: Text(l10n.saveDraft),
-                onPressed: busy ? null : _save,
+                label: Text(published ? l10n.saveEdits : l10n.saveDraft),
+                onPressed: busy || (published && !state.hasUnsavedChanges)
+                    ? null
+                    : _save,
               ),
         OutlinedButton.icon(
           icon: const Icon(Icons.delete_sweep_outlined),
@@ -383,7 +406,11 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
           OutlinedButton.icon(
             icon: const Icon(Icons.unpublished_outlined),
             label: Text(l10n.unpublish),
-            onPressed: busy ? null : () => run(vm.unpublish),
+            onPressed: busy
+                ? null
+                : () async {
+                    if (await confirmUnpublish(context)) run(vm.unpublish);
+                  },
           )
         else
           FilledButton.tonalIcon(
@@ -806,8 +833,10 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
   Future<void> _save() => _guard(context, () async {
         final l10n = AppLocalizations.of(context)!;
         final messenger = ScaffoldMessenger.of(context);
+        final published = ref.read(schedulerViewModelProvider).isPublished;
         await ref.read(schedulerViewModelProvider.notifier).saveDraft();
-        messenger.showTop(SnackBar(content: Text(l10n.draftSaved)));
+        messenger.showTop(SnackBar(
+            content: Text(published ? l10n.editsSaved : l10n.draftSaved)));
       });
 
   Future<void> _guard(

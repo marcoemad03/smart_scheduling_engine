@@ -44,6 +44,16 @@ class SchedulerState {
   final bool hasUnsavedChanges;
   final ScheduleAssignment? selectedAssignment;
 
+  /// The week is published and the admin saved edits that employees do not
+  /// see yet (they wait for "publish changes").
+  final bool pendingEdits;
+
+  bool get isPublished => schedule?.status == ScheduleStatus.published;
+
+  /// Published, with saved or unsaved edits employees have not received.
+  bool get hasUnpublishedEdits =>
+      isPublished && (pendingEdits || hasUnsavedChanges);
+
   const SchedulerState({
     this.isLoading = false,
     this.error,
@@ -62,6 +72,7 @@ class SchedulerState {
     this.overriddenAssignmentIds = const {},
     this.hasUnsavedChanges = false,
     this.selectedAssignment,
+    this.pendingEdits = false,
   });
 
   SchedulerState copyWith({
@@ -82,6 +93,7 @@ class SchedulerState {
     Set<String>? overriddenAssignmentIds,
     bool? hasUnsavedChanges,
     ScheduleAssignment? selectedAssignment,
+    bool? pendingEdits,
     bool clearError = false,
     bool clearSelectedAssignment = false,
   }) {
@@ -104,6 +116,7 @@ class SchedulerState {
       overriddenAssignmentIds:
           overriddenAssignmentIds ?? this.overriddenAssignmentIds,
       hasUnsavedChanges: hasUnsavedChanges ?? this.hasUnsavedChanges,
+      pendingEdits: pendingEdits ?? this.pendingEdits,
       selectedAssignment: clearSelectedAssignment
           ? null
           : (selectedAssignment ?? this.selectedAssignment),
@@ -144,7 +157,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       // A newer loadWeek call superseded this one - discard the stale data.
       if (token != _loadToken) return;
 
-      final schedule = results[0] as WeeklySchedule?;
+      var schedule = results[0] as WeeklySchedule?;
       final employees = results[1] as List<Employee>;
       final areas = results[2] as List<ReceptionArea>;
       final settings = results[3] as SystemSettings?;
@@ -152,6 +165,27 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
       final availabilities = results[5] as List<AvailabilityBlock>;
       final leaves = results[6] as List<LeaveRequest>;
       final templates = results[7] as List<ShiftTemplateEntity>;
+
+      // A published week may have saved edits waiting to be published:
+      // the editor continues from those, employees still see the live week.
+      var pending = false;
+      if (schedule != null && schedule.status == ScheduleStatus.published) {
+        WeeklySchedule? edits;
+        try {
+          edits = await repository.getPendingEdits(fetchedWeekStart);
+        } catch (_) {
+          edits = null;
+        }
+        if (token != _loadToken) return;
+        if (edits != null) {
+          schedule = edits.copyWith(
+            status: ScheduleStatus.published,
+            publishedAt: schedule.publishedAt,
+            updatedAt: schedule.updatedAt,
+          );
+          pending = true;
+        }
+      }
 
       final newSchedule = schedule ??
           WeeklySchedule(
@@ -176,6 +210,7 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
         leaves: leaves,
         shiftTemplates: templates,
         hasUnsavedChanges: false,
+        pendingEdits: pending,
       );
       _recomputeConflicts();
     } catch (e) {
@@ -221,7 +256,8 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   }
 
   Future<List<StaffingRequirementEntity>> _fetchStaffingRequirements() async {
-    final snapshot = await firestore.collection('staffingRequirements').getLive();
+    final snapshot =
+        await firestore.collection('staffingRequirements').getLive();
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return StaffingRequirementEntity(
@@ -662,12 +698,21 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
   Future<void> saveDraft() async {
     if (state.schedule == null) return;
     try {
+      if (state.isPublished) {
+        // Never take a published week away from employees by saving: keep
+        // the edits aside until "publish changes".
+        await repository.savePendingEdits(state.schedule!);
+        state = state.copyWith(hasUnsavedChanges: false, pendingEdits: true);
+        logAudit(firestore, 'save', 'schedule',
+            state.schedule!.weekStartDate.toIso8601String().substring(0, 10));
+        return;
+      }
       final draft = state.schedule!.copyWith(status: ScheduleStatus.draft);
       final savedAt = await repository.saveSchedule(draft);
       state = state.copyWith(
           schedule: draft.copyWith(updatedAt: savedAt),
           hasUnsavedChanges: false);
-      logAudit(firestore, 'unpublish', 'schedule',
+      logAudit(firestore, 'save', 'schedule',
           draft.weekStartDate.toIso8601String().substring(0, 10));
     } catch (e) {
       state = state.copyWith(error: e.toString());
@@ -698,9 +743,11 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
             .toList(),
       );
       final savedAt = await repository.saveSchedule(published);
+      if (state.pendingEdits) await _discardPending(published.weekStartDate);
       state = state.copyWith(
           schedule: published.copyWith(updatedAt: savedAt),
-          hasUnsavedChanges: false);
+          hasUnsavedChanges: false,
+          pendingEdits: false);
       logAudit(firestore, 'publish', 'schedule',
           published.weekStartDate.toIso8601String().substring(0, 10));
       unawaited(notifySchedulePublished(firestore, published));
@@ -738,6 +785,14 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
     }
   }
 
+  Future<void> _discardPending(DateTime weekStart) async {
+    try {
+      await repository.discardPendingEdits(weekStart);
+    } catch (_) {
+      // Harmless: the next load would show the old edits; publish again.
+    }
+  }
+
   Future<void> unpublish() async {
     if (state.schedule == null) return;
     try {
@@ -751,9 +806,11 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
             .toList(),
       );
       final savedAt = await repository.saveSchedule(draft);
+      if (state.pendingEdits) await _discardPending(draft.weekStartDate);
       state = state.copyWith(
           schedule: draft.copyWith(updatedAt: savedAt),
-          hasUnsavedChanges: false);
+          hasUnsavedChanges: false,
+          pendingEdits: false);
     } catch (e) {
       state = state.copyWith(error: e.toString());
       rethrow;
@@ -778,9 +835,11 @@ class SchedulerViewModel extends StateNotifier<SchedulerState> {
             .toList(),
       );
       final savedAt = await repository.saveSchedule(next);
+      if (state.pendingEdits) await _discardPending(next.weekStartDate);
       state = state.copyWith(
           schedule: next.copyWith(updatedAt: savedAt),
-          hasUnsavedChanges: false);
+          hasUnsavedChanges: false,
+          pendingEdits: false);
     } catch (e) {
       state = state.copyWith(error: e.toString());
       rethrow;

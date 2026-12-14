@@ -32,19 +32,41 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
     }
   }
 
+  /// A draft week is hidden from employees by the security rules, which
+  /// end the listener with permission-denied. That means "nothing published
+  /// yet", so report null and listen again a little later: the week shows up
+  /// on its own once it is published.
   @override
-  Stream<WeeklySchedule?> watchPublishedScheduleByWeek(DateTime weekStart) {
-    return remoteDataSource
-        .getScheduleByWeek(weekStart)
-        .map((model) =>
-            (model != null && model.status == ScheduleStatus.published)
-                ? model.toDomain()
-                : null)
-        .handleError((Object e) {
-      if (e is FirebaseException && e.code == 'permission-denied') return;
-      throw e;
-    });
+  Stream<WeeklySchedule?> watchPublishedScheduleByWeek(
+      DateTime weekStart) async* {
+    while (true) {
+      try {
+        await for (final model
+            in remoteDataSource.getScheduleByWeek(weekStart)) {
+          yield (model != null && model.status == ScheduleStatus.published)
+              ? model.toDomain()
+              : null;
+        }
+        return;
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied') rethrow;
+        yield null;
+        await Future<void>.delayed(const Duration(seconds: 20));
+      }
+    }
   }
+
+  @override
+  Future<WeeklySchedule?> getPendingEdits(DateTime weekStart) async =>
+      (await remoteDataSource.getPendingEdits(weekStart))?.toDomain();
+
+  @override
+  Future<void> savePendingEdits(WeeklySchedule schedule) => remoteDataSource
+      .savePendingEdits(WeeklyScheduleModel.fromDomain(schedule));
+
+  @override
+  Future<void> discardPendingEdits(DateTime weekStart) =>
+      remoteDataSource.discardPendingEdits(weekStart);
 
   @override
   Future<List<WeeklySchedule>> getAllSchedules() async {

@@ -69,7 +69,8 @@ class AssistantEngine {
           explanations.add(dayOff.isEmpty
               ? say('${c.employeeName} مش متسجل يوم ${day(c.date)} أصلاً.',
                   '${c.employeeName} has no shift on ${day(c.date)}.')
-              : say('اتشال ${dayOff.length} وردية لـ${c.employeeName} يوم ${day(c.date)}.',
+              : say(
+                  'اتشال ${dayOff.length} وردية لـ${c.employeeName} يوم ${day(c.date)}.',
                   '${dayOff.length} shift(s) removed for ${c.employeeName} on ${day(c.date)}.'));
 
         case RemoveFromWeekCommand c:
@@ -81,7 +82,8 @@ class AssistantEngine {
           explanations.add(gone.isEmpty
               ? say('${c.employeeName} مش في الجدول الأسبوع ده.',
                   '${c.employeeName} has no shifts this week.')
-              : say('اتشال ${gone.length} وردية لـ${c.employeeName} من الأسبوع.',
+              : say(
+                  'اتشال ${gone.length} وردية لـ${c.employeeName} من الأسبوع.',
                   '${gone.length} shift(s) removed for ${c.employeeName}.'));
 
         case SwapEmployeesCommand c:
@@ -101,14 +103,17 @@ class AssistantEngine {
             swapped++;
           }
           explanations.add(swapped == 0
-              ? say('مفيش ورديات لـ${c.firstName} أو ${c.secondName} في الوقت ده.',
+              ? say(
+                  'مفيش ورديات لـ${c.firstName} أو ${c.secondName} في الوقت ده.',
                   'Neither ${c.firstName} nor ${c.secondName} has a shift then.')
-              : say('اتبدّل $swapped وردية بين ${c.firstName} و${c.secondName}.',
+              : say(
+                  'اتبدّل $swapped وردية بين ${c.firstName} و${c.secondName}.',
                   '$swapped shift(s) swapped between ${c.firstName} and ${c.secondName}.'));
 
         case ClearShiftsCommand c:
           final gone = assignments
-              .where((a) => c.date == null || _sameDay(a.scheduledDate, c.date!))
+              .where(
+                  (a) => c.date == null || _sameDay(a.scheduledDate, c.date!))
               .toList();
           removed.addAll(gone);
           final ids = {for (final a in gone) a.id};
@@ -158,9 +163,11 @@ class AssistantEngine {
             }
           }
           explanations.add(movedCount == 0
-              ? say('${c.employeeName} مش متسجل يوم ${day(c.date)}، فمفيش حاجة تتنقل.',
+              ? say(
+                  '${c.employeeName} مش متسجل يوم ${day(c.date)}، فمفيش حاجة تتنقل.',
                   'No shift found for ${c.employeeName} on ${day(c.date)}.')
-              : say('${c.employeeName} اتنقل لـ${c.newAreaName} يوم ${day(c.date)}.',
+              : say(
+                  '${c.employeeName} اتنقل لـ${c.newAreaName} يوم ${day(c.date)}.',
                   '${c.employeeName} moved to ${c.newAreaName} on ${day(c.date)}.'));
 
         case AddCoverageCommand c:
@@ -190,7 +197,8 @@ class AssistantEngine {
               ? say('مفيش حد فاضي ومسموحله يشتغل في الوقت ده.',
                   'No eligible employee is free for that time.')
               : picked.length < c.count
-                  ? say('لقيت ${picked.length} بس من ${c.count}: ${names(picked)}.',
+                  ? say(
+                      'لقيت ${picked.length} بس من ${c.count}: ${names(picked)}.',
                       'Found only ${picked.length} of ${c.count}: ${names(picked)}.')
                   : say('اتضاف: ${names(picked)}.',
                       '${names(picked)} assigned for extra coverage.'));
@@ -207,7 +215,8 @@ class AssistantEngine {
           explanations.add(before == assignments.length
               ? say('${c.employeeName} مش عنده ورديات ليل الأسبوع ده.',
                   '${c.employeeName} has no night shifts this week.')
-              : say('اتشال ${before - assignments.length} وردية ليل من ${c.employeeName}.',
+              : say(
+                  'اتشال ${before - assignments.length} وردية ليل من ${c.employeeName}.',
                   '${before - assignments.length} night shift(s) removed for ${c.employeeName}.'));
 
         case GenerateBestScheduleCommand c:

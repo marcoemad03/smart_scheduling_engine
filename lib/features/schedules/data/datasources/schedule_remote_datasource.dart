@@ -26,7 +26,8 @@ class ScheduleRemoteDataSource {
 
   Future<WeeklyScheduleModel?> getScheduleByWeekOnce(DateTime weekStart) async {
     final docId = _docId(weekStart);
-    final doc = await firestore.collection('weeklySchedules').doc(docId).getLive();
+    final doc =
+        await firestore.collection('weeklySchedules').doc(docId).getLive();
     return doc.exists ? WeeklyScheduleModel.fromJson(doc.data()!) : null;
   }
 
@@ -76,6 +77,27 @@ class ScheduleRemoteDataSource {
     final saved = await docRef.get(const GetOptions(source: Source.server));
     return (saved.data()?['updatedAt'] as Timestamp?)?.toDate();
   }
+
+  DocumentReference<Map<String, dynamic>> _pendingRef(DateTime weekStart) =>
+      firestore
+          .collection('weeklySchedules')
+          .doc(_docId(weekStart))
+          .collection('pending')
+          .doc('edits');
+
+  Future<WeeklyScheduleModel?> getPendingEdits(DateTime weekStart) async {
+    final doc = await _pendingRef(weekStart).getLive();
+    return doc.exists ? WeeklyScheduleModel.fromJson(doc.data()!) : null;
+  }
+
+  Future<void> savePendingEdits(WeeklyScheduleModel schedule) async {
+    final data = schedule.toJson();
+    data['updatedAt'] = FieldValue.serverTimestamp();
+    await _pendingRef(schedule.weekStartDate).set(data);
+  }
+
+  Future<void> discardPendingEdits(DateTime weekStart) =>
+      _pendingRef(weekStart).delete();
 
   Future<void> archiveVersion(WeeklyScheduleModel schedule) async {
     final docId = _docId(schedule.weekStartDate);

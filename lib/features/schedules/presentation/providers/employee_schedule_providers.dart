@@ -29,13 +29,14 @@ class MyWeekData {
 }
 
 /// Loads the PUBLISHED schedule for a week plus area display names.
-final myWeekProvider = FutureProvider.autoDispose
-    .family<MyWeekData, DateTime>((ref, weekStart) async {
+/// Live: a publish, a re-publish with changes, or an unpublish reaches the
+/// open screen within seconds, with no refresh.
+final myWeekProvider = StreamProvider.autoDispose
+    .family<MyWeekData, DateTime>((ref, weekStart) async* {
   final repo = ref.watch(scheduleRepositoryProvider);
   final firestore = ref.watch(firebaseFirestoreProvider);
 
   final week = DateTimeUtils.getStartOfWeek(weekStart);
-  final schedule = await repo.getPublishedScheduleByWeek(week);
   final areasSnapshot =
       await firestore.collection('areas').orderBy('orderIndex').getLive();
 
@@ -53,9 +54,11 @@ final myWeekProvider = FutureProvider.autoDispose
           doc.data()['name'] as String? ?? '',
   };
 
-  return MyWeekData(
-    publishedSchedule: schedule,
-    areaNames: areaNames,
-    templateNames: templateNames,
-  );
+  await for (final schedule in repo.watchPublishedScheduleByWeek(week)) {
+    yield MyWeekData(
+      publishedSchedule: schedule,
+      areaNames: areaNames,
+      templateNames: templateNames,
+    );
+  }
 });

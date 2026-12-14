@@ -443,3 +443,25 @@ class _TargetTile extends StatelessWidget {
     );
   }
 }
+
+/// Unpublishing hides the week from every employee, so it is never one tap.
+Future<bool> confirmUnpublish(BuildContext context) async {
+  final l10n = AppLocalizations.of(context)!;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: const Icon(Icons.unpublished_outlined),
+      title: Text(l10n.unpublishConfirmTitle),
+      content: Text(l10n.unpublishConfirmBody),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel)),
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.unpublish)),
+      ],
+    ),
+  );
+  return ok == true;
+}

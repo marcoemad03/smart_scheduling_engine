@@ -1032,9 +1032,7 @@ class _TrayChip extends StatelessWidget {
           Row(
             children: [
               EmployeeAvatar(
-                  employeeId: employee.id,
-                  name: employee.fullName,
-                  radius: 13),
+                  employeeId: employee.id, name: employee.fullName, radius: 13),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(employee.fullName,

@@ -65,7 +65,7 @@ MyWeekData _week() {
 
 List<Override> _asEmployee() => [
       currentEmployeeIdProvider.overrideWithValue('e1'),
-      myWeekProvider.overrideWith((ref, w) async => _week()),
+      myWeekProvider.overrideWith((ref, w) => Stream.value(_week())),
     ];
 
 void main() {

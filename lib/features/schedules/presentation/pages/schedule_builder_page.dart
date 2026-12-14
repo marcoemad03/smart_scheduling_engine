@@ -128,8 +128,13 @@ class ScheduleBuilderPage extends ConsumerWidget {
               PopupMenuItem(value: 'savetpl', child: Text(l10n.saveTemplate)),
               PopupMenuItem(value: 'applytpl', child: Text(l10n.applyTemplate)),
               PopupMenuItem(value: 'save', child: Text(l10n.saveDraft)),
-              PopupMenuItem(value: 'publish', child: Text(l10n.publish)),
-              PopupMenuItem(value: 'unpublish', child: Text(l10n.unpublish)),
+              PopupMenuItem(
+                  value: 'publish',
+                  child: Text(state.hasUnpublishedEdits
+                      ? l10n.publishChanges
+                      : l10n.publish)),
+              if (state.isPublished)
+                PopupMenuItem(value: 'unpublish', child: Text(l10n.unpublish)),
               const PopupMenuDivider(),
               PopupMenuItem(value: 'print', child: Text(l10n.prMenu)),
               PopupMenuItem(value: 'image', child: Text(l10n.imMenu)),
@@ -161,23 +166,26 @@ class ScheduleBuilderPage extends ConsumerWidget {
           const SizedBox(width: 8),
           FilledButton.icon(
             icon: const Icon(Icons.save),
-            label: Text(l10n.saveDraft),
-            onPressed: () => _saveDraft(context, ref),
+            label: Text(state.isPublished ? l10n.saveEdits : l10n.saveDraft),
+            onPressed: state.isPublished && !state.hasUnsavedChanges
+                ? null
+                : () => _saveDraft(context, ref),
           ),
           const SizedBox(width: 8),
+          // Unpublishing lives in the menu (with a confirmation); this button
+          // only ever publishes.
           FilledButton.tonalIcon(
-            icon: const Icon(Icons.publish),
-            label: Text(state.schedule?.status == ScheduleStatus.published
-                ? l10n.unpublish
-                : l10n.publish),
-            onPressed: () {
-              final notifier = ref.read(schedulerViewModelProvider.notifier);
-              if (state.schedule?.status == ScheduleStatus.published) {
-                notifier.unpublish();
-              } else {
-                notifier.publish();
-              }
-            },
+            icon: Icon(state.isPublished && !state.hasUnpublishedEdits
+                ? Icons.check_circle_outline
+                : Icons.publish),
+            label: Text(!state.isPublished
+                ? l10n.publish
+                : state.hasUnpublishedEdits
+                    ? l10n.publishChanges
+                    : l10n.publishedUpToDate),
+            onPressed: state.isPublished && !state.hasUnpublishedEdits
+                ? null
+                : () => _publishAndShare(context, ref),
           ),
         ]),
       ],
@@ -985,7 +993,9 @@ void _onMenu(BuildContext context, WidgetRef ref, String action,
       _publishAndShare(context, ref);
       break;
     case 'unpublish':
-      ref.read(schedulerViewModelProvider.notifier).unpublish();
+      confirmUnpublish(context).then((ok) {
+        if (ok) ref.read(schedulerViewModelProvider.notifier).unpublish();
+      });
       break;
     case 'print':
       printSchedule(context, state);
@@ -1038,8 +1048,15 @@ Future<void> _autoFill(BuildContext context, WidgetRef ref) async {
 Future<void> _saveDraft(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
-  await ref.read(schedulerViewModelProvider.notifier).saveDraft();
-  messenger.showTop(SnackBar(content: Text(l10n.draftSaved)));
+  final published = ref.read(schedulerViewModelProvider).isPublished;
+  try {
+    await ref.read(schedulerViewModelProvider.notifier).saveDraft();
+  } catch (e) {
+    messenger.showTop(SnackBar(content: Text('$e')));
+    return;
+  }
+  messenger.showTop(
+      SnackBar(content: Text(published ? l10n.editsSaved : l10n.draftSaved)));
 }
 
 Future<void> _saveTemplate(BuildContext context, WidgetRef ref) async {

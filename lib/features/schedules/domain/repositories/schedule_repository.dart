@@ -19,4 +19,11 @@ abstract class ScheduleRepository {
 
   /// Live updates of the published schedule for a week.
   Stream<WeeklySchedule?> watchPublishedScheduleByWeek(DateTime weekStart);
+
+  /// Unpublished edits to a week that is already published. They are kept
+  /// apart so employees keep seeing the published week until the admin
+  /// presses "publish changes". Managers only.
+  Future<WeeklySchedule?> getPendingEdits(DateTime weekStart);
+  Future<void> savePendingEdits(WeeklySchedule schedule);
+  Future<void> discardPendingEdits(DateTime weekStart);
 }

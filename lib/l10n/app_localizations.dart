@@ -6019,6 +6019,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill the gaps'**
   String get suggestion8;
+
+  /// No description provided for @publishChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish changes'**
+  String get publishChanges;
+
+  /// No description provided for @saveEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without publishing'**
+  String get saveEdits;
+
+  /// No description provided for @editsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved. Employees still see the published week until you publish the changes.'**
+  String get editsSaved;
+
+  /// No description provided for @statusPublishedEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'PUBLISHED · CHANGES NOT PUBLISHED'**
+  String get statusPublishedEdited;
+
+  /// No description provided for @boardEditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes are not published yet'**
+  String get boardEditsTitle;
+
+  /// No description provided for @boardEditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees still see the previous version. Publish the changes so they get the new schedule and a notification.'**
+  String get boardEditsBody;
+
+  /// No description provided for @publishedUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get publishedUpToDate;
+
+  /// No description provided for @unpublishConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublish this week?'**
+  String get unpublishConfirmTitle;
+
+  /// No description provided for @unpublishConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees will no longer see this week\'s schedule until you publish it again.'**
+  String get unpublishConfirmBody;
 }
 
 class _AppLocalizationsDelegate

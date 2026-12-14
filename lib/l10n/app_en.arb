@@ -1169,5 +1169,14 @@
   "photoFailed": "The photo was not saved. Try another picture.",
   "suggestion6": "Where are the gaps?",
   "suggestion7": "Who works tomorrow?",
-  "suggestion8": "Fill the gaps"
+  "suggestion8": "Fill the gaps",
+  "publishChanges": "Publish changes",
+  "saveEdits": "Save without publishing",
+  "editsSaved": "Changes saved. Employees still see the published week until you publish the changes.",
+  "statusPublishedEdited": "PUBLISHED · CHANGES NOT PUBLISHED",
+  "boardEditsTitle": "Your changes are not published yet",
+  "boardEditsBody": "Employees still see the previous version. Publish the changes so they get the new schedule and a notification.",
+  "publishedUpToDate": "Published",
+  "unpublishConfirmTitle": "Unpublish this week?",
+  "unpublishConfirmBody": "Employees will no longer see this week's schedule until you publish it again."
 }

@@ -265,8 +265,8 @@ class _ReportCard extends ConsumerWidget {
                     onPressed: () async {
                       final messenger = ScaffoldMessenger.of(context);
                       await Clipboard.setData(ClipboardData(text: message()));
-                      messenger.showTop(
-                          SnackBar(content: Text(l10n.reportCopied)));
+                      messenger
+                          .showTop(SnackBar(content: Text(l10n.reportCopied)));
                     },
                   ),
                   FilledButton.tonalIcon(
