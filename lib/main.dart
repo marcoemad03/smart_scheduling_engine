@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:reception_workforce_scheduler/core/error_reporter.dart';
@@ -13,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/app/app.dart';
 import 'package:reception_workforce_scheduler/app/routes.dart' show AppRoutes;
 import 'package:reception_workforce_scheduler/core/locale/locale_providers.dart';
-import 'package:reception_workforce_scheduler/firebase_options.dart';
+import 'package:reception_workforce_scheduler/core/firebase_target.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 bool firebaseAvailable = false;
@@ -75,16 +76,21 @@ class _BootstrapApp extends StatelessWidget {
 
   static Future<FirebaseApp?> _initFirebase() async {
     try {
-      final app = await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      final app = await Firebase.initializeApp(options: appFirebaseOptions);
       firebaseAvailable = true;
-      // Keep data on the device between visits: listeners resumed within 30
-      // minutes are billed only for what changed (web is memory-only by default).
-      FirebaseFirestore.instance.settings = const Settings(
-        persistenceEnabled: true,
-        cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-      );
+      if (useFirebaseEmulator) {
+        // Test builds only: a private copy of the database on this computer
+        // (see lib/core/firebase_target.dart and tools/e2e/).
+        await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 9099);
+        FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', 8080);
+      } else {
+        // Keep data on the device between visits: listeners resumed within 30
+        // minutes are billed only for what changed (web is memory-only by default).
+        FirebaseFirestore.instance.settings = const Settings(
+          persistenceEnabled: true,
+          cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+        );
+      }
       ErrorReporter(FirebaseFirestore.instance).install();
       return app;
     } catch (e) {

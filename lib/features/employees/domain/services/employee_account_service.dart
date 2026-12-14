@@ -1,9 +1,9 @@
+import 'package:reception_workforce_scheduler/core/firebase_target.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
-import 'package:reception_workforce_scheduler/firebase_options.dart';
 
 /// Thrown when an auth account cannot be provisioned. [code] is a stable
 /// machine-readable code the UI can localize.
@@ -36,11 +36,17 @@ class EmployeeAccountService {
   EmployeeAccountService({required this.firestore});
 
   Future<FirebaseAuth> _ensureProvisioningAuth() async {
+    final fresh = _provisioningApp == null;
     _provisioningApp ??= await Firebase.initializeApp(
       name: 'employee-provisioning',
-      options: DefaultFirebaseOptions.currentPlatform,
+      options: appFirebaseOptions,
     );
-    return FirebaseAuth.instanceFor(app: _provisioningApp!);
+    final auth = FirebaseAuth.instanceFor(app: _provisioningApp!);
+    // Test builds: accounts go to the local copy too, never the real one.
+    if (fresh && useFirebaseEmulator) {
+      await auth.useAuthEmulator('127.0.0.1', 9099);
+    }
+    return auth;
   }
 
   /// Creates (or reuses) the Firebase Auth account for [email].
