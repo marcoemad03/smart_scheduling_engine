@@ -71,10 +71,15 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
                           ? Icons.beach_access
                           : Icons.event_busy_outlined),
                       title: Text(_title(r)),
-                      subtitle: Text(
-                          '${DateFormat('MMM d').format(r.startDateTime)} → ${DateFormat('MMM d').format(r.endDateTime)}'
-                          '${r.notes.isEmpty ? '' : '\n${r.notes}'}'),
-                      isThreeLine: r.notes.isNotEmpty,
+                      subtitle: Text([
+                        '${DateFormat('MMM d').format(r.startDateTime)} → ${DateFormat('MMM d').format(r.endDateTime)}',
+                        if (r.notes.isNotEmpty) r.notes,
+                        if (r.adminNotes.isNotEmpty)
+                          AppLocalizations.of(context)!
+                              .managerNote(r.adminNotes),
+                      ].join('\n')),
+                      isThreeLine:
+                          r.notes.isNotEmpty || r.adminNotes.isNotEmpty,
                       trailing: _statusChip(r.status),
                     ),
                   );

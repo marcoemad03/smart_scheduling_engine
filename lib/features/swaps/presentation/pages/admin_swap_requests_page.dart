@@ -6,7 +6,8 @@ import 'package:reception_workforce_scheduler/features/employees/data/employees_
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:reception_workforce_scheduler/core/widgets/decision_dialogs.dart';
+import 'package:reception_workforce_scheduler/features/swaps/presentation/widgets/swap_approval_dialog.dart';
 import 'package:reception_workforce_scheduler/features/swaps/data/swaps_repository.dart';
 import 'package:reception_workforce_scheduler/features/swaps/domain/entities/swap_request.dart';
 
@@ -16,9 +17,7 @@ class AdminSwapRequestsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(adminSwapsViewModelProvider);
-    final notifier = ref.read(adminSwapsViewModelProvider.notifier);
     final names = ref.watch(employeeNamesProvider);
-    final notifications = ref.watch(notificationRepositoryProvider);
     final l10n = AppLocalizations.of(context)!;
     final statusNames = {
       SwapStatus.pending: l10n.statusPending,
@@ -55,48 +54,40 @@ class AdminSwapRequestsPage extends ConsumerWidget {
               final pending = r.status == SwapStatus.pending;
               return Card(
                 margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: const Icon(Icons.swap_horiz_outlined),
-                  title: Text(l10n.employeeShiftLabel(
-                      employeeLabel(names, r.requestingEmployeeId),
-                      DateFormat('EEE, MMM d • HH:mm')
-                          .format(r.preferredDatetime))),
-                  subtitle: Text(r.notes.isEmpty ? l10n.noNotes : r.notes),
-                  trailing: pending
-                      ? Row(mainAxisSize: MainAxisSize.min, children: [
-                          IconButton(
-                            icon: const Icon(Icons.check_circle,
-                                color: Colors.green),
-                            tooltip: l10n.approve,
-                            onPressed: () {
-                              notifier.act(swapId: r.swapId, approve: true);
-                              notifications.send(
-                                userId: r.requestingEmployeeId,
-                                title: l10n.swapApprovedTitle,
-                                body: l10n.swapApprovedBody(DateFormat('MMM d')
-                                    .format(r.preferredDatetime)),
-                                type: 'swap_approved',
-                              );
-                            },
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.cancel, color: Colors.red),
-                            tooltip: l10n.reject,
-                            onPressed: () {
-                              notifier.act(swapId: r.swapId, approve: false);
-                              notifications.send(
-                                userId: r.requestingEmployeeId,
-                                title: l10n.swapRejectedTitle,
-                                body: l10n.swapRejectedBody(DateFormat('MMM d')
-                                    .format(r.preferredDatetime)),
-                                type: 'swap_rejected',
-                              );
-                            },
-                          ),
-                        ])
-                      : Chip(
-                          label: Text(statusNames[r.status] ?? r.status.name)),
-                ),
+                child: Column(children: [
+                  ListTile(
+                    leading: const Icon(Icons.swap_horiz_outlined),
+                    title: Text(l10n.employeeShiftLabel(
+                        employeeLabel(names, r.requestingEmployeeId),
+                        DateFormat('EEE, MMM d • HH:mm')
+                            .format(r.preferredDatetime))),
+                    subtitle: Text([
+                      r.notes.isEmpty ? l10n.noNotes : r.notes,
+                      if (r.targetEmployeeId.isNotEmpty)
+                        l10n.swapAskedFor(
+                            employeeLabel(names, r.targetEmployeeId)),
+                      if (r.adminNotes.isNotEmpty)
+                        l10n.managerNote(r.adminNotes),
+                    ].join('\n')),
+                    trailing: pending
+                        ? null
+                        : Chip(
+                            label:
+                                Text(statusNames[r.status] ?? r.status.name)),
+                  ),
+                  if (pending)
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: DecisionButtons(
+                          onApprove: () => approveSwap(context, ref, r),
+                          onReject: () => rejectSwap(context, ref, r),
+                        ),
+                      ),
+                    ),
+                ]),
               );
             },
           );

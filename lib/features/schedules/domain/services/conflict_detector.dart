@@ -113,7 +113,11 @@ class ConflictDetector {
         message: tooLong
             ? 'Works ${issue.hours.toStringAsFixed(1)} h in a row, the limit is ${issue.limit.toStringAsFixed(0)} h'
             : 'Only ${issue.hours.toStringAsFixed(1)} h of rest, at least ${issue.limit.toStringAsFixed(0)} h needed',
-        args: {'hours': issue.hours, 'limit': issue.limit, 'date': a.scheduledDate},
+        args: {
+          'hours': issue.hours,
+          'limit': issue.limit,
+          'date': a.scheduledDate
+        },
       ),
     ];
   }

@@ -44,6 +44,7 @@ String conflictText(AppLocalizations l10n, ScheduleConflict c) {
     ConflictType.workingOnDayOff => l10n.cfDayOff(day()),
     ConflictType.dailyHoursExceeded =>
       l10n.cfTooLong(hours('hours'), hours('limit')),
-    ConflictType.restTooShort => l10n.cfShortRest(hours('hours'), hours('limit')),
+    ConflictType.restTooShort =>
+      l10n.cfShortRest(hours('hours'), hours('limit')),
   };
 }

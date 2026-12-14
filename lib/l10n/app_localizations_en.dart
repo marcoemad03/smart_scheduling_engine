@@ -3484,4 +3484,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blkDailyHours => 'Would work two shifts back to back';
+
+  @override
+  String get ntShiftAssigned => 'You have a new shift';
+
+  @override
+  String get decisionApprove => 'Approve';
+
+  @override
+  String get decisionReject => 'Reject';
+
+  @override
+  String get decisionNotesLabel => 'Note to the employee (optional)';
+
+  @override
+  String get leaveApproveTitle => 'Approve this leave?';
+
+  @override
+  String get leaveRejectTitle => 'Reject this leave?';
+
+  @override
+  String leaveNoShifts(String name) {
+    return '$name has no shifts during this leave.';
+  }
+
+  @override
+  String leaveShiftsIntro(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name has $count shifts during this leave. Choose who covers each one, or leave it empty to fill later.',
+      one:
+          '$name has 1 shift during this leave. Choose who covers it, or leave it empty to fill later.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get leaveGapOption => 'Leave it empty';
+
+  @override
+  String get leaveNoOneFree =>
+      'Nobody is free for this shift — it will stay empty.';
+
+  @override
+  String leaveApprovedDone(int moved, int gaps) {
+    return 'Leave approved. Handed over: $moved. Left empty: $gaps.';
+  }
+
+  @override
+  String get requestRejectedDone =>
+      'Request rejected. The employee was notified.';
+
+  @override
+  String get swapApproveTitle => 'Approve this swap?';
+
+  @override
+  String get swapRejectTitle => 'Reject this swap?';
+
+  @override
+  String get swapWhoTakes => 'Who takes this shift?';
+
+  @override
+  String swapRequestedBusy(String name, String reason) {
+    return '$name, whom the employee asked for, can\'t take it: $reason';
+  }
+
+  @override
+  String get swapNoOneFree =>
+      'Nobody can take this shift without breaking a rule. You can reject the request or change the schedule by hand.';
+
+  @override
+  String get swapShiftGone =>
+      'This shift is no longer on the schedule, so it can\'t be swapped.';
+
+  @override
+  String swapApprovedDone(String name) {
+    return 'Done. $name now has the shift, and both were notified.';
+  }
+
+  @override
+  String swapAskedFor(String name) {
+    return 'Asked for: $name';
+  }
+
+  @override
+  String get swapPickColleague => 'A colleague (optional)';
+
+  @override
+  String get swapAnyColleague => 'Anyone free — the manager picks';
+
+  @override
+  String get swapColleagueHint =>
+      'Only colleagues free at that time are listed.';
+
+  @override
+  String managerNote(String note) {
+    return 'Manager\'s note: $note';
+  }
+
+  @override
+  String get leaveShiftsUnknown =>
+      'Couldn\'t check this employee\'s shifts. Approving won\'t change the schedule.';
 }

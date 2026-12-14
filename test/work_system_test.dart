@@ -155,19 +155,20 @@ void main() {
     ], [
       _need('booking', morning, 1),
       _need('ops', night, 1),
-    ], settings: SystemSettings(
-      settingsId: 'default',
-      maxWeeklyHours: 48,
-      workingHoursStart: 480,
-      workingHoursEnd: 1320,
-      allowCustomSchedules: true,
-      enableAttendanceTracking: false,
-      timezone: 'UTC',
-      weekStartDay: 6,
-      allowDoubleShifts: true,
-      updatedAt: DateTime(2026),
-      updatedBy: '',
-    ));
+    ],
+        settings: SystemSettings(
+          settingsId: 'default',
+          maxWeeklyHours: 48,
+          workingHoursStart: 480,
+          workingHoursEnd: 1320,
+          allowCustomSchedules: true,
+          enableAttendanceTracking: false,
+          timezone: 'UTC',
+          weekStartDay: 6,
+          allowDoubleShifts: true,
+          updatedAt: DateTime(2026),
+          updatedBy: '',
+        ));
     final shifts = r.draft.assignments.map(_hours).toList()..sort();
     expect(shifts, ['booking 8-20', 'ops 20-8']);
   });

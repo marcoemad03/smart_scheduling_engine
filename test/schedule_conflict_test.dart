@@ -61,8 +61,7 @@ class _ConflictRepo implements ScheduleRepository {
   }
 
   @override
-  Future<WeeklySchedule?> getScheduleByWeek(DateTime weekStart) async =>
-      latest;
+  Future<WeeklySchedule?> getScheduleByWeek(DateTime weekStart) async => latest;
 
   @override
   Future<WeeklySchedule?> getPendingEdits(DateTime weekStart) async => null;
@@ -89,19 +88,22 @@ class _Vm extends SchedulerViewModel {
 
 void main() {
   group('mergeScheduleEdits', () {
-    test('keeps the other side and re-applies my adds, edits and removals',
-        () {
+    test('keeps the other side and re-applies my adds, edits and removals', () {
       final base = [_a('1', 'sara'), _a('2', 'tamer'), _a('3', 'mona')];
       // Me: removed 2, moved 3 to the afternoon, added 4.
-      final local = [_a('1', 'sara'), _a('3', 'mona', hour: 15), _a('4', 'ali')];
+      final local = [
+        _a('1', 'sara'),
+        _a('3', 'mona', hour: 15),
+        _a('4', 'ali')
+      ];
       // Them: removed 1 (a leave was approved), added 5.
       final remote = [_a('2', 'tamer'), _a('3', 'mona'), _a('5', 'omar')];
 
       final r = mergeScheduleEdits(base: base, local: local, remote: remote);
       final ids = r.assignments.map((a) => a.id).toSet();
       expect(ids, {'3', '4', '5'});
-      expect(r.assignments.firstWhere((a) => a.id == '3').startDateTime.hour,
-          15);
+      expect(
+          r.assignments.firstWhere((a) => a.id == '3').startDateTime.hour, 15);
       expect(r.applied, 3);
       expect(r.overlapping, 0);
     });
@@ -146,19 +148,20 @@ void main() {
       repo.latest = _schedule([_a('9', 'omar', day: 3)],
           status: ScheduleStatus.published, updatedAt: DateTime(2026, 12, 2));
 
-      await expectLater(vm.publish(), throwsA(isA<ScheduleConflictException>()));
+      await expectLater(
+          vm.publish(), throwsA(isA<ScheduleConflictException>()));
       expect(vm.state.error, isNull, reason: 'the editor must not be stuck');
       expect(vm.state.hasUnsavedChanges, isTrue);
 
       final applied = await vm.reloadAndReapply();
       expect(applied, 1);
-      expect(vm.state.schedule!.assignments.map((a) => a.id).toSet(),
-          {mine, '9'});
+      expect(
+          vm.state.schedule!.assignments.map((a) => a.id).toSet(), {mine, '9'});
       expect(vm.state.schedule!.updatedAt, DateTime(2026, 12, 2));
 
       await vm.publish();
-      expect(repo.saved.single.assignments.map((a) => a.id).toSet(),
-          {mine, '9'});
+      expect(
+          repo.saved.single.assignments.map((a) => a.id).toSet(), {mine, '9'});
       expect(vm.state.isPublished, isTrue);
     });
 
@@ -172,8 +175,8 @@ void main() {
               plugin: 'cloud_firestore', code: 'permission-denied')),
           AppErrorKind.permission);
       expect(
-          classifyError(
-              FirebaseException(plugin: 'cloud_firestore', code: 'unavailable')),
+          classifyError(FirebaseException(
+              plugin: 'cloud_firestore', code: 'unavailable')),
           AppErrorKind.offline);
       expect(classifyError(StateError('x')), AppErrorKind.unknown);
     });
@@ -199,11 +202,15 @@ void main() {
       final t = DateTime(2026, 12, 1, 10);
       expect(
           ScheduleRemoteDataSource.isRemoteNewer(
-              remote: t.add(const Duration(seconds: 1)), loaded: t, exists: true),
+              remote: t.add(const Duration(seconds: 1)),
+              loaded: t,
+              exists: true),
           isFalse);
       expect(
           ScheduleRemoteDataSource.isRemoteNewer(
-              remote: t.add(const Duration(minutes: 1)), loaded: t, exists: true),
+              remote: t.add(const Duration(minutes: 1)),
+              loaded: t,
+              exists: true),
           isTrue);
       expect(
           ScheduleRemoteDataSource.isRemoteNewer(

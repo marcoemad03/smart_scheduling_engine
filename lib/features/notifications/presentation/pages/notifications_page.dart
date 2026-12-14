@@ -134,6 +134,7 @@ class _NotificationCard extends ConsumerWidget {
                 : '/employee/schedule?week=${DateFormat('yyyy-MM-dd').format(n.weekStart!)}',
             'leave_approved' || 'leave_rejected' => '/employee/leaves',
             'swap_approved' || 'swap_rejected' => '/employee/swaps',
+            'shift_assigned' => '/employee/schedule',
             'clock_in_reminder' ||
             'clock_out_reminder' =>
               '/employee/attendance',
@@ -149,7 +150,10 @@ class _NotificationCard extends ConsumerWidget {
   Tone _toneFor(String type) => switch (type) {
         'leave_approved' || 'swap_approved' => Tone.success,
         'leave_rejected' || 'swap_rejected' => Tone.danger,
-        'schedule_published' || 'schedule_changed' => Tone.info,
+        'schedule_published' ||
+        'schedule_changed' ||
+        'shift_assigned' =>
+          Tone.info,
         _ => Tone.neutral,
       };
 
@@ -160,6 +164,7 @@ class _NotificationCard extends ConsumerWidget {
         'leave_rejected' => Icons.event_busy,
         'swap_approved' => Icons.swap_horiz,
         'swap_rejected' => Icons.block,
+        'shift_assigned' => Icons.event_note,
         'clock_in_reminder' => Icons.fingerprint,
         'clock_out_reminder' => Icons.logout,
         _ => Icons.notifications,
@@ -196,6 +201,7 @@ class _NotificationCard extends ConsumerWidget {
     'leave_rejected' => (title: l10n.ntLeaveRejected, body: range()),
     'swap_approved' => (title: l10n.ntSwapApproved, body: range()),
     'swap_rejected' => (title: l10n.ntSwapRejected, body: range()),
+    'shift_assigned' => (title: l10n.ntShiftAssigned, body: range()),
     _ => (title: n.title, body: n.body),
   };
 }

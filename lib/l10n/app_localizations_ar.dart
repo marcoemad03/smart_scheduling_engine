@@ -3483,4 +3483,108 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get blkDailyHours => 'هيشتغل ورديتين ورا بعض';
+
+  @override
+  String get ntShiftAssigned => 'اتضافتلك وردية جديدة';
+
+  @override
+  String get decisionApprove => 'موافقة';
+
+  @override
+  String get decisionReject => 'رفض';
+
+  @override
+  String get decisionNotesLabel => 'ملاحظة للموظف (اختياري)';
+
+  @override
+  String get leaveApproveTitle => 'توافق على الإجازة دي؟';
+
+  @override
+  String get leaveRejectTitle => 'ترفض الإجازة دي؟';
+
+  @override
+  String leaveNoShifts(String name) {
+    return '$name ملوش ورديات في فترة الإجازة دي.';
+  }
+
+  @override
+  String leaveShiftsIntro(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name عنده $count وردية في فترة الإجازة. اختار مين يغطي كل واحدة، أو سيبها فاضية تملاها بعدين.',
+      few:
+          '$name عنده $count ورديات في فترة الإجازة. اختار مين يغطي كل واحدة، أو سيبها فاضية تملاها بعدين.',
+      two:
+          '$name عنده ورديتين في فترة الإجازة. اختار مين يغطي كل واحدة، أو سيبها فاضية تملاها بعدين.',
+      one:
+          '$name عنده وردية واحدة في فترة الإجازة. اختار مين يغطيها، أو سيبها فاضية تملاها بعدين.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get leaveGapOption => 'سيبها فاضية';
+
+  @override
+  String get leaveNoOneFree => 'مفيش حد فاضي للوردية دي، هتفضل فاضية.';
+
+  @override
+  String leaveApprovedDone(int moved, int gaps) {
+    return 'تمت الموافقة على الإجازة. اتسلّم لزملاء: $moved. فاضي في الجدول: $gaps.';
+  }
+
+  @override
+  String get requestRejectedDone => 'الطلب اترفض، واتبعت إشعار للموظف.';
+
+  @override
+  String get swapApproveTitle => 'توافق على التبديل ده؟';
+
+  @override
+  String get swapRejectTitle => 'ترفض التبديل ده؟';
+
+  @override
+  String get swapWhoTakes => 'مين ياخد الوردية دي؟';
+
+  @override
+  String swapRequestedBusy(String name, String reason) {
+    return '$name اللي الموظف طلبه مش هينفع ياخدها: $reason';
+  }
+
+  @override
+  String get swapNoOneFree =>
+      'مفيش حد ينفع ياخد الوردية دي من غير ما يكسر قاعدة. تقدر ترفض الطلب أو تعدّل الجدول بإيدك.';
+
+  @override
+  String get swapShiftGone =>
+      'الوردية دي مبقتش موجودة في الجدول، فمينفعش تتبدّل.';
+
+  @override
+  String swapApprovedDone(String name) {
+    return 'تمام. الوردية بقت مع $name، واتبعت إشعار للاتنين.';
+  }
+
+  @override
+  String swapAskedFor(String name) {
+    return 'طالب: $name';
+  }
+
+  @override
+  String get swapPickColleague => 'زميل معيّن (اختياري)';
+
+  @override
+  String get swapAnyColleague => 'أي حد فاضي، والمدير يختار';
+
+  @override
+  String get swapColleagueHint => 'بيظهر بس الزملاء الفاضيين في الوقت ده.';
+
+  @override
+  String managerNote(String note) {
+    return 'ملاحظة المدير: $note';
+  }
+
+  @override
+  String get leaveShiftsUnknown =>
+      'معرفناش نشوف ورديات الموظف. الموافقة مش هتغيّر الجدول.';
 }

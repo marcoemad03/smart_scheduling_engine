@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/features/notifications/data/notify.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
@@ -17,7 +16,7 @@ class LeaveRemoteDataSource {
         .collection('leaveRequests')
         .where('employeeId', isEqualTo: employeeId)
         .snapshots()
-        .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
+        .map((s) => s.docs.map((d) => fromDoc(d.id, d.data())).toList());
   }
 
   Stream<List<LeaveRequest>> watchAll() {
@@ -26,7 +25,7 @@ class LeaveRemoteDataSource {
         .orderBy('createdAt', descending: true)
         .limit(200)
         .snapshots()
-        .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList());
+        .map((s) => s.docs.map((d) => fromDoc(d.id, d.data())).toList());
   }
 
   Future<void> add(LeaveRequest request) async {
@@ -46,7 +45,7 @@ class LeaveRemoteDataSource {
     });
   }
 
-  LeaveRequest _fromDoc(String id, Map<String, dynamic> d) {
+  static LeaveRequest fromDoc(String id, Map<String, dynamic> d) {
     return LeaveRequest(
       requestId: d['requestId'] as String? ?? id,
       employeeId: d['employeeId'] as String? ?? '',
@@ -92,8 +91,13 @@ class LeaveViewModel extends StateNotifier<AsyncValue<List<LeaveRequest>>> {
   final String employeeId;
   final bool adminMode;
 
+  /// Who records decisions (the signed-in manager's uid).
+  final String actorId;
+
   LeaveViewModel(this.dataSource,
-      {required this.employeeId, required this.adminMode})
+      {required this.employeeId,
+      required this.adminMode,
+      this.actorId = 'admin'})
       : super(const AsyncValue.loading()) {
     _sub =
         (adminMode ? dataSource.watchAll() : dataSource.watchMine(employeeId))
@@ -145,7 +149,7 @@ class LeaveViewModel extends StateNotifier<AsyncValue<List<LeaveRequest>>> {
       requestId,
       approve ? LeaveStatus.approved.name : LeaveStatus.rejected.name,
       adminNotes,
-      FirebaseAuth.instance.currentUser?.uid ?? 'admin',
+      actorId,
     );
     notifyLeaveDecision(dataSource.firestore, requestId, approve);
   }
@@ -170,5 +174,8 @@ final adminLeavesViewModelProvider =
     LeaveRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: '',
     adminMode: true,
+    actorId: ref.watch(currentUidProvider).isEmpty
+        ? 'admin'
+        : ref.watch(currentUidProvider),
   );
 });

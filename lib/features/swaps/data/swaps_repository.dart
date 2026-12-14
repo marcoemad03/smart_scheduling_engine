@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:reception_workforce_scheduler/features/notifications/data/notify.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';
@@ -36,10 +35,12 @@ class SwapRemoteDataSource {
         .set(_toMap(request));
   }
 
-  Future<void> updateStatus(
-      String swapId, String status, String actedBy) async {
+  Future<void> updateStatus(String swapId, String status, String actedBy,
+      {String? targetEmployeeId, String adminNotes = ''}) async {
     await firestore.collection('swapRequests').doc(swapId).update({
       'status': status,
+      'adminNotes': adminNotes,
+      if (targetEmployeeId != null) 'targetEmployeeId': targetEmployeeId,
       'actedBy': actedBy,
       'actedAt': Timestamp.fromDate(DateTime.now()),
     });
@@ -91,8 +92,13 @@ class SwapViewModel extends StateNotifier<AsyncValue<List<SwapRequest>>> {
   final String employeeId;
   final bool adminMode;
 
+  /// Who records decisions (the signed-in manager's uid).
+  final String actorId;
+
   SwapViewModel(this.dataSource,
-      {required this.employeeId, required this.adminMode})
+      {required this.employeeId,
+      required this.adminMode,
+      this.actorId = 'admin'})
       : super(const AsyncValue.loading()) {
     _sub =
         (adminMode ? dataSource.watchAll() : dataSource.watchMine(employeeId))
@@ -131,11 +137,20 @@ class SwapViewModel extends StateNotifier<AsyncValue<List<SwapRequest>>> {
     ));
   }
 
-  Future<void> act({required String swapId, required bool approve}) async {
+  /// Records the decision. On approval, [targetEmployeeId] is the colleague
+  /// who now has the shift (the schedule is changed before this is called).
+  Future<void> act({
+    required String swapId,
+    required bool approve,
+    String? targetEmployeeId,
+    String adminNotes = '',
+  }) async {
     await dataSource.updateStatus(
       swapId,
       approve ? SwapStatus.approved.name : SwapStatus.rejected.name,
-      FirebaseAuth.instance.currentUser?.uid ?? 'admin',
+      actorId,
+      targetEmployeeId: targetEmployeeId,
+      adminNotes: adminNotes,
     );
     notifySwapDecision(dataSource.firestore, swapId, approve);
   }
@@ -158,5 +173,8 @@ final adminSwapsViewModelProvider =
     SwapRemoteDataSource(firestore: ref.watch(firebaseFirestoreProvider)),
     employeeId: '',
     adminMode: true,
+    actorId: ref.watch(currentUidProvider).isEmpty
+        ? 'admin'
+        : ref.watch(currentUidProvider),
   );
 });

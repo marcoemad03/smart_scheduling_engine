@@ -75,7 +75,7 @@ class ScheduleRemoteDataSource {
     final data = schedule.toJson();
     data['updatedAt'] = FieldValue.serverTimestamp();
     bool written;
-    if (_transactionsCrash) {
+    if (transactionsCrash) {
       // The Windows Firestore plugin closes the app inside runTransaction, so
       // the desktop app checks first and then writes (a tiny race window).
       written =
@@ -142,7 +142,8 @@ class ScheduleRemoteDataSource {
     return remote.millisecondsSinceEpoch > loaded.millisecondsSinceEpoch + 2000;
   }
 
-  static bool get _transactionsCrash =>
+  /// The Windows Firestore plugin closes the app inside runTransaction.
+  static bool get transactionsCrash =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
   String _docId(DateTime weekStart) {

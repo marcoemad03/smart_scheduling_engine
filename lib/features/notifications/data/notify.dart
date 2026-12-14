@@ -93,14 +93,12 @@ void notifySwapDecision(FirebaseFirestore db, String swapId, bool approved) {
     try {
       final d = (await db.collection('swapRequests').doc(swapId).get()).data();
       if (d == null) return;
-      final people = {
-        d['requestingEmployeeId'] as String? ?? '',
-        if (approved) d['targetEmployeeId'] as String? ?? '',
-      }..remove('');
+      final requester = d['requestingEmployeeId'] as String? ?? '';
+      final taker = approved ? d['targetEmployeeId'] as String? ?? '' : '';
       final batch = db.batch();
-      for (final id in people) {
+      if (requester.isNotEmpty) {
         batch.set(db.collection('notifications').doc(), {
-          'userId': id,
+          'userId': requester,
           'title': '',
           'body': '',
           'type': approved ? 'swap_approved' : 'swap_rejected',
@@ -110,7 +108,39 @@ void notifySwapDecision(FirebaseFirestore db, String swapId, bool approved) {
             'from': d['preferredDatetime'],
         });
       }
-      if (people.isNotEmpty) await batch.commit();
+      // The colleague taking over learns about their new shift.
+      if (taker.isNotEmpty && taker != requester) {
+        batch.set(db.collection('notifications').doc(),
+            _shiftAssigned(taker, d['preferredDatetime']));
+      }
+      if (requester.isNotEmpty || taker.isNotEmpty) await batch.commit();
+    } catch (_) {}
+  }());
+}
+
+Map<String, dynamic> _shiftAssigned(String employeeId, Object? start) => {
+      'userId': employeeId,
+      'title': '',
+      'body': '',
+      'type': 'shift_assigned',
+      'isRead': false,
+      'createdAt': Timestamp.now(),
+      if (start is Timestamp) 'from': start,
+    };
+
+/// Tells colleagues that they took over shifts (for example from someone on
+/// leave): one notification per shift.
+void notifyShiftsAssigned(
+    FirebaseFirestore db, List<(String employeeId, DateTime start)> shifts) {
+  if (shifts.isEmpty) return;
+  unawaited(() async {
+    try {
+      final batch = db.batch();
+      for (final (employeeId, start) in shifts) {
+        batch.set(db.collection('notifications').doc(),
+            _shiftAssigned(employeeId, Timestamp.fromDate(start)));
+      }
+      await batch.commit();
     } catch (_) {}
   }());
 }

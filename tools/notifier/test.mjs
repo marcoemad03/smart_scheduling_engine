@@ -63,3 +63,9 @@ test('managers get a clear text for new requests', async () => {
   assert.match(swap.title, /طلب تبديل جديد من موظف/);
   assert.match(swap.body, /١٦|16/);
 });
+
+test('a colleague who takes over a shift gets a clear push', () => {
+  const t = notificationText({ type: 'shift_assigned', from: Date.UTC(2026, 11, 16, 8) }, 'Africa/Cairo');
+  assert.equal(t.title, 'اتضافتلك وردية جديدة');
+  assert.ok(t.body.length > 0);
+});

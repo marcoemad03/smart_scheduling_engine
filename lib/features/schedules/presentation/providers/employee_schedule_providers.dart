@@ -1,4 +1,5 @@
-import 'package:reception_workforce_scheduler/core/session_providers.dart' show authEpochProvider;
+import 'package:reception_workforce_scheduler/core/session_providers.dart'
+    show authEpochProvider;
 import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reception_workforce_scheduler/core/providers.dart';

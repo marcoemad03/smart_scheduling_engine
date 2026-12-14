@@ -105,6 +105,7 @@ export function notificationText(n, timeZone) {
     case 'leave_rejected': return { title: 'طلب الإجازة اترفض', body: range() };
     case 'swap_approved': return { title: 'تمت الموافقة على التبديل', body: range() };
     case 'swap_rejected': return { title: 'طلب التبديل اترفض', body: range() };
+    case 'shift_assigned': return { title: 'اتضافتلك وردية جديدة', body: range() };
     default: return { title: n.title || 'إشعار جديد', body: n.body || '' };
   }
 }

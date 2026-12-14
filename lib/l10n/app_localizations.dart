@@ -6061,6 +6061,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Would work two shifts back to back'**
   String get blkDailyHours;
+
+  /// No description provided for @ntShiftAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new shift'**
+  String get ntShiftAssigned;
+
+  /// No description provided for @decisionApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get decisionApprove;
+
+  /// No description provided for @decisionReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get decisionReject;
+
+  /// No description provided for @decisionNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the employee (optional)'**
+  String get decisionNotesLabel;
+
+  /// No description provided for @leaveApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this leave?'**
+  String get leaveApproveTitle;
+
+  /// No description provided for @leaveRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this leave?'**
+  String get leaveRejectTitle;
+
+  /// No description provided for @leaveNoShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no shifts during this leave.'**
+  String leaveNoShifts(String name);
+
+  /// No description provided for @leaveShiftsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{name} has 1 shift during this leave. Choose who covers it, or leave it empty to fill later.} other{{name} has {count} shifts during this leave. Choose who covers each one, or leave it empty to fill later.}}'**
+  String leaveShiftsIntro(int count, String name);
+
+  /// No description provided for @leaveGapOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty'**
+  String get leaveGapOption;
+
+  /// No description provided for @leaveNoOneFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is free for this shift — it will stay empty.'**
+  String get leaveNoOneFree;
+
+  /// No description provided for @leaveApprovedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave approved. Handed over: {moved}. Left empty: {gaps}.'**
+  String leaveApprovedDone(int moved, int gaps);
+
+  /// No description provided for @requestRejectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected. The employee was notified.'**
+  String get requestRejectedDone;
+
+  /// No description provided for @swapApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this swap?'**
+  String get swapApproveTitle;
+
+  /// No description provided for @swapRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this swap?'**
+  String get swapRejectTitle;
+
+  /// No description provided for @swapWhoTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Who takes this shift?'**
+  String get swapWhoTakes;
+
+  /// No description provided for @swapRequestedBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, whom the employee asked for, can\'t take it: {reason}'**
+  String swapRequestedBusy(String name, String reason);
+
+  /// No description provided for @swapNoOneFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can take this shift without breaking a rule. You can reject the request or change the schedule by hand.'**
+  String get swapNoOneFree;
+
+  /// No description provided for @swapShiftGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This shift is no longer on the schedule, so it can\'t be swapped.'**
+  String get swapShiftGone;
+
+  /// No description provided for @swapApprovedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. {name} now has the shift, and both were notified.'**
+  String swapApprovedDone(String name);
+
+  /// No description provided for @swapAskedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for: {name}'**
+  String swapAskedFor(String name);
+
+  /// No description provided for @swapPickColleague.
+  ///
+  /// In en, this message translates to:
+  /// **'A colleague (optional)'**
+  String get swapPickColleague;
+
+  /// No description provided for @swapAnyColleague.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone free — the manager picks'**
+  String get swapAnyColleague;
+
+  /// No description provided for @swapColleagueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only colleagues free at that time are listed.'**
+  String get swapColleagueHint;
+
+  /// No description provided for @managerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager\'s note: {note}'**
+  String managerNote(String note);
+
+  /// No description provided for @leaveShiftsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check this employee\'s shifts. Approving won\'t change the schedule.'**
+  String get leaveShiftsUnknown;
 }
 
 class _AppLocalizationsDelegate

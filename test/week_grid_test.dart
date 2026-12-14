@@ -191,11 +191,11 @@ void main() {
     final c = _container(_seed([_shift('s1', 'e1', 0)]));
     await _pump(tester, c);
     final rowE3 = tester.getCenter(find.text('Name e3'));
-    await _dragTo(tester, _chip,
-        Offset(_dayColumn(tester, 2).dx, rowE3.dy));
+    await _dragTo(tester, _chip, Offset(_dayColumn(tester, 2).dx, rowE3.dy));
     final s = _all(c).single;
     expect(s.employeeId, 'e3');
-    expect(s.scheduledDate.weekday, _monday.add(const Duration(days: 2)).weekday);
+    expect(
+        s.scheduledDate.weekday, _monday.add(const Duration(days: 2)).weekday);
     expect(s.startDateTime.hour, 8);
     expect(find.text('Shift moved'), findsOneWidget);
   });
@@ -204,8 +204,7 @@ void main() {
     final c = _container(_seed([_shift('s1', 'e1', 0), _shift('s2', 'e2', 0)]));
     await _pump(tester, c);
     final rowE2 = tester.getCenter(find.text('Name e2'));
-    await _dragTo(tester, _chip,
-        Offset(_dayColumn(tester, 0).dx, rowE2.dy));
+    await _dragTo(tester, _chip, Offset(_dayColumn(tester, 0).dx, rowE2.dy));
     final byId = {for (final a in _all(c)) a.id: a.employeeId};
     expect(byId, {'s1': 'e2', 's2': 'e1'});
     expect(find.text('Shifts swapped'), findsOneWidget);

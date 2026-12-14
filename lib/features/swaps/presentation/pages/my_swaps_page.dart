@@ -10,6 +10,14 @@ import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/features/swaps/data/swaps_repository.dart';
 import 'package:reception_workforce_scheduler/features/swaps/domain/entities/swap_request.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/employee_schedule_providers.dart';
+import 'package:reception_workforce_scheduler/core/widgets/decision_dialogs.dart';
+import 'package:reception_workforce_scheduler/features/employees/data/employees_repository.dart';
+import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_changes.dart';
+import 'package:reception_workforce_scheduler/features/schedules/domain/services/schedule_generator.dart';
+import 'package:reception_workforce_scheduler/features/settings/data/system_settings_repository.dart';
+import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
 
 /// Employee page: request a shift swap for one of MY published shifts and
 /// view swap request history.
@@ -45,7 +53,8 @@ class MySwapsPage extends ConsumerWidget {
                 .showTop(SnackBar(content: Text(l10n.noUpcomingShiftsSwap)));
             return;
           }
-          _showSwapDialog(context, ref, myShifts);
+          _showSwapDialog(
+              context, ref, myShifts, week.publishedSchedule!.assignments);
         },
       ),
       body: swapsAsync.when(
@@ -74,10 +83,13 @@ class MySwapsPage extends ConsumerWidget {
                   leading: const Icon(Icons.swap_horiz_outlined),
                   title: Text(l10n.shiftOn(DateFormat('EEE, MMM d • HH:mm')
                       .format(r.preferredDatetime))),
-                  subtitle: Text(r.notes.isEmpty
-                      ? l10n
-                          .requestedOn(DateFormat('MMM d').format(r.createdAt))
-                      : r.notes),
+                  subtitle: Text([
+                    r.notes.isEmpty
+                        ? l10n.requestedOn(
+                            DateFormat('MMM d').format(r.createdAt))
+                        : r.notes,
+                    if (r.adminNotes.isNotEmpty) l10n.managerNote(r.adminNotes),
+                  ].join('\n')),
                   trailing: _statusChip(context, r.status),
                 ),
               );
@@ -110,10 +122,24 @@ class MySwapsPage extends ConsumerWidget {
     );
   }
 
-  void _showSwapDialog(BuildContext context, WidgetRef ref, List myShifts) {
+  void _showSwapDialog(BuildContext context, WidgetRef ref,
+      List<ScheduleAssignment> myShifts, List<ScheduleAssignment> week) {
     final l10n = AppLocalizations.of(context)!;
-    dynamic selected = myShifts.first;
+    var selected = myShifts.first;
+    var colleague = '';
     final notesController = TextEditingController();
+    final employees =
+        ref.read(employeesViewModelProvider).valueOrNull ?? const <Employee>[];
+    final settings = ref.read(systemSettingsViewModelProvider).valueOrNull ??
+        SystemSettings.defaults();
+    // Colleagues who are free by the schedule's rules. Leaves and
+    // availability are private, so the manager still checks those.
+    List<GapCandidate> free(ScheduleAssignment shift) => colleaguesFor(
+          shift: shift,
+          employees: employees,
+          week: week,
+          settings: settings,
+        );
 
     showDialog(
       context: context,
@@ -125,20 +151,47 @@ class MySwapsPage extends ConsumerWidget {
             Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(l10n.selectYourShift)),
-            StatefulBuilder(
-              builder: (ctx2, setDialog) => DropdownButton<dynamic>(
-                value: selected,
-                isExpanded: true,
-                items: myShifts
-                    .map((s) => DropdownMenuItem(
-                          value: s,
-                          child: Text(DateFormat('EEE, MMM d • HH:mm')
-                              .format(s.startDateTime)),
-                        ))
-                    .toList(),
-                onChanged: (v) => setDialog(() => selected = v),
-              ),
-            ),
+            StatefulBuilder(builder: (ctx2, setDialog) {
+              final options = free(selected);
+              if (!options.any((c) => c.employee.id == colleague)) {
+                colleague = '';
+              }
+              return Column(mainAxisSize: MainAxisSize.min, children: [
+                DropdownButton<ScheduleAssignment>(
+                  value: selected,
+                  isExpanded: true,
+                  items: myShifts
+                      .map((s) => DropdownMenuItem(
+                            value: s,
+                            child: Text(shiftWindowLabel(
+                                l10n, s.startDateTime, s.endDateTime)),
+                          ))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setDialog(() => selected = v);
+                  },
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(selected.id),
+                  initialValue: colleague,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.swapPickColleague,
+                    helperText: l10n.swapColleagueHint,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                        value: '', child: Text(l10n.swapAnyColleague)),
+                    for (final c in options)
+                      DropdownMenuItem(
+                          value: c.employee.id,
+                          child: Text(c.employee.fullName)),
+                  ],
+                  onChanged: (v) => setDialog(() => colleague = v ?? ''),
+                ),
+              ]);
+            }),
             const SizedBox(height: 12),
             TextField(
               controller: notesController,
@@ -159,6 +212,7 @@ class MySwapsPage extends ConsumerWidget {
               ref.read(mySwapsViewModelProvider.notifier).submit(
                     assignmentId: selected.id,
                     shiftStart: selected.startDateTime,
+                    targetEmployeeId: colleague,
                     notes: notesController.text.trim(),
                   );
               Navigator.pop(ctx);

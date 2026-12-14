@@ -8,7 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/features/leaves/data/leaves_repository.dart';
 import 'package:reception_workforce_scheduler/features/leaves/domain/entities/leave_request.dart';
-import 'package:reception_workforce_scheduler/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:reception_workforce_scheduler/core/widgets/decision_dialogs.dart';
+import 'package:reception_workforce_scheduler/features/leaves/presentation/widgets/leave_approval_dialog.dart';
 
 class AdminLeaveRequestsPage extends ConsumerWidget {
   const AdminLeaveRequestsPage({super.key});
@@ -17,8 +18,6 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(adminLeavesViewModelProvider);
     final names = ref.watch(employeeNamesProvider);
-    final notifier = ref.read(adminLeavesViewModelProvider.notifier);
-    final notifications = ref.watch(notificationRepositoryProvider);
     final l10n = AppLocalizations.of(context)!;
     final typeNames = {
       LeaveType.vacation: l10n.vacation,
@@ -61,54 +60,36 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
               final pending = r.status == LeaveStatus.pending;
               return Card(
                 margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: const Icon(Icons.event_busy_outlined),
-                  title: Text(
-                      '${l10n.employeeIdLabel(employeeLabel(names, r.employeeId))} • '
-                      '${DateFormat('MMM d').format(r.startDateTime)} → ${DateFormat('MMM d').format(r.endDateTime)}'),
-                  subtitle: Text(
-                      '${typeNames[r.type] ?? r.type.name} • ${r.notes.isEmpty ? l10n.noNotes : r.notes}'),
-                  trailing: pending
-                      ? Row(mainAxisSize: MainAxisSize.min, children: [
-                          IconButton(
-                            icon: const Icon(Icons.check_circle,
-                                color: Colors.green),
-                            tooltip: l10n.approve,
-                            onPressed: () {
-                              notifier.act(
-                                  requestId: r.requestId, approve: true);
-                              notifications.send(
-                                userId: r.employeeId,
-                                title: l10n.leaveApprovedTitle,
-                                body: l10n.leaveApprovedBody(
-                                    typeNames[r.type] ?? r.type.name,
-                                    DateFormat('MMM d')
-                                        .format(r.startDateTime)),
-                                type: 'leave_approved',
-                              );
-                            },
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.cancel, color: Colors.red),
-                            tooltip: l10n.reject,
-                            onPressed: () {
-                              notifier.act(
-                                  requestId: r.requestId, approve: false);
-                              notifications.send(
-                                userId: r.employeeId,
-                                title: l10n.leaveRejectedTitle,
-                                body: l10n.leaveRejectedBody(
-                                    typeNames[r.type] ?? r.type.name,
-                                    DateFormat('MMM d')
-                                        .format(r.startDateTime)),
-                                type: 'leave_rejected',
-                              );
-                            },
-                          ),
-                        ])
-                      : Chip(
-                          label: Text(statusNames[r.status] ?? r.status.name)),
-                ),
+                child: Column(children: [
+                  ListTile(
+                    leading: const Icon(Icons.event_busy_outlined),
+                    title: Text(
+                        '${l10n.employeeIdLabel(employeeLabel(names, r.employeeId))} • '
+                        '${DateFormat('MMM d').format(r.startDateTime)} → ${DateFormat('MMM d').format(r.endDateTime)}'),
+                    subtitle: Text([
+                      '${typeNames[r.type] ?? r.type.name} • ${r.notes.isEmpty ? l10n.noNotes : r.notes}',
+                      if (r.adminNotes.isNotEmpty)
+                        l10n.managerNote(r.adminNotes),
+                    ].join('\n')),
+                    trailing: pending
+                        ? null
+                        : Chip(
+                            label:
+                                Text(statusNames[r.status] ?? r.status.name)),
+                  ),
+                  if (pending)
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: DecisionButtons(
+                          onApprove: () => approveLeave(context, ref, r),
+                          onReject: () => rejectLeave(context, ref, r),
+                        ),
+                      ),
+                    ),
+                ]),
               );
             },
           );
