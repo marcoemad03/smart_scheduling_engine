@@ -76,7 +76,7 @@ export function reminderText(kind, firstName) {
 
 function formatDate(ms, timeZone) {
   try {
-    return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', timeZone })
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', timeZone })
       .format(new Date(ms));
   } catch {
     return new Date(ms).toISOString().slice(0, 10);
@@ -116,7 +116,7 @@ export function requestText(kind, firstName, r) {
   const day = (ts) => {
     const ms = ts?.toMillis?.();
     if (!ms) return '';
-    return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }).format(new Date(ms));
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }).format(new Date(ms));
   };
   if (kind === 'leave') {
     return { title: `طلب إجازة جديد من ${who}`, body: `من ${day(r.startDateTime)} — افتح «الإجازات» للموافقة أو الرفض.` };

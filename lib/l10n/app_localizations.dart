@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @firebaseInitFailed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to initialize Firebase'**
+  /// **'The app couldn\'t start. Check your internet and reload.'**
   String get firebaseInitFailed;
 
   /// No description provided for @cancel.
@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// No description provided for @authEmailSigninDisabled.
   ///
   /// In en, this message translates to:
-  /// **'Email/password sign-in is not enabled for this Firebase project.'**
+  /// **'Signing in with email is turned off for this app. Ask the person who set it up.'**
   String get authEmailSigninDisabled;
 
   /// No description provided for @authSigninFailedGeneric.
@@ -2495,7 +2495,7 @@ abstract class AppLocalizations {
   /// No description provided for @generateAccountDesc.
   ///
   /// In en, this message translates to:
-  /// **'An email/password sign-in account will be created in Firebase Authentication.'**
+  /// **'They will sign in to the app with this email and password.'**
   String get generateAccountDesc;
 
   /// No description provided for @temporaryPassword.
@@ -2531,7 +2531,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordNeverStored.
   ///
   /// In en, this message translates to:
-  /// **'The password is a Firebase Authentication credential only - it is never stored in Firestore.'**
+  /// **'We don\'t keep the password anywhere you can see it. Give it to the employee now; they can change it later.'**
   String get passwordNeverStored;
 
   /// No description provided for @colAccount.
@@ -2993,7 +2993,7 @@ abstract class AppLocalizations {
   /// No description provided for @firebaseOfflineBanner.
   ///
   /// In en, this message translates to:
-  /// **'Firebase is not configured. Running in offline mode.'**
+  /// **'Not connected to the server. Running offline.'**
   String get firebaseOfflineBanner;
 
   /// No description provided for @navHelp.
@@ -6307,6 +6307,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom time'**
   String get customTimeOption;
+
+  /// No description provided for @shiftsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No shifts} =1{1 shift} other{{count} shifts}}'**
+  String shiftsCount(int count);
+
+  /// No description provided for @puHowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'How to turn them on'**
+  String get puHowButton;
+
+  /// No description provided for @puHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn notifications back on'**
+  String get puHowTitle;
+
+  /// No description provided for @puHowSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Tap the lock (or settings) icon next to the site address.\n2. Open Notifications and choose Allow.\n3. Come back here and tap \"I turned them on\".\n\nOn a phone app from the Home Screen: open the phone\'s Settings, then Notifications, find this app and allow it.'**
+  String get puHowSteps;
+
+  /// No description provided for @puCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'I turned them on'**
+  String get puCheckAgain;
+
+  /// No description provided for @lateCheckInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re late'**
+  String get lateCheckInTitle;
+
+  /// No description provided for @lateCheckInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shift started {late} ago. Checking in now records the lateness, and your manager will see it. Tell them the reason directly if you need to.'**
+  String lateCheckInBody(String late);
+
+  /// No description provided for @checkInNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in now'**
+  String get checkInNow;
 }
 
 class _AppLocalizationsDelegate

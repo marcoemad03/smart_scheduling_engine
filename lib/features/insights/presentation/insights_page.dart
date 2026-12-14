@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
@@ -270,7 +271,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
           children: [
             Row(children: [
               Expanded(child: Text(p.name, style: theme.textTheme.titleSmall)),
-              Text('${p.hours.toStringAsFixed(0)}h',
+              Text(formatHours(l10n, p.hours.round()),
                   style: theme.textTheme.titleMedium),
             ]),
             const SizedBox(height: AppSpacing.xs),
@@ -287,7 +288,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
               '${l10n.inNights}: ${p.nights}',
               '${l10n.inWeekends}: ${p.weekends}',
               if (p.overtimeHours > 0)
-                '${l10n.inOvertime}: ${p.overtimeHours.toStringAsFixed(0)}h',
+                '${l10n.inOvertime}: ${formatHours(l10n, p.overtimeHours.round())}',
             ].join(' · ')),
           ],
         ),

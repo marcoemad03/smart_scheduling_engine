@@ -2,7 +2,7 @@
   "@@locale": "ar",
   "appName": "جدول الاستقبال",
   "startingApp": "جارٍ تشغيل جدول الاستقبال…",
-  "firebaseInitFailed": "فشل في تهيئة Firebase",
+  "firebaseInitFailed": "البرنامج معرفش يشتغل. اتأكد من النت واعمل تحديث للصفحة.",
 
   "cancel": "إلغاء",
   "save": "حفظ",
@@ -36,7 +36,7 @@
   "authAccountDisabled": "تم تعطيل هذا الحساب.",
   "authTooManyAttempts": "محاولات كثيرة جداً. انتظر قليلاً ثم حاول مرة أخرى.",
   "authNetworkError": "خطأ في الشبكة. تحقق من اتصالك وحاول مرة أخرى.",
-  "authEmailSigninDisabled": "تسجيل الدخول بالبريد الإلكتروني غير مُفعّل في مشروع Firebase هذا.",
+  "authEmailSigninDisabled": "الدخول بالإيميل مقفول في البرنامج ده. كلّم اللي ركّب البرنامج.",
   "authSigninFailedGeneric": "فشل تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور ثم حاول مرة أخرى.",
   "authSigninFailedCode": "فشل تسجيل الدخول ({code}).",
   "@authSigninFailedCode": { "placeholders": { "code": { "type": "String" } } },
@@ -468,13 +468,13 @@
 
   "accountSection": "الحساب",
   "generateAccount": "إنشاء حساب دخول",
-  "generateAccountDesc": "سيتم إنشاء حساب دخول بالبريد الإلكتروني وكلمة المرور في Firebase Authentication.",
+  "generateAccountDesc": "هيقدر يدخل البرنامج بالإيميل وكلمة المرور دي.",
   "temporaryPassword": "كلمة مرور مؤقتة",
   "confirmPassword": "تأكيد كلمة المرور",
   "generatePassword": "توليد",
   "passwordMismatch": "كلمتا المرور غير متطابقتين",
   "passwordMinLength": "6 أحرف على الأقل",
-  "passwordNeverStored": "كلمة المرور بيانات مصادقة Firebase فقط — لا تُخزَّن أبداً في Firestore.",
+  "passwordNeverStored": "كلمة المرور مش بتتحفظ في أي مكان تقدر تشوفه. اديها للموظف دلوقتي، ويقدر يغيّرها بعدين.",
   "colAccount": "الحساب",
   "colShiftsWeek": "الورديات",
   "accountLinked": "مرتبط",
@@ -563,7 +563,7 @@
   "addPreferredArea": "إضافة منطقة لقائمة التفضيل",
   "more": "المزيد",
   "cannotRemoveOwnAdminRole": "لا يمكنك إزالة صلاحية المدير من حسابك.",
-  "firebaseOfflineBanner": "Firebase غير مُعدّ. التطبيق يعمل بدون اتصال.",
+  "firebaseOfflineBanner": "مش متوصل بالسيرفر. البرنامج شغال من غير نت.",
   "navHelp": "مركز الشرح",
   "groupOverview": "نظرة عامة",
   "groupScheduling": "الجدولة",
@@ -1208,5 +1208,16 @@
   "blockPublishDesc": "لو مقفولة، النشر هيعرض المشاكل ويطلب منك تأكيد.",
 
   "shiftTemplate": "الوردية",
-  "customTimeOption": "وقت تاني"
+  "customTimeOption": "وقت تاني",
+
+  "shiftsCount": "{count, plural, =0{مفيش ورديات} =1{وردية واحدة} =2{ورديتين} few{{count} ورديات} other{{count} وردية}}",
+
+  "puHowButton": "إزاي أفتحها",
+  "puHowTitle": "إزاي ترجّع الإشعارات",
+  "puHowSteps": "1. دوس على علامة القفل (أو الإعدادات) جنب عنوان الموقع.\n2. افتح «الإشعارات» واختار «سماح».\n3. ارجع هنا ودوس «فتحتها».\n\nلو فاتح البرنامج من أيقونة على شاشة الموبايل: افتح إعدادات الموبايل، وبعدين «الإشعارات»، ودوّر على البرنامج واسمح له.",
+  "puCheckAgain": "فتحتها",
+
+  "lateCheckInTitle": "إنت متأخر",
+  "lateCheckInBody": "ورديتك بدأت من {late}. لو بصمت دلوقتي هيتسجل التأخير والمدير هيشوفه. لو فيه سبب قوله للمدير.",
+  "checkInNow": "ابصم دلوقتي"
 }

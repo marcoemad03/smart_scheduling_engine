@@ -15,7 +15,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startingApp => 'Starting Reception Scheduler…';
 
   @override
-  String get firebaseInitFailed => 'Failed to initialize Firebase';
+  String get firebaseInitFailed =>
+      'The app couldn\'t start. Check your internet and reload.';
 
   @override
   String get cancel => 'Cancel';
@@ -110,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authEmailSigninDisabled =>
-      'Email/password sign-in is not enabled for this Firebase project.';
+      'Signing in with email is turned off for this app. Ask the person who set it up.';
 
   @override
   String get authSigninFailedGeneric =>
@@ -1311,7 +1312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generateAccountDesc =>
-      'An email/password sign-in account will be created in Firebase Authentication.';
+      'They will sign in to the app with this email and password.';
 
   @override
   String get temporaryPassword => 'Temporary password';
@@ -1330,7 +1331,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordNeverStored =>
-      'The password is a Firebase Authentication credential only - it is never stored in Firestore.';
+      'We don\'t keep the password anywhere you can see it. Give it to the employee now; they can change it later.';
 
   @override
   String get colAccount => 'Account';
@@ -1586,7 +1587,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firebaseOfflineBanner =>
-      'Firebase is not configured. Running in offline mode.';
+      'Not connected to the server. Running offline.';
 
   @override
   String get navHelp => 'Help & guide';
@@ -3652,4 +3653,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customTimeOption => 'Custom time';
+
+  @override
+  String shiftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shifts',
+      one: '1 shift',
+      zero: 'No shifts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get puHowButton => 'How to turn them on';
+
+  @override
+  String get puHowTitle => 'Turn notifications back on';
+
+  @override
+  String get puHowSteps =>
+      '1. Tap the lock (or settings) icon next to the site address.\n2. Open Notifications and choose Allow.\n3. Come back here and tap \"I turned them on\".\n\nOn a phone app from the Home Screen: open the phone\'s Settings, then Notifications, find this app and allow it.';
+
+  @override
+  String get puCheckAgain => 'I turned them on';
+
+  @override
+  String get lateCheckInTitle => 'You\'re late';
+
+  @override
+  String lateCheckInBody(String late) {
+    return 'Your shift started $late ago. Checking in now records the lateness, and your manager will see it. Tell them the reason directly if you need to.';
+  }
+
+  @override
+  String get checkInNow => 'Check in now';
 }

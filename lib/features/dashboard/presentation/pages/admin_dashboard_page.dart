@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/session_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:reception_workforce_scheduler/l10n/app_localizations.dart';
@@ -193,9 +194,15 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
             Icons.flag_outlined, Colors.teal, cardWidth),
         _kpi(
             l10n.coverage,
-            '${todayResult.coveragePercentage.toStringAsFixed(1)}%',
+            // Nothing needed today (or no setup yet): no percentage to show,
+            // rather than a misleading 100% (F7).
+            todayResult.hasRequirements
+                ? '${todayResult.coveragePercentage.toStringAsFixed(1)}%'
+                : '—',
             Icons.donut_large,
-            statusColorOf(todayResult.status),
+            todayResult.hasRequirements
+                ? statusColorOf(todayResult.status)
+                : Colors.grey,
             cardWidth),
         _kpi(
             l10n.pendingRequests,
@@ -213,11 +220,15 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
             Icons.trending_up, Colors.orange, cardWidth),
         _kpi(l10n.scheduleConflicts, '$errorConflicts', Icons.warning_amber,
             errorConflicts > 0 ? Colors.red : Colors.green, cardWidth),
-        _kpi(l10n.totalWeeklyHours, '${totalHours.toStringAsFixed(1)}h',
-            Icons.schedule, Colors.purple, cardWidth),
+        _kpi(
+            l10n.totalWeeklyHours,
+            formatHours(l10n, double.parse(totalHours.toStringAsFixed(1))),
+            Icons.schedule,
+            Colors.purple,
+            cardWidth),
         _kpi(
             l10n.overtime,
-            '${totalOvertime.toStringAsFixed(1)}h',
+            formatHours(l10n, double.parse(totalOvertime.toStringAsFixed(1))),
             Icons.trending_flat,
             totalOvertime > 0 ? Colors.deepOrange : Colors.grey,
             cardWidth),
@@ -470,7 +481,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                       DataCell(Text('${w.longShifts}')),
                       DataCell(Text(
                         w.overtimeHours > 0
-                            ? '+${w.overtimeHours.toStringAsFixed(1)}h'
+                            ? '+${formatHours(l10n, double.parse(w.overtimeHours.toStringAsFixed(1)))}'
                             : '-',
                         style: TextStyle(
                             color:

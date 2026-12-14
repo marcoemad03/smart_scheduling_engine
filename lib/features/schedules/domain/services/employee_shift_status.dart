@@ -1,17 +1,21 @@
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 
+/// Where the employee stands today. Screens turn it into words in the
+/// reader's language.
+enum TodayState { workingNow, notStartedYet, finished, dayOff, noUpcoming }
+
 /// Pure Dart helper that derives an employee's live shift situation.
 /// UI-independent so it can be unit tested and reused elsewhere.
 class EmployeeShiftStatus {
   final ScheduleAssignment? currentShift;
   final ScheduleAssignment? nextShift;
-  final String todayLabel;
+  final TodayState today;
   final bool isWorking;
 
   const EmployeeShiftStatus({
     this.currentShift,
     this.nextShift,
-    required this.todayLabel,
+    required this.today,
     required this.isWorking,
   });
 
@@ -35,21 +39,21 @@ class EmployeeShiftStatus {
     final next = assignments.where((a) => a.startDateTime.isAfter(now)).toList()
       ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
 
-    String label;
+    final TodayState label;
     if (current != null) {
-      label = 'Working now';
+      label = TodayState.workingNow;
     } else if (todays.any((a) => a.startDateTime.isAfter(now))) {
-      label = 'Not started yet';
+      label = TodayState.notStartedYet;
     } else if (todays.isNotEmpty) {
-      label = 'Finished for today';
+      label = TodayState.finished;
     } else {
-      label = next.isEmpty ? 'No upcoming shifts' : 'Day off';
+      label = next.isEmpty ? TodayState.noUpcoming : TodayState.dayOff;
     }
 
     return EmployeeShiftStatus(
       currentShift: current,
       nextShift: next.isEmpty ? null : next.first,
-      todayLabel: label,
+      today: label,
       isWorking: current != null,
     );
   }

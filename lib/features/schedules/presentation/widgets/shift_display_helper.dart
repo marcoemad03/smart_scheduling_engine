@@ -33,14 +33,4 @@ class ShiftDisplayHelper {
     }
     return Icons.wb_sunny_outlined;
   }
-
-  static String getShiftDurationDisplay(ScheduleAssignment assignment) {
-    final duration = assignment.duration;
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes % 60;
-
-    if (hours > 0 && minutes > 0) return '${hours}h ${minutes}m';
-    if (hours > 0) return '${hours}h';
-    return '${minutes}m';
-  }
 }

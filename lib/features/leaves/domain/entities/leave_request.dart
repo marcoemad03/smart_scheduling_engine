@@ -12,6 +12,9 @@ class LeaveRequest {
   final String approvedBy;
   final DateTime approvedAt;
 
+  /// A single day off rather than a leave.
+  final bool isDayOff;
+
   LeaveRequest({
     required this.requestId,
     required this.employeeId,
@@ -24,6 +27,7 @@ class LeaveRequest {
     required this.createdAt,
     required this.approvedBy,
     required this.approvedAt,
+    this.isDayOff = false,
   });
 }
 

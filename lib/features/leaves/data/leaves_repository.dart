@@ -45,8 +45,14 @@ class LeaveRemoteDataSource {
     });
   }
 
+  /// Old requests marked a day off with this prefix in the notes.
+  static const _legacyDayOff = '[Day off]';
+
   static LeaveRequest fromDoc(String id, Map<String, dynamic> d) {
+    final rawNotes = d['notes'] as String? ?? '';
+    final legacy = rawNotes.startsWith(_legacyDayOff);
     return LeaveRequest(
+      isDayOff: d['isDayOff'] == true || legacy,
       requestId: d['requestId'] as String? ?? id,
       employeeId: d['employeeId'] as String? ?? '',
       type: LeaveType.values.firstWhere(
@@ -57,7 +63,8 @@ class LeaveRemoteDataSource {
       status: LeaveStatus.values.firstWhere(
           (e) => e.name == (d['status'] as String? ?? 'pending'),
           orElse: () => LeaveStatus.pending),
-      notes: d['notes'] as String? ?? '',
+      notes:
+          legacy ? rawNotes.substring(_legacyDayOff.length).trim() : rawNotes,
       adminNotes: d['adminNotes'] as String? ?? '',
       createdAt: d['createdAt'] != null
           ? (d['createdAt'] as Timestamp).toDate()
@@ -78,6 +85,7 @@ class LeaveRemoteDataSource {
         'status': r.status.name,
         'notes': r.notes,
         'adminNotes': r.adminNotes,
+        if (r.isDayOff) 'isDayOff': true,
         'createdAt': Timestamp.fromDate(r.createdAt),
         'approvedBy': r.approvedBy,
         'approvedAt': r.approvedAt.isAfter(DateTime(2024))
@@ -131,7 +139,8 @@ class LeaveViewModel extends StateNotifier<AsyncValue<List<LeaveRequest>>> {
       startDateTime: startDateTime,
       endDateTime: endDateTime,
       status: LeaveStatus.pending,
-      notes: isDayOff ? '[Day off] $notes' : notes,
+      notes: notes,
+      isDayOff: isDayOff,
       adminNotes: '',
       createdAt: DateTime.now(),
       approvedBy: '',

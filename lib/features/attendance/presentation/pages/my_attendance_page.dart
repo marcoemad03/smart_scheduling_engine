@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'dart:async';
@@ -177,7 +178,7 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
               Chip(label: Text(l10n.overtimeChip('${r.overtimeMinutes}'))),
             if (canCheckIn)
               FilledButton(
-                onPressed: () => vm.checkIn(r, DateTime.now()),
+                onPressed: () => _checkIn(context, vm, r),
                 child: Text(l10n.checkIn),
               ),
           ]),
@@ -190,6 +191,35 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
         ]),
       ),
     );
+  }
+
+  /// A check-in long after the start is confirmed first, so a wrong tap or
+  /// a forgotten one is not recorded silently (F25).
+  Future<void> _checkIn(
+      BuildContext context, AttendanceViewModel vm, AttendanceRecord r) async {
+    final now = DateTime.now();
+    final late = now.difference(r.scheduledStart);
+    if (late > const Duration(minutes: 30)) {
+      final l10n = AppLocalizations.of(context)!;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          icon: const Icon(Icons.schedule),
+          title: Text(l10n.lateCheckInTitle),
+          content: Text(l10n.lateCheckInBody(formatDuration(l10n, late))),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.cancel)),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.checkInNow)),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    await vm.checkIn(r, DateTime.now());
   }
 
   Widget _plannedActual(String label, String value) => Column(

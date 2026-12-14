@@ -279,7 +279,7 @@ class _EmployeeCard extends ConsumerWidget {
                               tone: Tone.neutral,
                               icon: Icons.schedule),
                           StatusPill(
-                              label: '$shiftsThisWeek ${l10n.colShiftsWeek}',
+                              label: l10n.shiftsCount(shiftsThisWeek),
                               tone:
                                   shiftsThisWeek > 0 ? Tone.info : Tone.neutral,
                               icon: Icons.event_available_outlined),

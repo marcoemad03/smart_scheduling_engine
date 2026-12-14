@@ -280,6 +280,39 @@ class ScheduleAdjustments {
         removed: const {}, moved: {assignmentId: toEmployeeId});
   }
 
+  // ─────────────────────────── employees ───────────────────────────
+
+  /// Takes every shift of [employeeId] off all weeks (and their unpublished
+  /// edits), the same safe way as the other changes (F16). Returns how many
+  /// shifts were removed.
+  Future<int> removeEmployeeShifts(String employeeId) async {
+    bool mine(Map<String, dynamic> m) => m['employeeId'] == employeeId;
+    final gone = <String>{};
+    var removed = 0;
+    final snap = await db.collection('weeklySchedules').get();
+    for (final doc in snap.docs) {
+      final pending =
+          await doc.reference.collection('pending').doc('edits').get();
+      final inWeek = _maps(doc.data()).where(mine).toList();
+      final inEdits = _maps(pending.data()).where(mine).toList();
+      if (inWeek.isEmpty && inEdits.isEmpty) continue;
+      await _changeDoc(
+          doc.reference,
+          (list) => [
+                for (final m in list)
+                  if (!mine(m)) m
+              ]);
+      removed +=
+          inWeek.length > inEdits.length ? inWeek.length : inEdits.length;
+      for (final m in [...inWeek, ...inEdits]) {
+        final id = m['assignmentId'] as String? ?? '';
+        if (id.isNotEmpty) gone.add(id);
+      }
+    }
+    await _syncAttendance(removed: gone, moved: const {});
+    return removed;
+  }
+
   // ───────────────────────────── helpers ─────────────────────────────
 
   Map<String, dynamic> _reassigned(Map<String, dynamic> m, String to) => {
@@ -293,8 +326,13 @@ class ScheduleAdjustments {
   Future<void> _changeWeek(
     DateTime weekStart,
     List<Map<String, dynamic>> Function(List<Map<String, dynamic>>) change,
+  ) =>
+      _changeDoc(_weekRef(weekStart), change);
+
+  Future<void> _changeDoc(
+    DocumentReference<Map<String, dynamic>> ref,
+    List<Map<String, dynamic>> Function(List<Map<String, dynamic>>) change,
   ) async {
-    final ref = _weekRef(weekStart);
     final pendingRef = ref.collection('pending').doc('edits');
     bool same(List<Map<String, dynamic>> a, List<Map<String, dynamic>> b) =>
         a.length == b.length &&

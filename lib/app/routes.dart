@@ -64,11 +64,37 @@ class AppRoutes {
     }
   }
 
+  /// Leaves the login page with a real navigation once the signed-in
+  /// person's role is known, so the address bar and tab follow (F12). A
+  /// redirect on refresh alone can leave the browser showing #/login.
+  static void leaveLoginIfReady() {
+    if (!firebaseAvailable) return;
+    try {
+      final here = router.routerDelegate.currentConfiguration.uri.path;
+      if (here != '/login') return;
+      if (FirebaseAuth.instance.currentUser == null) return;
+      final role = _authNotifier.role;
+      if (role == null) return;
+      final wanted = _wantedPath ?? _lastPath;
+      router.go(wanted != null && _allowed(role, wanted)
+          ? wanted
+          : (role == 'employee' ? '/employee' : '/admin'));
+    } catch (_) {}
+  }
+
+  static bool _watchingLogin = false;
+  static void _watchLogin() {
+    if (_watchingLogin) return;
+    _watchingLogin = true;
+    _authNotifier.addListener(() => scheduleMicrotask(leaveLoginIfReady));
+  }
+
   static final router = GoRouter(
     initialLocation: '/login',
     refreshListenable: firebaseAvailable ? _authNotifier : null,
     redirect: (context, state) {
       if (!firebaseAvailable) return null;
+      _watchLogin();
 
       try {
         final loggedIn = FirebaseAuth.instance.currentUser != null;

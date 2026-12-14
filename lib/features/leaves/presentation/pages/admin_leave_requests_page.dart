@@ -67,7 +67,7 @@ class AdminLeaveRequestsPage extends ConsumerWidget {
                         '${l10n.employeeIdLabel(employeeLabel(names, r.employeeId))} • '
                         '${DateFormat('MMM d').format(r.startDateTime)} → ${DateFormat('MMM d').format(r.endDateTime)}'),
                     subtitle: Text([
-                      '${typeNames[r.type] ?? r.type.name} • ${r.notes.isEmpty ? l10n.noNotes : r.notes}',
+                      '${r.isDayOff ? l10n.dayOff : typeNames[r.type] ?? r.type.name} • ${r.notes.isEmpty ? l10n.noNotes : r.notes}',
                       if (r.adminNotes.isNotEmpty)
                         l10n.managerNote(r.adminNotes),
                     ].join('\n')),

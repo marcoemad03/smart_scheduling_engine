@@ -43,6 +43,37 @@ class _PushCardState extends ConsumerState<PushCard> {
                   : l10n.puFailed)));
   }
 
+  Future<void> _showHow() async {
+    final l10n = AppLocalizations.of(context)!;
+    final again = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.notifications_outlined),
+        title: Text(l10n.puHowTitle),
+        content: Text(l10n.puHowSteps),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.puCheckAgain)),
+        ],
+      ),
+    );
+    if (again != true || !mounted) return;
+    final now = await ref.read(pushServiceProvider).status();
+    if (!mounted) return;
+    if (now == PushStatus.blocked) {
+      ref.invalidate(pushStatusProvider);
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showTop(SnackBar(content: Text(l10n.puBlocked)));
+      return;
+    }
+    await _enable();
+  }
+
   Future<void> _test() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -88,10 +119,14 @@ class _PushCardState extends ConsumerState<PushCard> {
           actionLabel: _busy ? null : l10n.puTurnOn,
           onAction: _busy ? null : _enable,
         ),
+      // The browser will not ask again after a "Block": explain how to
+      // allow it, then check and finish turning it on (F22).
       PushStatus.blocked => InfoBanner(
           tone: Tone.warning,
           icon: Icons.notifications_off_outlined,
           message: l10n.puBlocked,
+          actionLabel: l10n.puHowButton,
+          onAction: _showHow,
         ),
       // An iPhone only gets web notifications from a Home Screen app.
       PushStatus.unsupported when iphone => InfoBanner(

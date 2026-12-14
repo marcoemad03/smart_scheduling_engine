@@ -35,6 +35,9 @@ class LocaleController extends StateNotifier<Locale> {
 
   void _applyIntlLocale(String code) {
     Intl.defaultLocale = code;
+    // One kind of digits everywhere (F25): dates and times use 0-9 like
+    // every other number in the app, never a mix with ٠-٩.
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     if (code == 'ar') {
       // Ensure Arabic date/month symbols are available for DateFormat.
       initializeDateFormatting('ar', null);

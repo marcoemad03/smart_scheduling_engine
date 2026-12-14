@@ -264,6 +264,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               // decide instead of guessing here.
                               if (firebaseAvailable) {
                                 GoRouter.of(context).refresh();
+                                AppRoutes.leaveLoginIfReady();
                               } else if (user.role != UserRole.employee) {
                                 context.go('/admin');
                               } else {

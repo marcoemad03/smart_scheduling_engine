@@ -63,7 +63,7 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
                 itemCount: list.length,
                 itemBuilder: (context, i) {
                   final r = list[i];
-                  final isDayOff = r.notes.startsWith('[Day off]');
+                  final isDayOff = r.isDayOff;
                   return Card(
                     margin: const EdgeInsets.only(bottom: 10),
                     child: ListTile(
@@ -94,6 +94,7 @@ class _MyLeavesPageState extends ConsumerState<MyLeavesPage> {
 
   String _title(LeaveRequest r) {
     final l10n = AppLocalizations.of(context)!;
+    if (r.isDayOff) return l10n.dayOff;
     switch (r.type) {
       case LeaveType.vacation:
         return l10n.vacation;

@@ -7,24 +7,13 @@ import 'package:reception_workforce_scheduler/core/utils/date_time_utils.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/services/employee_shift_status.dart';
 
-/// Maps the domain-layer English status labels to localized strings.
-String _localizedTodayLabel(BuildContext context, String label) {
-  final l10n = AppLocalizations.of(context)!;
-  switch (label) {
-    case 'Working now':
-      return l10n.workingNow;
-    case 'Not started yet':
-      return l10n.notStartedYet;
-    case 'Finished for today':
-      return l10n.finishedForToday;
-    case 'Day off':
-      return l10n.dayOff;
-    case 'No upcoming shifts':
-      return l10n.noUpcomingShifts;
-    default:
-      return label;
-  }
-}
+String _todayText(AppLocalizations l10n, TodayState state) => switch (state) {
+      TodayState.workingNow => l10n.workingNow,
+      TodayState.notStartedYet => l10n.notStartedYet,
+      TodayState.finished => l10n.finishedForToday,
+      TodayState.dayOff => l10n.dayOff,
+      TodayState.noUpcoming => l10n.noUpcomingShifts,
+    };
 
 class TodayShiftCard extends StatelessWidget {
   final EmployeeShiftStatus status;
@@ -55,7 +44,7 @@ class TodayShiftCard extends StatelessWidget {
               const Spacer(),
               Chip(
                 backgroundColor: accent.withValues(alpha: 0.12),
-                label: Text(_localizedTodayLabel(context, status.todayLabel),
+                label: Text(_todayText(l10n, status.today),
                     style:
                         TextStyle(color: accent, fontWeight: FontWeight.w600)),
               ),

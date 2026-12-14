@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/widgets/top_toast.dart';
 import 'package:reception_workforce_scheduler/features/help/help_page.dart';
 import 'package:flutter/material.dart';
@@ -130,7 +131,10 @@ class ScheduleBuilderPage extends ConsumerWidget {
               PopupMenuItem(value: 'copyprev', child: Text(l10n.copyPrevWeek)),
               PopupMenuItem(value: 'savetpl', child: Text(l10n.saveTemplate)),
               PopupMenuItem(value: 'applytpl', child: Text(l10n.applyTemplate)),
-              PopupMenuItem(value: 'save', child: Text(l10n.saveDraft)),
+              PopupMenuItem(
+                  value: 'save',
+                  child: Text(
+                      state.isPublished ? l10n.saveEdits : l10n.saveDraft)),
               PopupMenuItem(
                   value: 'publish',
                   child: Text(state.hasUnpublishedEdits
@@ -294,6 +298,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
 
   Widget _poolCard(BuildContext context, Employee e, double hours, double limit,
       bool overloaded, bool nearLimit, bool dragging) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       color: dragging ? Theme.of(context).colorScheme.primaryContainer : null,
@@ -309,7 +314,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
                   style: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w600)),
               Text(
-                  '${hours.toStringAsFixed(1)}h / ${limit.toStringAsFixed(0)}h',
+                  '${formatHours(l10n, double.parse(hours.toStringAsFixed(1)))} / ${formatHours(l10n, limit.round())}',
                   style: TextStyle(
                       fontSize: 11,
                       color: overloaded
@@ -842,7 +847,7 @@ class ScheduleBuilderPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${l10n.weeklyHours}: ${hours.toStringAsFixed(1)}h / ${limit.toStringAsFixed(0)}h',
+            '${l10n.weeklyHours}: ${formatHours(l10n, double.parse(hours.toStringAsFixed(1)))} / ${formatHours(l10n, limit.round())}',
             style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
           ),
           if (leave != null)

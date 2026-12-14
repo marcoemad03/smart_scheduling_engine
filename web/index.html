@@ -44,11 +44,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     #splash { color: #5b6b6e; }
     #splash .ring { border-color: #dde5e6; border-top-color: #0e7c86; }
-    @media (prefers-color-scheme: dark) {
-      html, body { background: #111b20; }
-      #splash { color: #9fb3b6; }
-      #splash .ring { border-color: #2a3b3e; border-top-color: #6fd3dc; }
-    }
+    /* The app is always light, so the splash is too (no dark flash). */
     @media (prefers-reduced-motion: reduce) { #splash .ring { animation: none; } }
   </style>
 </head>

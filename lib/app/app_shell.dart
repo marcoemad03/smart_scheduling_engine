@@ -118,6 +118,8 @@ class AppShell extends ConsumerWidget {
       body: SafeArea(bottom: false, child: child),
       bottomNavigationBar: NavigationBar(
         selectedIndex: barIndex,
+        // Every tab keeps its name under the icon (F8).
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: (i) {
           if (i < pinned.length) {
             context.go(pinned[i].route);

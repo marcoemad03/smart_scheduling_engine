@@ -29,7 +29,7 @@ void main() {
 
     expect(status.isWorking, isTrue);
     expect(status.currentShift, shift);
-    expect(status.todayLabel, 'Working now');
+    expect(status.today, TodayState.workingNow);
   });
 
   test('not started yet before shift', () {
@@ -43,7 +43,7 @@ void main() {
     expect(status.isWorking, isFalse);
     expect(status.currentShift, isNull);
     expect(status.nextShift, shift);
-    expect(status.todayLabel, 'Not started yet');
+    expect(status.today, TodayState.notStartedYet);
   });
 
   test('finished for today after shift ends', () {
@@ -54,7 +54,7 @@ void main() {
       assignments: [shift],
     );
 
-    expect(status.todayLabel, 'Finished for today');
+    expect(status.today, TodayState.finished);
   });
 
   test('overnight shift counts as working past midnight', () {
@@ -79,7 +79,7 @@ void main() {
     );
 
     expect(status.isWorking, isFalse);
-    expect(status.todayLabel, 'Day off');
+    expect(status.today, TodayState.dayOff);
     expect(status.nextShift, later);
   });
 
@@ -89,7 +89,7 @@ void main() {
       assignments: [],
     );
 
-    expect(status.todayLabel, 'No upcoming shifts');
+    expect(status.today, TodayState.noUpcoming);
     expect(status.nextShift, isNull);
   });
 }

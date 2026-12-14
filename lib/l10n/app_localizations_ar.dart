@@ -15,7 +15,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startingApp => 'جارٍ تشغيل جدول الاستقبال…';
 
   @override
-  String get firebaseInitFailed => 'فشل في تهيئة Firebase';
+  String get firebaseInitFailed =>
+      'البرنامج معرفش يشتغل. اتأكد من النت واعمل تحديث للصفحة.';
 
   @override
   String get cancel => 'إلغاء';
@@ -110,7 +111,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authEmailSigninDisabled =>
-      'تسجيل الدخول بالبريد الإلكتروني غير مُفعّل في مشروع Firebase هذا.';
+      'الدخول بالإيميل مقفول في البرنامج ده. كلّم اللي ركّب البرنامج.';
 
   @override
   String get authSigninFailedGeneric =>
@@ -1304,7 +1305,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get generateAccountDesc =>
-      'سيتم إنشاء حساب دخول بالبريد الإلكتروني وكلمة المرور في Firebase Authentication.';
+      'هيقدر يدخل البرنامج بالإيميل وكلمة المرور دي.';
 
   @override
   String get temporaryPassword => 'كلمة مرور مؤقتة';
@@ -1323,7 +1324,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordNeverStored =>
-      'كلمة المرور بيانات مصادقة Firebase فقط — لا تُخزَّن أبداً في Firestore.';
+      'كلمة المرور مش بتتحفظ في أي مكان تقدر تشوفه. اديها للموظف دلوقتي، ويقدر يغيّرها بعدين.';
 
   @override
   String get colAccount => 'الحساب';
@@ -1577,7 +1578,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get firebaseOfflineBanner =>
-      'Firebase غير مُعدّ. التطبيق يعمل بدون اتصال.';
+      'مش متوصل بالسيرفر. البرنامج شغال من غير نت.';
 
   @override
   String get navHelp => 'مركز الشرح';
@@ -3652,4 +3653,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customTimeOption => 'وقت تاني';
+
+  @override
+  String shiftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وردية',
+      few: '$count ورديات',
+      two: 'ورديتين',
+      one: 'وردية واحدة',
+      zero: 'مفيش ورديات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get puHowButton => 'إزاي أفتحها';
+
+  @override
+  String get puHowTitle => 'إزاي ترجّع الإشعارات';
+
+  @override
+  String get puHowSteps =>
+      '1. دوس على علامة القفل (أو الإعدادات) جنب عنوان الموقع.\n2. افتح «الإشعارات» واختار «سماح».\n3. ارجع هنا ودوس «فتحتها».\n\nلو فاتح البرنامج من أيقونة على شاشة الموبايل: افتح إعدادات الموبايل، وبعدين «الإشعارات»، ودوّر على البرنامج واسمح له.';
+
+  @override
+  String get puCheckAgain => 'فتحتها';
+
+  @override
+  String get lateCheckInTitle => 'إنت متأخر';
+
+  @override
+  String lateCheckInBody(String late) {
+    return 'ورديتك بدأت من $late. لو بصمت دلوقتي هيتسجل التأخير والمدير هيشوفه. لو فيه سبب قوله للمدير.';
+  }
+
+  @override
+  String get checkInNow => 'ابصم دلوقتي';
 }

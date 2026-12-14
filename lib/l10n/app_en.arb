@@ -2,7 +2,7 @@
   "@@locale": "en",
   "appName": "Reception Scheduler",
   "startingApp": "Starting Reception Scheduler…",
-  "firebaseInitFailed": "Failed to initialize Firebase",
+  "firebaseInitFailed": "The app couldn't start. Check your internet and reload.",
 
   "cancel": "Cancel",
   "save": "Save",
@@ -36,7 +36,7 @@
   "authAccountDisabled": "This account has been disabled.",
   "authTooManyAttempts": "Too many attempts. Please wait and try again.",
   "authNetworkError": "Network error. Check your connection and try again.",
-  "authEmailSigninDisabled": "Email/password sign-in is not enabled for this Firebase project.",
+  "authEmailSigninDisabled": "Signing in with email is turned off for this app. Ask the person who set it up.",
   "authSigninFailedGeneric": "Sign-in failed. Check your email and password, then try again.",
   "authSigninFailedCode": "Sign-in failed ({code}).",
   "@authSigninFailedCode": { "placeholders": { "code": { "type": "String" } } },
@@ -468,13 +468,13 @@
 
   "accountSection": "Account",
   "generateAccount": "Create login account",
-  "generateAccountDesc": "An email/password sign-in account will be created in Firebase Authentication.",
+  "generateAccountDesc": "They will sign in to the app with this email and password.",
   "temporaryPassword": "Temporary password",
   "confirmPassword": "Confirm password",
   "generatePassword": "Generate",
   "passwordMismatch": "Passwords do not match",
   "passwordMinLength": "At least 6 characters",
-  "passwordNeverStored": "The password is a Firebase Authentication credential only - it is never stored in Firestore.",
+  "passwordNeverStored": "We don't keep the password anywhere you can see it. Give it to the employee now; they can change it later.",
   "colAccount": "Account",
   "colShiftsWeek": "Shifts",
   "accountLinked": "Linked",
@@ -563,7 +563,7 @@
   "addPreferredArea": "Add area to preference list",
   "more": "More",
   "cannotRemoveOwnAdminRole": "You cannot remove your own admin role.",
-  "firebaseOfflineBanner": "Firebase is not configured. Running in offline mode.",
+  "firebaseOfflineBanner": "Not connected to the server. Running offline.",
   "navHelp": "Help & guide",
   "groupOverview": "Overview",
   "groupScheduling": "Scheduling",
@@ -1237,5 +1237,18 @@
   "blockPublishDesc": "When off, publishing lists the problems and asks you to confirm.",
 
   "shiftTemplate": "Shift",
-  "customTimeOption": "Custom time"
+  "customTimeOption": "Custom time",
+
+  "shiftsCount": "{count, plural, =0{No shifts} =1{1 shift} other{{count} shifts}}",
+  "@shiftsCount": {"placeholders": {"count": {"type": "int"}}},
+
+  "puHowButton": "How to turn them on",
+  "puHowTitle": "Turn notifications back on",
+  "puHowSteps": "1. Tap the lock (or settings) icon next to the site address.\n2. Open Notifications and choose Allow.\n3. Come back here and tap \"I turned them on\".\n\nOn a phone app from the Home Screen: open the phone's Settings, then Notifications, find this app and allow it.",
+  "puCheckAgain": "I turned them on",
+
+  "lateCheckInTitle": "You're late",
+  "lateCheckInBody": "Your shift started {late} ago. Checking in now records the lateness, and your manager will see it. Tell them the reason directly if you need to.",
+  "@lateCheckInBody": {"placeholders": {"late": {"type": "String"}}},
+  "checkInNow": "Check in now"
 }

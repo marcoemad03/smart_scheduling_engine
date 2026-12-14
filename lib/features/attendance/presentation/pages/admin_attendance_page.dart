@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:reception_workforce_scheduler/core/widgets/error_feedback.dart';
 import 'package:reception_workforce_scheduler/core/live_reads.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
@@ -163,7 +164,7 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
                       _stat(
                           l10n.colOvertime,
                           summary.totalOvertimeMinutes > 0
-                              ? '+${(summary.totalOvertimeMinutes / 60).toStringAsFixed(1)}h'
+                              ? '+${formatHours(l10n, double.parse((summary.totalOvertimeMinutes / 60).toStringAsFixed(1)))}'
                               : '0',
                           Colors.purple),
                     ],
@@ -197,14 +198,26 @@ class _AdminAttendancePageState extends ConsumerState<AdminAttendancePage> {
                                 employeeLabel(employeeNames, r.employeeId))),
                             DataCell(Text(DateFormat('EEE, MMM d')
                                 .format(r.scheduledStart))),
+                            // Times never break over two lines (F18).
                             DataCell(Text(
-                                '${DateFormat('HH:mm').format(r.scheduledStart)} → ${DateFormat('HH:mm').format(r.scheduledEnd)}')),
-                            DataCell(Text(r.actualCheckIn == null
-                                ? '-'
-                                : '${DateFormat('HH:mm').format(r.actualCheckIn!)} → ${r.actualCheckOut != null ? DateFormat('HH:mm').format(r.actualCheckOut!) : '…'}')),
-                            DataCell(Text('${r.lateMinutes}m')),
-                            DataCell(Text('${r.earlyLeaveMinutes}m')),
-                            DataCell(Text('+${r.overtimeMinutes}m')),
+                                '${DateFormat('HH:mm').format(r.scheduledStart)} → ${DateFormat('HH:mm').format(r.scheduledEnd)}',
+                                softWrap: false)),
+                            DataCell(Text(
+                                r.actualCheckIn == null
+                                    ? '-'
+                                    : '${DateFormat('HH:mm').format(r.actualCheckIn!)} → ${r.actualCheckOut != null ? DateFormat('HH:mm').format(r.actualCheckOut!) : '…'}',
+                                softWrap: false)),
+                            DataCell(Text(
+                                formatDuration(
+                                    l10n, Duration(minutes: r.lateMinutes)),
+                                softWrap: false)),
+                            DataCell(Text(
+                                formatDuration(l10n,
+                                    Duration(minutes: r.earlyLeaveMinutes)),
+                                softWrap: false)),
+                            DataCell(Text(
+                                '+${formatDuration(l10n, Duration(minutes: r.overtimeMinutes))}',
+                                softWrap: false)),
                             DataCell(_chip(context, r)),
                             DataCell(Row(children: [
                               if (r.status != AttendanceStatus.absent &&

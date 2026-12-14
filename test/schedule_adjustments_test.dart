@@ -174,4 +174,22 @@ void main() {
       throwsStateError,
     );
   });
+
+  test('F16: removing an employee clears both docs and planned attendance',
+      () async {
+    final db = await _seed();
+    final removed = await ScheduleAdjustments(db, actorId: 'boss')
+        .removeEmployeeShifts('sara');
+    expect(removed, 2);
+    for (final pending in [false, true]) {
+      final ids = (await _assignments(db, pending: pending))
+          .map((a) => a['assignmentId']);
+      expect(ids, ['a3']);
+    }
+    expect((await db.collection('attendance').doc('att-a1').get()).exists,
+        isFalse);
+    expect(
+        (await db.collection('attendance').doc('att-a2').get()).exists, isTrue,
+        reason: 'a record with a check-in is history');
+  });
 }

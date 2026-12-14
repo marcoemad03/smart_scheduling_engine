@@ -49,6 +49,18 @@ enum _DayHealth { empty, ok, short, issues }
 class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
   int _dayIndex = -1;
   int _tab = 1;
+  bool _tabPicked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A phone opens on one day: the whole week does not fit (F30).
+    if (!_tabPicked) {
+      _tabPicked = true;
+      if (MediaQuery.sizeOf(context).width < 600) _tab = 0;
+    }
+  }
+
   final _alertsKey = GlobalKey();
 
   @override
@@ -85,7 +97,8 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         children: [
           if (_tab == 2 && state.schedule != null)
             StudioTray(day: days[_dayIndex.clamp(0, 6)]),
-          if (state.hasUnsavedChanges) _UnsavedBar(onSave: _save),
+          if (state.hasUnsavedChanges)
+            _UnsavedBar(onSave: _save, published: state.isPublished),
         ],
       ),
       body: _body(context, state, days),
@@ -312,20 +325,40 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
         onAction: () => showSmartBuilder(context),
       );
     }
+    // Edits employees have not received stay visible even when gaps or
+    // problems take the main banner (F13).
+    final edits = state.hasUnpublishedEdits
+        ? InfoBanner(
+            tone: Tone.warning,
+            icon: Icons.campaign_outlined,
+            title: l10n.boardEditsTitle,
+            message: l10n.boardEditsBody,
+            actionLabel: l10n.publishChanges,
+            onAction: _publish,
+          )
+        : null;
+    Widget withEdits(Widget main) => edits == null
+        ? main
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [edits, const SizedBox(height: AppSpacing.sm), main],
+          );
+
     final gapCount =
         state.weekCoverage == null ? 0 : findGaps(state.weekCoverage!).length;
     if (errors == 0 && gapCount > 0) {
-      return InfoBanner(
+      return withEdits(InfoBanner(
         tone: Tone.warning,
         icon: Icons.person_add_alt,
         title: l10n.sbGapsBanner(gapCount),
         message: l10n.sbGapsBannerBody,
         actionLabel: l10n.sbGapsAction,
         onAction: () => showGapFixer(context),
-      );
+      ));
     }
     if (conflicts.isNotEmpty) {
-      return InfoBanner(
+      return withEdits(InfoBanner(
         tone: errors > 0 ? Tone.danger : Tone.warning,
         title: l10n.boardIssuesTitle(conflicts.length),
         message: l10n.boardIssuesSplit(errors, conflicts.length - errors),
@@ -339,18 +372,9 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                     : const Duration(milliseconds: 300));
           }
         },
-      );
+      ));
     }
-    if (state.hasUnpublishedEdits) {
-      return InfoBanner(
-        tone: Tone.warning,
-        icon: Icons.campaign_outlined,
-        title: l10n.boardEditsTitle,
-        message: l10n.boardEditsBody,
-        actionLabel: l10n.publishChanges,
-        onAction: _publish,
-      );
-    }
+    if (edits != null) return edits;
     if (published) {
       return InfoBanner(
         tone: Tone.success,
@@ -375,16 +399,24 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
 
     Future<void> run(Future<void> Function() f) =>
         _guard(context, f, operation: 'unpublish');
+    // On a phone only the main actions stay as buttons; the rest move into
+    // "More" so the schedule is not pushed below the fold (F30).
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final canClear = !busy && !(state.schedule?.assignments.isEmpty ?? true);
+    Future<void> unpublish() async {
+      if (await confirmUnpublish(context)) run(vm.unpublish);
+    }
 
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        FilledButton.icon(
-          icon: const Icon(Icons.auto_awesome),
-          label: Text(l10n.sbTitle),
-          onPressed: busy ? null : () => showSmartBuilder(context),
-        ),
+        if (!narrow)
+          FilledButton.icon(
+            icon: const Icon(Icons.auto_awesome),
+            label: Text(l10n.sbTitle),
+            onPressed: busy ? null : () => showSmartBuilder(context),
+          ),
         if (published && state.hasUnpublishedEdits)
           FilledButton.icon(
             icon: const Icon(Icons.campaign_outlined),
@@ -404,24 +436,20 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
                     ? null
                     : _save,
               ),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.delete_sweep_outlined),
-          label: Text(l10n.clearWeek),
-          onPressed: busy || (state.schedule?.assignments.isEmpty ?? true)
-              ? null
-              : () => _clearWeek(context),
-        ),
-        if (published)
+        if (!narrow)
           OutlinedButton.icon(
-            icon: const Icon(Icons.unpublished_outlined),
-            label: Text(l10n.unpublish),
-            onPressed: busy
-                ? null
-                : () async {
-                    if (await confirmUnpublish(context)) run(vm.unpublish);
-                  },
-          )
-        else
+            icon: const Icon(Icons.delete_sweep_outlined),
+            label: Text(l10n.clearWeek),
+            onPressed: canClear ? () => _clearWeek(context) : null,
+          ),
+        if (published) ...[
+          if (!narrow)
+            OutlinedButton.icon(
+              icon: const Icon(Icons.unpublished_outlined),
+              label: Text(l10n.unpublish),
+              onPressed: busy ? null : unpublish,
+            ),
+        ] else
           FilledButton.tonalIcon(
             icon: const Icon(Icons.publish_outlined),
             label: Text(l10n.publish),
@@ -429,6 +457,24 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
           ),
         MenuAnchor(
           menuChildren: [
+            if (narrow) ...[
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.auto_awesome),
+                onPressed: busy ? null : () => showSmartBuilder(context),
+                child: Text(l10n.sbTitle),
+              ),
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.delete_sweep_outlined),
+                onPressed: canClear ? () => _clearWeek(context) : null,
+                child: Text(l10n.clearWeek),
+              ),
+              if (published)
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.unpublished_outlined),
+                  onPressed: busy ? null : unpublish,
+                  child: Text(l10n.unpublish),
+                ),
+            ],
             MenuItemButton(
               leadingIcon: const Icon(Icons.content_copy_outlined),
               onPressed: () => run(vm.copyPreviousWeek),
@@ -1081,7 +1127,10 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
 
 class _UnsavedBar extends StatelessWidget {
   final VoidCallback onSave;
-  const _UnsavedBar({required this.onSave});
+
+  /// A published week saves "without publishing", not as a draft (F3).
+  final bool published;
+  const _UnsavedBar({required this.onSave, this.published = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1103,7 +1152,9 @@ class _UnsavedBar extends StatelessWidget {
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: theme.colorScheme.onSurface)),
               ),
-              FilledButton(onPressed: onSave, child: Text(l10n.saveDraft)),
+              FilledButton(
+                  onPressed: onSave,
+                  child: Text(published ? l10n.saveEdits : l10n.saveDraft)),
             ],
           ),
         ),

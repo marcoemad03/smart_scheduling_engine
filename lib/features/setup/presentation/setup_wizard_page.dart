@@ -1,3 +1,4 @@
+import 'package:reception_workforce_scheduler/core/l10n/durations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:reception_workforce_scheduler/core/theme/app_theme.dart';
 import 'package:reception_workforce_scheduler/core/utils/text_utils.dart';
 import 'package:reception_workforce_scheduler/core/widgets/ui_kit.dart';
 import 'package:reception_workforce_scheduler/features/employees/data/employees_repository.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
 import 'package:reception_workforce_scheduler/features/setup/data/setup_service.dart';
 import 'package:reception_workforce_scheduler/features/setup/domain/employee_import.dart';
 import 'package:reception_workforce_scheduler/features/setup/domain/starter_pack.dart';
@@ -200,6 +202,9 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             _imported = await svc.importEmployees(_rows);
             ref.invalidate(employeesViewModelProvider);
           }
+          // The builder may have loaded this week before setup: start it
+          // fresh so it opens with the new places, shifts and people (F6).
+          ref.invalidate(schedulerViewModelProvider);
           setState(() => _step = 4);
         });
     }
@@ -221,7 +226,18 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       l10n.suStepDone,
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.suTitle)),
+      appBar: AppBar(
+        title: Text(l10n.suTitle),
+        // Setup is reached from the dashboard; on a phone there is no side
+        // menu to leave it, so always offer a way back (F5).
+        leading: BackButton(onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/admin');
+          }
+        }),
+      ),
       body: PageContainer(
         maxWidth: 820,
         child: Column(
@@ -454,7 +470,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 subtitle: Text([
                   if (r.phone.isNotEmpty) r.phone,
                   if (r.email.isNotEmpty) r.email,
-                  '${r.hours.toStringAsFixed(0)}h',
+                  formatHours(l10n, r.hours.round()),
                   for (final e in r.errors) err(e),
                   for (final _ in r.warnings) l10n.suWarnPhone,
                 ].join(' · ')),
