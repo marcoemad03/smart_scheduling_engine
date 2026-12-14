@@ -53,6 +53,23 @@ class SchedulerState {
 
   bool get isPublished => schedule?.status == ScheduleStatus.published;
 
+  /// Problems that must be fixed before publishing: errors on shifts the
+  /// manager has not explicitly kept, plus staffing errors. Each once.
+  List<ScheduleConflict> get mustFix {
+    final seen = <String>{};
+    final out = <ScheduleConflict>[];
+    void add(ScheduleConflict c) {
+      if (c.severity == ConflictSeverity.error && seen.add(c.id)) out.add(c);
+    }
+
+    conflictsByAssignment.forEach((id, list) {
+      if (overriddenAssignmentIds.contains(id)) return;
+      list.forEach(add);
+    });
+    staffingConflicts.forEach(add);
+    return out;
+  }
+
   /// Published, with saved or unsaved edits employees have not received.
   bool get hasUnpublishedEdits =>
       isPublished && (pendingEdits || hasUnsavedChanges);

@@ -1190,5 +1190,23 @@
   "swapAnyColleague": "أي حد فاضي، والمدير يختار",
   "swapColleagueHint": "بيظهر بس الزملاء الفاضيين في الوقت ده.",
   "managerNote": "ملاحظة المدير: {note}",
-  "leaveShiftsUnknown": "معرفناش نشوف ورديات الموظف. الموافقة مش هتغيّر الجدول."
+  "leaveShiftsUnknown": "معرفناش نشوف ورديات الموظف. الموافقة مش هتغيّر الجدول.",
+
+  "publishProblemsTitle": "{count, plural, =1{فيه مشكلة لازم تتصلح} =2{فيه مشكلتين لازم يتصلحوا} few{فيه {count} مشاكل لازم تتصلح} other{فيه {count} مشكلة لازم تتصلح}}",
+  "publishProblemsMore": "…و{count} كمان.",
+  "publishProblemsAsk": "الموظفين هيوصلهم الجدول بالشكل ده. تنشر برضه؟",
+  "publishProblemsBlocked": "النشر مقفول لحد ما دول يتصلحوا (من «قواعد الجدولة»).",
+  "publishProblemsFix": "ارجع أصلّحهم",
+  "publishAnyway": "انشر برضه",
+  "sectionDailyRules": "ساعات اليوم والراحة",
+  "baseDailyHoursLabel": "اليوم العادي (ساعات)، واللي فوقه يتحسب زيادة",
+  "maxDailyHoursLabel": "أقصى ساعات شغل متواصل (ورديتين ورا بعض)",
+  "minRestHoursLabel": "أقل راحة بين ورديتين (ساعات)",
+  "allowDoubleShiftsLabel": "اسمح بالوردية المزدوجة",
+  "allowDoubleShiftsDesc": "لو مفعّلة، الحدّين اللي فوق مش هيتطبقوا.",
+  "blockPublishLabel": "امنع النشر طول ما فيه مشاكل لازم تتصلح",
+  "blockPublishDesc": "لو مقفولة، النشر هيعرض المشاكل ويطلب منك تأكيد.",
+
+  "shiftTemplate": "الوردية",
+  "customTimeOption": "وقت تاني"
 }

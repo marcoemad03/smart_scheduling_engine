@@ -73,6 +73,7 @@ class WeekGrid extends ConsumerWidget {
 
     // Row heights are worked out from the data so the pinned names column
     // and the scrolling days stay level.
+    final baseHours = state.settings?.baseDailyHours ?? kBaseDailyHours;
     double rowHeight(Employee e) {
       var h = 60.0 * scale;
       for (final d in days) {
@@ -84,7 +85,7 @@ class WeekGrid extends ConsumerWidget {
                 s + a.endDateTime.difference(a.startDateTime).inMinutes / 60);
         final need = 14 +
             mine.length * (kChipHeight * scale + 2) +
-            (hours > kBaseDailyHours ? 20 * scale : 0);
+            (hours > baseHours + 0.01 ? 20 * scale : 0);
         if (need > h) h = need;
       }
       return h;
@@ -361,7 +362,7 @@ class _NameCell extends StatelessWidget {
   }
 }
 
-/// One person on one day: their shifts, extra hours beyond the 7 base hours,
+/// One person on one day: their shifts, extra hours beyond the normal day (settings),
 /// and a drop target.
 class _Cell extends ConsumerWidget {
   final Employee employee;
@@ -458,7 +459,12 @@ class _Cell extends ConsumerWidget {
     final vm = ref.read(schedulerViewModelProvider.notifier);
     final dayHours = shifts.fold<double>(0,
         (s, a) => s + a.endDateTime.difference(a.startDateTime).inMinutes / 60);
-    final extra = dayHours - kBaseDailyHours;
+    // Extra hours count only above the normal working day from the settings
+    // (F9): a regular 8-hour shift is not overtime.
+    final base = ref.watch(schedulerViewModelProvider
+            .select((s) => s.settings?.baseDailyHours)) ??
+        kBaseDailyHours;
+    final extra = dayHours - base;
 
     return DragTarget<_Drag>(
       onWillAcceptWithDetails: (d) =>
@@ -508,7 +514,7 @@ class _Cell extends ConsumerWidget {
                                 onTap: () => onOpenAssignment(a),
                               ),
                             ),
-                          if (extra > 0)
+                          if (extra > 0.01)
                             Text(l10n.wgExtraHours(_hours(extra)),
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.labelSmall?.copyWith(

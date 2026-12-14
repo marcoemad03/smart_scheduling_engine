@@ -792,6 +792,7 @@ class _WeeklySchedulerPageState extends ConsumerState<WeeklySchedulerPage> {
 
   Future<void> _publish() async {
     final vm = ref.read(schedulerViewModelProvider.notifier);
+    if (!await confirmPublish(context, ref) || !mounted) return;
     final ok = await _guard(context, vm.publish, operation: 'publish');
     if (!ok || !mounted) return;
     await askToShareAfterPublish(context, ref);

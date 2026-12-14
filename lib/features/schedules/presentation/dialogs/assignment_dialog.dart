@@ -5,6 +5,9 @@ import 'package:reception_workforce_scheduler/features/areas/domain/entities/rec
 import 'package:reception_workforce_scheduler/features/employees/domain/entities/employee.dart';
 import 'package:reception_workforce_scheduler/features/schedules/domain/entities/schedule_entities.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/providers/scheduler_providers.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/studio_board.dart'
+    show blockerText;
+import 'package:reception_workforce_scheduler/features/shifts/domain/entities/shift_template.dart';
 
 class AssignmentDialog extends ConsumerStatefulWidget {
   final ScheduleAssignment? assignment;
@@ -56,9 +59,52 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
         : const TimeOfDay(hour: 8, minute: 0);
     endTime = a != null
         ? TimeOfDay(hour: a.endDateTime.hour, minute: a.endDateTime.minute)
-        : const TimeOfDay(hour: 15, minute: 0);
+        : const TimeOfDay(hour: 16, minute: 0);
     shiftTemplateId = a?.shiftTemplateId;
+    // A new shift starts as the first usual shift, not a made-up time (F14).
+    if (a == null && _templates.isNotEmpty) _useTemplate(_templates.first);
     notesController = TextEditingController(text: a?.notes ?? '');
+  }
+
+  List<ShiftTemplateEntity> get _templates => ref
+      .read(schedulerViewModelProvider)
+      .shiftTemplates
+      .where((t) => t.isActive)
+      .toList()
+    ..sort((a, b) => a.startMinute.compareTo(b.startMinute));
+
+  void _useTemplate(ShiftTemplateEntity t) {
+    final start = t.startMinute % 1440;
+    final end = (t.startMinute + t.durationMinutes) % 1440;
+    shiftTemplateId = t.templateId;
+    startTime = TimeOfDay(hour: start ~/ 60, minute: start % 60);
+    endTime = TimeOfDay(hour: end ~/ 60, minute: end % 60);
+  }
+
+  String _templateLabel(ShiftTemplateEntity t) {
+    String hm(int m) {
+      final v = m % 1440;
+      return '${(v ~/ 60).toString().padLeft(2, '0')}:${(v % 60).toString().padLeft(2, '0')}';
+    }
+
+    return '${t.name} • ${hm(t.startMinute)}–${hm(t.startMinute + t.durationMinutes)}';
+  }
+
+  DateTime get _day => widget.assignment?.scheduledDate ?? widget.initialDate;
+
+  /// Why this shift would break a rule, checked as the manager edits.
+  String? _warning(AppLocalizations l10n) {
+    if (employeeId == null || areaId == null) return null;
+    final blocker = ref.read(schedulerViewModelProvider.notifier).blockerFor(
+      employeeId!,
+      areaId!,
+      _combine(_day, startTime),
+      _combineEnd(_day, endTime, startTime),
+      ignoreAssignmentIds: {
+        if (widget.assignment != null) widget.assignment!.id
+      },
+    );
+    return blocker == null ? null : blockerText(l10n, blocker);
   }
 
   @override
@@ -90,7 +136,7 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
-                  value: employeeId,
+                  initialValue: employeeId,
                   decoration: InputDecoration(labelText: l10n.employee),
                   items: widget.employees
                       .map((e) => DropdownMenuItem(
@@ -103,7 +149,7 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: areaId,
+                  initialValue: areaId,
                   decoration: InputDecoration(labelText: l10n.colArea),
                   items: widget.areas.map((a) {
                     final allowed =
@@ -148,6 +194,35 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                   ),
                 ],
                 const SizedBox(height: 12),
+                if (_templates.isNotEmpty) ...[
+                  DropdownButtonFormField<String>(
+                    initialValue:
+                        _templates.any((t) => t.templateId == shiftTemplateId)
+                            ? shiftTemplateId
+                            : '',
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l10n.shiftTemplate),
+                    items: [
+                      for (final t in _templates)
+                        DropdownMenuItem(
+                            value: t.templateId,
+                            child: Text(_templateLabel(t))),
+                      DropdownMenuItem(
+                          value: '', child: Text(l10n.customTimeOption)),
+                    ],
+                    onChanged: (v) => setState(() {
+                      final t = _templates
+                          .where((t) => t.templateId == v)
+                          .firstOrNull;
+                      if (t != null) {
+                        _useTemplate(t);
+                      } else {
+                        shiftTemplateId = null;
+                      }
+                    }),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Row(
                   children: [
                     Expanded(
@@ -157,7 +232,12 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                             context: context,
                             initialTime: startTime,
                           );
-                          if (t != null) setState(() => startTime = t);
+                          if (t != null) {
+                            setState(() {
+                              startTime = t;
+                              shiftTemplateId = null;
+                            });
+                          }
                         },
                         child: InputDecorator(
                           decoration:
@@ -174,7 +254,12 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                             context: context,
                             initialTime: endTime,
                           );
-                          if (t != null) setState(() => endTime = t);
+                          if (t != null) {
+                            setState(() {
+                              endTime = t;
+                              shiftTemplateId = null;
+                            });
+                          }
                         },
                         child: InputDecorator(
                           decoration: InputDecoration(labelText: l10n.endTime),
@@ -189,6 +274,32 @@ class _AssignmentDialogState extends ConsumerState<AssignmentDialog> {
                   l10n.overnightNote,
                   style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
+                if (_warning(l10n) case final w?) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(children: [
+                      Icon(Icons.warning_amber_rounded,
+                          size: 20,
+                          color:
+                              Theme.of(context).colorScheme.onErrorContainer),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(w,
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer)),
+                      ),
+                    ]),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: notesController,

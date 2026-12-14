@@ -1019,6 +1019,7 @@ void _onMenu(BuildContext context, WidgetRef ref, String action,
 }
 
 Future<void> _publishAndShare(BuildContext context, WidgetRef ref) async {
+  if (!await confirmPublish(context, ref) || !context.mounted) return;
   final ok = await runScheduleAction(
       context, ref, ref.read(schedulerViewModelProvider.notifier).publish,
       operation: 'publish');

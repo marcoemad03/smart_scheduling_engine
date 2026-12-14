@@ -3587,4 +3587,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leaveShiftsUnknown =>
       'Couldn\'t check this employee\'s shifts. Approving won\'t change the schedule.';
+
+  @override
+  String publishProblemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems must be fixed',
+      one: '1 problem must be fixed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishProblemsMore(int count) {
+    return '…and $count more.';
+  }
+
+  @override
+  String get publishProblemsAsk =>
+      'Employees will get this schedule as it is. Publish anyway?';
+
+  @override
+  String get publishProblemsBlocked =>
+      'Publishing is blocked until these are fixed (Scheduling rules).';
+
+  @override
+  String get publishProblemsFix => 'Go back and fix';
+
+  @override
+  String get publishAnyway => 'Publish anyway';
+
+  @override
+  String get sectionDailyRules => 'Daily hours and rest';
+
+  @override
+  String get baseDailyHoursLabel =>
+      'Normal working day (hours); more counts as extra';
+
+  @override
+  String get maxDailyHoursLabel =>
+      'Most hours in a row (two shifts back to back)';
+
+  @override
+  String get minRestHoursLabel => 'Least rest between two shifts (hours)';
+
+  @override
+  String get allowDoubleShiftsLabel => 'Allow doubles';
+
+  @override
+  String get allowDoubleShiftsDesc =>
+      'When on, the two limits above are not checked.';
+
+  @override
+  String get blockPublishLabel =>
+      'Block publishing while there are must-fix problems';
+
+  @override
+  String get blockPublishDesc =>
+      'When off, publishing lists the problems and asks you to confirm.';
+
+  @override
+  String get shiftTemplate => 'Shift';
+
+  @override
+  String get customTimeOption => 'Custom time';
 }

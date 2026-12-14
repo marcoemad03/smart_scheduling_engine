@@ -4,8 +4,9 @@ import 'dart:math';
 /// and an employee can have a fixed place in each part.
 enum WorkPeriod { morning, evening, night }
 
-/// Hours a normal working day has; time beyond this is extra.
-const kBaseDailyHours = 7;
+/// Hours a normal working day has when the settings say nothing; time beyond
+/// the settings' `baseDailyHours` is extra.
+const kBaseDailyHours = 8;
 
 extension WorkPeriodWindow on WorkPeriod {
   /// Minutes from midnight where the part starts.

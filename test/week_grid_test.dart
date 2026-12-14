@@ -13,6 +13,7 @@ import 'package:reception_workforce_scheduler/features/schedules/presentation/pr
 import 'package:reception_workforce_scheduler/features/schedules/presentation/viewmodels/scheduler_view_model.dart';
 import 'package:intl/intl.dart';
 import 'package:reception_workforce_scheduler/features/schedules/presentation/widgets/week_grid.dart';
+import 'package:reception_workforce_scheduler/features/schedules/presentation/dialogs/assignment_dialog.dart';
 import 'package:reception_workforce_scheduler/features/settings/domain/entities/system_settings.dart';
 import 'package:reception_workforce_scheduler/features/shifts/domain/entities/shift_template.dart';
 import 'package:reception_workforce_scheduler/features/staffing/domain/entities/staffing_requirement.dart';
@@ -180,8 +181,8 @@ void main() {
       expect(find.text(n), findsOneWidget);
     }
     expect(find.text('Emergency'), findsWidgets);
-    // 8h on one day = 1h beyond the 7 base hours.
-    expect(find.text('+1h extra'), findsNWidgets(2));
+    // 8h is the normal day from the settings: no extra hours (F9).
+    expect(find.textContaining('extra'), findsNothing);
     // Coverage footer: Monday 1 of 2 needed.
     expect(find.textContaining('1/2'), findsWidgets);
   });
@@ -208,6 +209,47 @@ void main() {
     final byId = {for (final a in _all(c)) a.id: a.employeeId};
     expect(byId, {'s1': 'e2', 's2': 'e1'});
     expect(find.text('Shifts swapped'), findsOneWidget);
+  });
+
+  testWidgets('F9: a normal 8-hour shift shows no extra hours', (tester) async {
+    final c = _container(_seed([_shift('s1', 'e1', 0)]));
+    await _pump(tester, c);
+    expect(find.textContaining('extra'), findsNothing);
+  });
+
+  group('F14: add-shift dialog', () {
+    Future<void> open(WidgetTester tester, ProviderContainer c, String emp) =>
+        tester.pumpWidget(UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: Scaffold(
+              body: AssignmentDialog(
+                initialDate: _monday,
+                initialEmployeeId: emp,
+                employees: c.read(schedulerViewModelProvider).employees,
+                areas: c.read(schedulerViewModelProvider).areas,
+              ),
+            ),
+          ),
+        ));
+
+    testWidgets('starts as the first usual shift', (tester) async {
+      final c = _container(_seed([_shift('s1', 'e1', 0)]));
+      await open(tester, c, 'e3');
+      await tester.pumpAndSettle();
+      expect(find.text('Morning • 08:00–16:00'), findsOneWidget);
+      expect(find.text('Already working at that time'), findsNothing);
+    });
+
+    testWidgets('warns at once when the shift breaks a rule', (tester) async {
+      final c = _container(_seed([_shift('s1', 'e1', 0)]));
+      await open(tester, c, 'e1');
+      await tester.pumpAndSettle();
+      expect(find.text('Already working at that time'), findsOneWidget);
+    });
   });
 }
 

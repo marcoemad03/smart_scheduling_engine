@@ -3587,4 +3587,69 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get leaveShiftsUnknown =>
       'معرفناش نشوف ورديات الموظف. الموافقة مش هتغيّر الجدول.';
+
+  @override
+  String publishProblemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فيه $count مشكلة لازم تتصلح',
+      few: 'فيه $count مشاكل لازم تتصلح',
+      two: 'فيه مشكلتين لازم يتصلحوا',
+      one: 'فيه مشكلة لازم تتصلح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishProblemsMore(int count) {
+    return '…و$count كمان.';
+  }
+
+  @override
+  String get publishProblemsAsk =>
+      'الموظفين هيوصلهم الجدول بالشكل ده. تنشر برضه؟';
+
+  @override
+  String get publishProblemsBlocked =>
+      'النشر مقفول لحد ما دول يتصلحوا (من «قواعد الجدولة»).';
+
+  @override
+  String get publishProblemsFix => 'ارجع أصلّحهم';
+
+  @override
+  String get publishAnyway => 'انشر برضه';
+
+  @override
+  String get sectionDailyRules => 'ساعات اليوم والراحة';
+
+  @override
+  String get baseDailyHoursLabel =>
+      'اليوم العادي (ساعات)، واللي فوقه يتحسب زيادة';
+
+  @override
+  String get maxDailyHoursLabel => 'أقصى ساعات شغل متواصل (ورديتين ورا بعض)';
+
+  @override
+  String get minRestHoursLabel => 'أقل راحة بين ورديتين (ساعات)';
+
+  @override
+  String get allowDoubleShiftsLabel => 'اسمح بالوردية المزدوجة';
+
+  @override
+  String get allowDoubleShiftsDesc =>
+      'لو مفعّلة، الحدّين اللي فوق مش هيتطبقوا.';
+
+  @override
+  String get blockPublishLabel => 'امنع النشر طول ما فيه مشاكل لازم تتصلح';
+
+  @override
+  String get blockPublishDesc =>
+      'لو مقفولة، النشر هيعرض المشاكل ويطلب منك تأكيد.';
+
+  @override
+  String get shiftTemplate => 'الوردية';
+
+  @override
+  String get customTimeOption => 'وقت تاني';
 }

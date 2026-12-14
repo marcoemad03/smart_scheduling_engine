@@ -29,6 +29,11 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
   late TextEditingController _workStart;
   late TextEditingController _workEnd;
   late TextEditingController _countryCode;
+  final _baseDay = TextEditingController();
+  final _maxDaily = TextEditingController();
+  final _minRest = TextEditingController();
+  bool _allowDoubles = false;
+  bool _blockPublish = false;
   bool _customSchedules = true;
   bool _attendance = false;
   bool _allowOverride = true;
@@ -68,6 +73,9 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     _workStart.dispose();
     _workEnd.dispose();
     _countryCode.dispose();
+    _baseDay.dispose();
+    _maxDaily.dispose();
+    _minRest.dispose();
     super.dispose();
   }
 
@@ -79,6 +87,13 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     _workStart.text = _fmt(s.workingHoursStart);
     _workEnd.text = _fmt(s.workingHoursEnd);
     _countryCode.text = s.whatsappCountryCode;
+    String num(double v) =>
+        v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+    _baseDay.text = num(s.baseDailyHours);
+    _maxDaily.text = num(s.maxDailyHours);
+    _minRest.text = num(s.minRestHours);
+    _allowDoubles = s.allowDoubleShifts;
+    _blockPublish = s.blockPublishWithErrors;
     _customSchedules = s.allowCustomSchedules;
     _attendance = s.enableAttendanceTracking;
     _allowOverride = s.allowScheduleOverride;
@@ -101,6 +116,13 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
     return h * 60 + m;
   }
 
+  /// Hours typed by the manager, kept between 0 (or 1) and 24.
+  double _hours(String text, double fallback, {bool allowZero = false}) {
+    final v = double.tryParse(text.trim().replaceAll(',', '.'));
+    if (v == null) return fallback;
+    return v.clamp(allowZero ? 0 : 1, 24).toDouble();
+  }
+
   Future<void> _save() async {
     final settings = SystemSettings(
       settingsId: 'default',
@@ -116,6 +138,11 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
       allowScheduleOverride: _allowOverride,
       allowLongShifts: _allowLongShifts,
       allowSplitShifts: _allowSplitShifts,
+      baseDailyHours: _hours(_baseDay.text, 8),
+      maxDailyHours: _hours(_maxDaily.text, 12),
+      minRestHours: _hours(_minRest.text, 11, allowZero: true),
+      allowDoubleShifts: _allowDoubles,
+      blockPublishWithErrors: _blockPublish,
       whatsappCountryCode:
           _countryCode.text.replaceAll(RegExp(r'[^0-9]'), '').isEmpty
               ? '20'
@@ -188,6 +215,23 @@ class _SystemSettingsPageState extends ConsumerState<SystemSettingsPage> {
                 _numberField(_maxHours, l10n.maxWeeklyHoursDefault),
                 _numberField(_overtimeHours, l10n.maxOvertimePerWeek),
                 _numberField(_consecutiveDays, l10n.maxConsecutiveDays),
+              ]),
+              _section(context, l10n.sectionDailyRules, [
+                _numberField(_baseDay, l10n.baseDailyHoursLabel),
+                _numberField(_maxDaily, l10n.maxDailyHoursLabel),
+                _numberField(_minRest, l10n.minRestHoursLabel),
+                SwitchListTile(
+                  title: Text(l10n.allowDoubleShiftsLabel),
+                  subtitle: Text(l10n.allowDoubleShiftsDesc),
+                  value: _allowDoubles,
+                  onChanged: (v) => setState(() => _allowDoubles = v),
+                ),
+                SwitchListTile(
+                  title: Text(l10n.blockPublishLabel),
+                  subtitle: Text(l10n.blockPublishDesc),
+                  value: _blockPublish,
+                  onChanged: (v) => setState(() => _blockPublish = v),
+                ),
               ]),
               _section(context, l10n.sectionPractices, [
                 SwitchListTile(

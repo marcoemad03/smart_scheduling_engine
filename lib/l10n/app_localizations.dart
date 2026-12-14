@@ -6211,6 +6211,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t check this employee\'s shifts. Approving won\'t change the schedule.'**
   String get leaveShiftsUnknown;
+
+  /// No description provided for @publishProblemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 problem must be fixed} other{{count} problems must be fixed}}'**
+  String publishProblemsTitle(int count);
+
+  /// No description provided for @publishProblemsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'…and {count} more.'**
+  String publishProblemsMore(int count);
+
+  /// No description provided for @publishProblemsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees will get this schedule as it is. Publish anyway?'**
+  String get publishProblemsAsk;
+
+  /// No description provided for @publishProblemsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing is blocked until these are fixed (Scheduling rules).'**
+  String get publishProblemsBlocked;
+
+  /// No description provided for @publishProblemsFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back and fix'**
+  String get publishProblemsFix;
+
+  /// No description provided for @publishAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish anyway'**
+  String get publishAnyway;
+
+  /// No description provided for @sectionDailyRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily hours and rest'**
+  String get sectionDailyRules;
+
+  /// No description provided for @baseDailyHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal working day (hours); more counts as extra'**
+  String get baseDailyHoursLabel;
+
+  /// No description provided for @maxDailyHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Most hours in a row (two shifts back to back)'**
+  String get maxDailyHoursLabel;
+
+  /// No description provided for @minRestHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Least rest between two shifts (hours)'**
+  String get minRestHoursLabel;
+
+  /// No description provided for @allowDoubleShiftsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow doubles'**
+  String get allowDoubleShiftsLabel;
+
+  /// No description provided for @allowDoubleShiftsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, the two limits above are not checked.'**
+  String get allowDoubleShiftsDesc;
+
+  /// No description provided for @blockPublishLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Block publishing while there are must-fix problems'**
+  String get blockPublishLabel;
+
+  /// No description provided for @blockPublishDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, publishing lists the problems and asks you to confirm.'**
+  String get blockPublishDesc;
+
+  /// No description provided for @shiftTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get shiftTemplate;
+
+  /// No description provided for @customTimeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom time'**
+  String get customTimeOption;
 }
 
 class _AppLocalizationsDelegate

@@ -1217,5 +1217,25 @@
   "swapColleagueHint": "Only colleagues free at that time are listed.",
   "managerNote": "Manager's note: {note}",
   "@managerNote": {"placeholders": {"note": {"type": "String"}}},
-  "leaveShiftsUnknown": "Couldn't check this employee's shifts. Approving won't change the schedule."
+  "leaveShiftsUnknown": "Couldn't check this employee's shifts. Approving won't change the schedule.",
+
+  "publishProblemsTitle": "{count, plural, =1{1 problem must be fixed} other{{count} problems must be fixed}}",
+  "@publishProblemsTitle": {"placeholders": {"count": {"type": "int"}}},
+  "publishProblemsMore": "…and {count} more.",
+  "@publishProblemsMore": {"placeholders": {"count": {"type": "int"}}},
+  "publishProblemsAsk": "Employees will get this schedule as it is. Publish anyway?",
+  "publishProblemsBlocked": "Publishing is blocked until these are fixed (Scheduling rules).",
+  "publishProblemsFix": "Go back and fix",
+  "publishAnyway": "Publish anyway",
+  "sectionDailyRules": "Daily hours and rest",
+  "baseDailyHoursLabel": "Normal working day (hours); more counts as extra",
+  "maxDailyHoursLabel": "Most hours in a row (two shifts back to back)",
+  "minRestHoursLabel": "Least rest between two shifts (hours)",
+  "allowDoubleShiftsLabel": "Allow doubles",
+  "allowDoubleShiftsDesc": "When on, the two limits above are not checked.",
+  "blockPublishLabel": "Block publishing while there are must-fix problems",
+  "blockPublishDesc": "When off, publishing lists the problems and asks you to confirm.",
+
+  "shiftTemplate": "Shift",
+  "customTimeOption": "Custom time"
 }
